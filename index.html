@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AD!NFO A2Z Online and Offline Services, Aundipatti, Theni, Tamil Nadu.">
+  <meta name="theme-color" content="#071a33">
+  <title>AD!NFO | A2Z Online & Offline Services</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--navy:#25282d;--navy2:#3b3f45;--blue:#f07824;--cyan:#c5c8cc;--ink:#292d32;--muted:#687078;--line:#e1e3e6;--paper:#f4f5f6;--white:#fff}
+    *{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;font-family:"DM Sans","Noto Sans Tamil",sans-serif;color:var(--ink);background:#fff}
+    .container{width:min(1160px,92%);margin:auto}.topbar{background:#041225;color:#dce8f7;font-size:13px;padding:9px 0}.topbar .container{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+    .nav{height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--navy)}
+    .brand-mark{width:43px;height:43px;border-radius:13px;background:linear-gradient(145deg,#f07824,#ffad55);display:grid;place-items:center;color:white;font-size:20px;font-weight:800;box-shadow:0 8px 20px #f0782433}
+    .brand-name{font-size:25px;font-weight:800;letter-spacing:-1px}.brand-name span{color:var(--blue)}.brand small{display:block;font-size:10px;letter-spacing:1.6px;color:var(--muted);font-weight:700;margin-top:-3px}
+    .navlinks{display:flex;align-items:center;gap:25px}.navlinks a{font-size:14px;font-weight:700;color:#334155;text-decoration:none}.navlinks a:hover{color:var(--blue)}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:13px 19px;border-radius:10px;background:var(--blue);color:#fff;text-decoration:none;font-weight:800;border:0;cursor:pointer;box-shadow:0 9px 20px #f0782426}.btn:hover{background:#d96312}.btn-outline{background:#fff;color:var(--navy);border:1px solid #d7dadd;box-shadow:none}.menu-btn{display:none;border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 12px;font-size:20px}
+    .hero{background:radial-gradient(circle at 85% 20%,#f0782440,transparent 28%),linear-gradient(120deg,#202328,#3b3f45 65%,#555b62);color:#fff;overflow:hidden;position:relative}
+    .hero:after{content:"";position:absolute;width:440px;height:440px;border:1px solid #ffffff18;border-radius:50%;right:-100px;bottom:-240px;box-shadow:0 0 0 45px #ffffff08,0 0 0 90px #ffffff06}
+    .hero-grid{min-height:570px;display:grid;grid-template-columns:1.2fr .8fr;align-items:center;gap:50px;padding:75px 0;position:relative;z-index:1}
+    .eyebrow{display:inline-flex;align-items:center;gap:8px;border:1px solid #ffffff35;background:#ffffff12;border-radius:30px;padding:8px 13px;color:#e3e5e8;font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+    h1{font-size:clamp(42px,5.2vw,66px);line-height:1.06;letter-spacing:-2.6px;margin:22px 0 18px}.hero h1 span{color:#ffad55}.hero p{color:#d6d8db;font-size:17px;line-height:1.8;max-width:610px}.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}.hero .btn-outline{color:#fff;background:#ffffff12;border-color:#ffffff45}.hero-card{background:linear-gradient(150deg,#ffffff1c,#ffffff09);border:1px solid #ffffff2b;border-radius:24px;padding:28px;box-shadow:0 25px 70px #0003;backdrop-filter:blur(12px)}
+    .hero-card h3{font-size:18px;margin:0 0 18px}.quick-list{display:grid;gap:13px}.quick-item{display:flex;align-items:center;gap:13px;padding:13px;background:#ffffff0d;border:1px solid #ffffff18;border-radius:13px}.quick-icon{width:39px;height:39px;display:grid;place-items:center;background:#f0782426;border-radius:11px;font-size:19px}.quick-item strong{display:block;font-size:14px}.quick-item small{display:block;color:#c9cdd1;margin-top:3px}
+    .trust{background:#fff;border-bottom:1px solid var(--line)}.trust-grid{display:grid;grid-template-columns:repeat(3,1fr);padding:23px 0;gap:20px}.trust-item{text-align:center;border-right:1px solid var(--line)}.trust-item:last-child{border:0}.trust-item strong{display:block;color:var(--navy);font-size:15px}.trust-item span{font-size:12px;color:var(--muted)}
+    section{padding:82px 0}.section-head{text-align:center;max-width:700px;margin:0 auto 42px}.kicker{color:var(--blue);font-size:12px;font-weight:800;letter-spacing:1.7px;text-transform:uppercase}.section-head h2{font-size:clamp(29px,4vw,42px);letter-spacing:-1.3px;color:var(--navy);margin:12px 0}.section-head p{color:var(--muted);line-height:1.8;margin:0}
+    .services{background:var(--paper)}.service-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.service-card{background:#fff;border:1px solid var(--line);border-radius:17px;padding:25px;transition:.2s}.service-card:hover{transform:translateY(-4px);box-shadow:0 18px 40px #0c2b5010;border-color:#f4bd91}.service-icon{width:48px;height:48px;border-radius:14px;background:#f2e7de;color:var(--blue);display:grid;place-items:center;font-size:23px}.service-card h3{margin:18px 0 8px;color:var(--navy);font-size:18px}.service-card p{margin:0;color:var(--muted);font-size:14px;line-height:1.7}
+    .about-grid{display:grid;grid-template-columns:1fr 1fr;gap:55px;align-items:center}.about-panel{background:linear-gradient(145deg,#292d32,#5b6067);border-radius:22px;padding:34px;color:#fff;min-height:300px;display:flex;flex-direction:column;justify-content:space-between}.about-panel .big{font-size:55px;font-weight:800;letter-spacing:-3px}.about-panel p{color:#dadddf;line-height:1.8}.about-copy h2{font-size:38px;line-height:1.15;color:var(--navy);letter-spacing:-1.2px}.about-copy p{color:var(--muted);line-height:1.85}.ticks{display:grid;gap:12px;margin-top:23px}.ticks div{font-weight:700;color:#30445d;font-size:14px}.ticks span{color:#f07824;margin-right:8px}
+    .steps{background:var(--paper)}.step-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.step{background:white;border:1px solid var(--line);border-radius:16px;padding:24px}.step-num{font-size:12px;font-weight:800;color:var(--blue);letter-spacing:1px}.step h3{margin:12px 0 7px;color:var(--navy)}.step p{margin:0;color:var(--muted);font-size:14px;line-height:1.7}
+    .contact{background:linear-gradient(120deg,#25282d,#555b62);color:#fff}.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:45px;align-items:start}.contact h2{font-size:40px;line-height:1.15;margin:12px 0}.contact p{color:#d6d8db;line-height:1.8}.contact-box{background:#ffffff10;border:1px solid #ffffff25;border-radius:18px;padding:25px}.contact-line{padding:13px 0;border-bottom:1px solid #ffffff20}.contact-line:last-child{border:0}.contact-line small{display:block;color:#c0c4c8;margin-bottom:4px}.contact-line strong{font-size:15px}.contact .btn{margin-top:17px;background:#f07824}
+    footer{background:#041225;color:#aebed0;padding:24px 0;font-size:13px}.footer-row{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}.footer-row strong{color:#fff}
+    .float-wa{position:fixed;right:20px;bottom:20px;z-index:30;background:#f07824;color:#fff;text-decoration:none;border-radius:50px;padding:14px 18px;font-weight:800;box-shadow:0 10px 25px #0003}
+    .lang-note{font-size:12px;color:#c9cdd1;margin-top:13px}
+    @media(max-width:850px){.navlinks{display:none;position:absolute;top:76px;left:0;right:0;background:#fff;padding:18px 4%;border-bottom:1px solid var(--line);flex-direction:column;align-items:flex-start;gap:17px}.navlinks.open{display:flex}.menu-btn{display:block}.nav>.btn{display:none}.hero-grid{grid-template-columns:1fr;gap:30px;padding:60px 0}.hero-card{max-width:560px}.service-grid{grid-template-columns:repeat(2,1fr)}.about-grid,.contact-grid{grid-template-columns:1fr;gap:30px}}
+    @media(max-width:560px){.topbar .container{justify-content:center;text-align:center}.topbar .container span:last-child{display:none}.brand-name{font-size:22px}.hero-grid{min-height:unset}.hero p{font-size:15px}section{padding:62px 0}.service-grid,.step-grid{grid-template-columns:1fr}.trust-grid{grid-template-columns:1fr;gap:14px}.trust-item{border:0;border-bottom:1px solid var(--line);padding-bottom:12px}.trust-item:last-child{border:0}.about-copy h2,.contact h2{font-size:32px}.float-wa{right:12px;bottom:12px;padding:12px 15px;font-size:13px}}
+  </style>
+</head>
+<body>
+  <div class="topbar"><div class="container"><span>📍 Aundipatti, Theni, Tamil Nadu</span><span>Online & Offline Services • A2Z Support</span></div></div>
+  <header><div class="container nav">
+    <a class="brand" href="#home"><div class="brand-mark">A!</div><div><div class="brand-name">AD<span>!</span>NFO</div><small>A2Z ONLINE & OFFLINE SERVICES</small></div></a>
+    <nav class="navlinks" id="navlinks"><a href="#home">Home</a><a href="#about">About</a><a href="#services">Services</a><a href="#process">How It Works</a><a href="#contact">Contact</a></nav>
+    <a class="btn" href="https://wa.me/919442546652" target="_blank" rel="noopener">WhatsApp Us ↗</a>
+    <button class="menu-btn" aria-label="Open menu" onclick="document.getElementById('navlinks').classList.toggle('open')">☰</button>
+  </div></header>
+  <main>
+    <section class="hero" id="home"><div class="container hero-grid">
+      <div><div class="eyebrow">✦ ESTABLISHED 2020</div>
+        <h1>Everyday Services.<br><span>Made Simple.</span></h1>
+        <p>உங்கள் அன்றாட Online மற்றும் Offline சேவைகளுக்கு நம்பகமான உதவி. Get convenient service support from AD!NFO — your A2Z service point in Aundipatti.</p>
+        <div class="hero-actions"><a class="btn" href="https://wa.me/919442546652?text=Vanakkam%20AD!NFO%2C%20enakku%20service%20thevai." target="_blank" rel="noopener">Start on WhatsApp ↗</a><a class="btn btn-outline" href="#services">Explore Services ↓</a></div>
+        <div class="lang-note">தமிழிலும் ஆங்கிலத்திலும் சேவைத் தகவல்கள் • Service information in Tamil & English</div>
+      </div>
+      <div class="hero-card"><h3>How can we help you?</h3><div class="quick-list">
+        <div class="quick-item"><div class="quick-icon">💻</div><div><strong>Online Service Support</strong><small>வீட்டிலிருந்தே சேவை உதவி</small></div></div>
+        <div class="quick-item"><div class="quick-icon">🏢</div><div><strong>Offline Service Support</strong><small>நேரடி சேவை மைய உதவி</small></div></div>
+        <div class="quick-item"><div class="quick-icon">📝</div><div><strong>Application Assistance</strong><small>விண்ணப்ப உதவி மற்றும் வழிகாட்டுதல்</small></div></div>
+        <div class="quick-item"><div class="quick-icon">🤝</div><div><strong>Personal Guidance</strong><small>உங்கள் தேவைக்கு ஏற்ற ஆலோசனை</small></div></div>
+      </div></div>
+    </div></section>
+    <div class="trust"><div class="container trust-grid"><div class="trust-item"><strong>Since 2020</strong><span>Serving with commitment</span></div><div class="trust-item"><strong>A2Z Service Support</strong><span>Online & Offline assistance</span></div><div class="trust-item"><strong>Customer First</strong><span>Clear guidance and support</span></div></div></div>
+    <section class="services" id="services"><div class="container"><div class="section-head"><div class="kicker">What We Do</div><h2>Services Made Convenient</h2><p>Choose the support you need. Contact us to check service availability, required documents and applicable charges.</p></div>
+      <div class="service-grid">
+        <article class="service-card"><div class="service-icon">💻</div><h3>Online Services</h3><p>Online service assistance and digital application support from the comfort of your home.</p></article>
+        <article class="service-card"><div class="service-icon">🏢</div><h3>Offline Services</h3><p>Direct assistance at our service centre in Aundipatti, Theni.</p></article>
+        <article class="service-card"><div class="service-icon">🏛️</div><h3>Government Service Guidance</h3><p>Guidance for relevant government services, applications and public service processes.</p></article>
+        <article class="service-card"><div class="service-icon">📄</div><h3>Application Assistance</h3><p>Help understanding application steps, document requirements and submission processes.</p></article>
+        <article class="service-card"><div class="service-icon">📱</div><h3>Digital Support</h3><p>Practical support for online forms, digital processes and service-related queries.</p></article>
+        <article class="service-card"><div class="service-icon">🤝</div><h3>Consultation & Guidance</h3><p>Speak with our team to understand the suitable next step for your service request.</p></article>
+      </div>
+    </div></section>
+    <section id="about"><div class="container about-grid">
+      <div class="about-panel"><div><div class="kicker" style="color:#ffad55">ABOUT AD!NFO</div><div class="big">A2Z.</div><h3>Online & Offline Service Centre</h3></div><p>உங்கள் சேவைகள் எளிமையாகவும் தெளிவாகவும் அமைய AD!NFO உங்களுடன்.</p></div>
+      <div class="about-copy"><div class="kicker">Who We Are</div><h2>Your Service Partner,<br>Every Step of the Way.</h2><p>AD!NFO is an A2Z Online & Offline Services centre established in 2020 at Aundipatti, Theni. We help customers understand service procedures and access suitable assistance.</p><p>AD!NFO என்பது 2020 முதல் ஆண்டிபட்டியில் செயல்படும் ஆன்லைன் மற்றும் நேரடி சேவை மையம். தேவையான சேவைகளைப் புரிந்துகொண்டு சரியான வழிகாட்டுதலைப் பெற எங்களைத் தொடர்புகொள்ளுங்கள்.</p><div class="ticks"><div><span>✓</span> Friendly service guidance</div><div><span>✓</span> Online and in-person support</div><div><span>✓</span> Clear information about requirements</div></div></div>
+    </div></section>
+    <section class="steps" id="process"><div class="container"><div class="section-head"><div class="kicker">Simple Process</div><h2>How It Works</h2><p>Getting started is easy. Send us your requirement and our team will guide you.</p></div><div class="step-grid">
+      <article class="step"><div class="step-num">STEP 01</div><h3>Contact Us</h3><p>Call or WhatsApp us and explain which service you need.</p></article>
+      <article class="step"><div class="step-num">STEP 02</div><h3>Get Guidance</h3><p>We will explain availability, required documents, process and applicable fees.</p></article>
+      <article class="step"><div class="step-num">STEP 03</div><h3>Proceed with Support</h3><p>Continue with the service after understanding the details and next steps.</p></article>
+    </div></div></section>
+    <section class="contact" id="contact"><div class="container contact-grid"><div><div class="kicker" style="color:#ffad55">Get In Touch</div><h2>Need a Service?<br>We're Here to Help.</h2><p>உங்களுக்குத் தேவையான சேவையைப் பற்றி தெரிந்துகொள்ள இன்றே தொடர்புகொள்ளுங்கள்.</p><a class="btn" href="https://wa.me/919442546652" target="_blank" rel="noopener">Chat on WhatsApp ↗</a></div>
+      <div class="contact-box"><h3>AD!NFO Business Center</h3><div class="contact-line"><small>Contact / WhatsApp</small><strong>+91 94425 46652</strong></div><div class="contact-line"><small>Address</small><strong>1st Floor, Vaigai Dam Road,<br>Aundipatti, Theni – 625512,<br>Tamil Nadu, India</strong></div><div class="contact-line"><small>Service Coverage</small><strong>Tamil Nadu</strong></div><div class="contact-line"><small>Founder</small><strong>SELVAKUMAR R DEEE</strong></div><div class="contact-line"><small>Consultant</small><strong>Er. PANDIARAJA</strong></div></div>
+    </div></section>
+  </main>
+  <footer><div class="container footer-row"><span>© <span id="year"></span> <strong>AD!NFO</strong>. All rights reserved.</span><span>A2Z Online & Offline Services • Aundipatti, Theni</span></div></footer>
+  <a class="float-wa" href="https://wa.me/919442546652" target="_blank" rel="noopener" aria-label="WhatsApp ADINFO">☏ WhatsApp</a>
+  <script>document.getElementById('year').textContent=new Date().getFullYear();document.querySelectorAll('.navlinks a').forEach(a=>a.addEventListener('click',()=>document.getElementById('navlinks').classList.remove('open')));</script>
+</body>
+</html>
