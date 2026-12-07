@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://adinfo2025.github.io/adinfo-website/sitemap.xml

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+<title id="title">AD!NFO logo</title>
+<defs><linearGradient id="o" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffad55"/><stop offset="1" stop-color="#e76517"/></linearGradient><linearGradient id="s" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4f5f6"/><stop offset="1" stop-color="#8d949c"/></linearGradient></defs>
+<rect x="4" y="4" width="120" height="120" rx="28" fill="#292d32"/>
+<path d="M28 91 54 28h14l26 63H77l-5-14H49l-5 14H28Zm26-27h14l-7-20-7 20Z" fill="url(#s)"/>
+<path d="M91 29h12v40H91z" fill="url(#o)"/><circle cx="97" cy="84" r="7" fill="url(#o)"/>
+<path d="M18 105h92" stroke="url(#o)" stroke-width="4" stroke-linecap="round"/>
+</svg>

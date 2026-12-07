@@ -1,23 +1,26 @@
-AD!NFO WEBSITE — READY TO PUBLISH
+AD!NFO WEBSITE — UPGRADED PACKAGE
 
-Files:
-- index.html : complete responsive website (Tamil + English)
+Files to upload to the ROOT of the GitHub repository:
+- index.html       Main responsive bilingual website
+- adinfo-logo.svg  Orange + silver-grey vector logo
+- sitemap.xml      Sitemap for search engines
+- robots.txt       Crawl guidance
 
-Included:
-- AD!NFO branding and business details supplied in the conversation
-- WhatsApp contact: +91 94425 46652
+Features:
+1. Logo and orange + silver-grey brand identity
+2. Expanded online/offline service categories (confirm live availability before accepting each request)
+3. Individual descriptions for each category
+4. Customer enquiry form that opens WhatsApp with prefilled details
+5. WhatsApp integration to +91 94425 46652
+6. SEO title, description, canonical URL, social metadata, LocalBusiness structured data, sitemap and robots.txt
+
 Founder: SELVAKUMAR R DEEE
 Consultant: Er. PANDIARAJA
-- Mobile and desktop responsive layout
-- Home, About, Services, How It Works, Contact sections
-- WhatsApp contact links
+Address: 1st Floor, Vaigai Dam Road, Aundipatti, Theni – 625512, Tamil Nadu, India
 
 IMPORTANT:
-This is a static website. It can be hosted free on GitHub Pages, Netlify, or Cloudflare Pages.
-A free subdomain will be provided by the hosting platform (for example, your-site.pages.dev or your-site.netlify.app).
-No paid domain or hosting is required for the basic website.
-
-Before public launch, review the service categories and replace/add exact services, operating hours, and any official terms as needed.
-The current page intentionally does not promise government affiliation, guaranteed approvals, fixed fees, or services not yet confirmed.
-
-Theme: Premium Orange + Silver Grey
+- The form does not save data on a server; it opens WhatsApp. Customer must press Send in WhatsApp.
+- Do not ask customers to submit Aadhaar numbers, OTPs, passwords or bank details through the form.
+- Service categories are a starting catalogue. Verify actual availability, eligibility, documents and charges before promising a service.
+- AD!NFO is not represented as a government office and does not guarantee application approval.
+- Google indexing is not guaranteed. Search Console ownership verification and sitemap submission must be completed by the site owner.
