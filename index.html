@@ -35,61 +35,42 @@ footer{background:#17191c;color:#bfc3c7;padding:23px 0;font-size:12px}.foot{disp
 @media(max-width:560px){.toprow{justify-content:center;text-align:center}.hero-grid{min-height:0}.hero p{font-size:14px}section{padding:58px 0}.grid,.product-grid,.gallery-grid,.client-grid,.form-grid,.about-links{grid-template-columns:1fr}.field.full{grid-column:auto}.about-copy h2{font-size:30px}.float-wa{right:10px;bottom:10px;font-size:12px}}
 
 
-/* Today's Thirukkural — full-width corporate banner */
+/* Daily Thirukkural scrolling ticker — directly below header */
 .daily-kural{
-  position:relative;isolation:isolate;overflow:hidden;padding:25px 0;
-  color:#fff;background:#0c1928 url('daily-kural-banner.png') center/cover no-repeat
+  position:relative;isolation:isolate;overflow:hidden;padding:15px 0;
+  color:#fff;background:#0c1928 url('daily-kural-banner.png') center/cover no-repeat;
+  border-bottom:1px solid rgba(243,179,79,.5)
 }
 .daily-kural:before{
   content:"";position:absolute;inset:0;z-index:-1;
-  background:linear-gradient(90deg,rgba(7,17,29,.96) 0%,rgba(9,22,36,.88) 52%,rgba(9,22,36,.28) 100%)
+  background:linear-gradient(90deg,rgba(7,17,29,.96),rgba(9,22,36,.82) 62%,rgba(9,22,36,.55))
 }
-.kural-card{
-  max-width:none;margin:0;padding:4px 0;border:0;border-radius:0;
-  background:transparent;box-shadow:none;overflow:visible;position:relative
-}
+.kural-card{max-width:none;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;position:relative}
 .kural-card:before{display:none}
-.kural-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.kural-kicker{font-size:10px;font-weight:800;letter-spacing:2px;color:#f3b34f}
-.kural-brand{font-size:10px;font-weight:800;letter-spacing:1.5px;color:#d8e1eb}
+.kural-top{display:none}
 .kural-content{
-  max-width:none;margin:10px 0 0;text-align:left;
-  display:grid;grid-template-columns:minmax(0,1.35fr) minmax(250px,.65fr);
-  column-gap:42px;align-items:center
+  width:max-content;max-width:none;margin:0;display:flex;align-items:center;gap:24px;
+  white-space:nowrap;text-align:left;animation:kuralTicker 34s linear infinite
 }
-.kural-label{font-family:"Noto Sans Tamil",sans-serif;font-size:11px;font-weight:700;color:#f3b34f;grid-column:1}
-.kural-content h2{
-  font-family:"Noto Sans Tamil",sans-serif;font-size:clamp(22px,2.7vw,30px);
-  color:#fff;margin:3px 0 0;grid-column:1
-}
-.kural-subtitle{font-size:9px;font-weight:800;letter-spacing:2.2px;color:#c2cfdd;margin:0;grid-column:1}
-.kural-rule{display:none}
-.kural-couplet{
-  font-family:"Noto Sans Tamil",sans-serif;font-size:clamp(16px,1.8vw,21px);
-  font-weight:700;line-height:1.7;color:#fff;margin:7px 0 0;white-space:pre-line;grid-column:1
-}
-.kural-number{
-  font-family:"Noto Sans Tamil",sans-serif;font-size:11px;font-weight:800;
-  color:#f3b34f;margin:5px 0 0;grid-column:1
-}
-.kural-meaning{
-  grid-column:2;grid-row:1 / span 5;padding:13px 17px;
-  background:rgba(8,20,34,.62);border:1px solid rgba(243,179,79,.38);
-  border-left:2px solid #e5a33c;border-radius:5px;text-align:left
-}
+.daily-kural:hover .kural-content{animation-play-state:paused}
+.kural-label{font-family:"Noto Sans Tamil",sans-serif;font-size:11px;font-weight:800;color:#f3b34f}
+.kural-content h2{font-family:"Noto Sans Tamil",sans-serif;font-size:17px;color:#fff;margin:0}
+.kural-subtitle,.kural-rule,.kural-footer{display:none}
+.kural-couplet{font-family:"Noto Sans Tamil",sans-serif;font-size:15px;font-weight:700;line-height:1.6;color:#fff;margin:0;white-space:nowrap}
+.kural-number{font-family:"Noto Sans Tamil",sans-serif;font-size:11px;font-weight:800;color:#f3b34f;margin:0}
+.kural-meaning{display:flex;align-items:center;gap:9px;padding:0 0 0 20px;background:transparent;border:0;border-left:1px solid rgba(243,179,79,.55);border-radius:0}
 .kural-meaning span{font-family:"Noto Sans Tamil",sans-serif;font-size:11px;font-weight:800;color:#f3b34f}
-.kural-meaning p{font-family:"Noto Sans Tamil",sans-serif;font-size:12px;line-height:1.75;color:#e2e9f1;margin:4px 0 0}
-.kural-footer{font-size:9px;font-weight:700;letter-spacing:1.4px;color:#d0d9e3;margin:9px 0 0;grid-column:1}
+.kural-meaning p{font-family:"Noto Sans Tamil",sans-serif;font-size:12px;line-height:1.6;color:#e2e9f1;margin:0;white-space:nowrap}
+@keyframes kuralTicker{from{transform:translateX(100vw)}to{transform:translateX(-100%)}}
 @media(max-width:700px){
-  .daily-kural{padding:24px 0;background-position:65% center}
-  .daily-kural:before{background:rgba(7,17,29,.84)}
-  .kural-brand{display:none}
-  .kural-content{grid-template-columns:1fr;gap:8px}
-  .kural-label,.kural-content h2,.kural-subtitle,.kural-couplet,.kural-number,.kural-footer,.kural-meaning{grid-column:1;grid-row:auto}
-  .kural-content h2{font-size:25px}
-  .kural-couplet{font-size:17px}
-  .kural-meaning{margin-top:8px;padding:11px 13px}
+  .daily-kural{padding:13px 0;background-position:65% center}
+  .kural-content{gap:16px;animation-duration:29s}
+  .kural-content h2{font-size:15px}
+  .kural-couplet{font-size:13px}
+  .kural-meaning{padding-left:14px}
+  .kural-meaning p{font-size:11px}
 }
+@media(prefers-reduced-motion:reduce){.kural-content{animation:none;width:100%;white-space:normal;flex-wrap:wrap}.kural-couplet,.kural-meaning p{white-space:normal}}
 
 /* AD!NFO corporate visual refresh */
 :root{--orange:#e79a32;--ink:#172333;--ink2:#26384b;--muted:#657487;--line:#e4e9ef;--paper:#f4f7fa;--white:#fff}
@@ -158,10 +139,6 @@ footer{background:#0c1623;color:#aebdcd;border-top:1px solid rgba(255,255,255,.0
 <a href="#follow">FOLLOW US</a>
 </nav><button class="menu-btn" aria-label="Open menu" onclick="document.getElementById('navlinks').classList.toggle('open')">☰</button>
 </div></header>
-<main>
-<section class="hero" id="home"><div class="wrap hero-grid"><div><span class="eyebrow">AD!NFO ENTERPRISES</span><h1>Your Needs.<br><span>Our A2Z Solutions.</span></h1><p>உங்கள் அனைத்து Online & Offline தேவைகளுக்கும் ஒரே இடத்தில் சேவைகள், பொருட்கள் மற்றும் Creative Solutions. Products, service assistance, photography, videography and business support from AD!NFO.</p><div class="actions"><a class="btn" href="#enquire">Enquire Now ↗</a><a class="btn light" href="#categories">Explore Categories</a></div></div><div class="hero-panel"><h3>What are you looking for?</h3><div class="quick"><div>🛍️ Products & Daily Needs</div><div>💻 Online / Offline Services</div><div>📸 Photography & Videography</div><div>🖨️ Flex Design & Printing</div><div>🤝 Business Guidance & A2Z Support</div></div></div></div></section>
-
-
 <section class="daily-kural" id="today-thirukkural" aria-labelledby="kural-heading">
   <div class="wrap">
     <div class="kural-card">
@@ -185,6 +162,12 @@ footer{background:#0c1623;color:#aebdcd;border-top:1px solid rgba(255,255,255,.0
     </div>
   </div>
 </section>
+
+<main>
+<section class="hero" id="home"><div class="wrap hero-grid"><div><span class="eyebrow">AD!NFO ENTERPRISES</span><h1>Your Needs.<br><span>Our A2Z Solutions.</span></h1><p>உங்கள் அனைத்து Online & Offline தேவைகளுக்கும் ஒரே இடத்தில் சேவைகள், பொருட்கள் மற்றும் Creative Solutions. Products, service assistance, photography, videography and business support from AD!NFO.</p><div class="actions"><a class="btn" href="#enquire">Enquire Now ↗</a><a class="btn light" href="#categories">Explore Categories</a></div></div><div class="hero-panel"><h3>What are you looking for?</h3><div class="quick"><div>🛍️ Products & Daily Needs</div><div>💻 Online / Offline Services</div><div>📸 Photography & Videography</div><div>🖨️ Flex Design & Printing</div><div>🤝 Business Guidance & A2Z Support</div></div></div></div></section>
+
+
+
 
 <section id="about"><div class="wrap about-grid"><div class="about-card"><div><div class="kicker">ABOUT AD!NFO</div><div class="a2z">A2Z.</div><h3>One Place. Multiple Solutions.</h3></div><p>உங்கள் தேவைகளை எளிமையாகவும் தெளிவாகவும் நிறைவேற்ற உதவும் உங்கள் சேவை கூட்டாளர்.</p></div><div class="about-copy" id="company-profile"><div class="kicker">COMPANY PROFILE</div><h2>About Our Company</h2><p>AD!NFO ENTERPRISES provides a range of products, online and offline service assistance, creative works and business support. எங்கள் சேவைகள் மற்றும் தயாரிப்புகள் பற்றிய விவரங்களை அறிய எங்களைத் தொடர்புகொள்ளுங்கள்.</p><div class="about-links" id="founders-details">
 <a id="founder" href="#enquire">Founder: SELVAKUMAR R DEEE</a><a id="co-founder" href="#enquire">Co-Founder: Details to be added</a><a id="ceo" href="#enquire">CEO: Details to be added</a><a id="md" href="#enquire">MD: Details to be added</a><a id="admin" href="#enquire">Admin: Details to be added</a><a id="marketing" href="#enquire">Marketing: Details to be added</a><a id="transport" href="#enquire">Transport: Details to be added</a><a id="established" href="#enquire">Established: 2020</a><a id="mission" href="#enquire">Mission</a><a id="vision" href="#enquire">Vision</a>
