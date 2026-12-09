@@ -108,32 +108,43 @@ footer{background:#0c1623;color:#aebdcd;border-top:1px solid rgba(255,255,255,.0
 <script>
 document.getElementById('year').textContent=new Date().getFullYear();
 const nav=document.getElementById('navlinks');
-const closeNavMenus=()=>{
-  nav.querySelectorAll('details[open]').forEach(item=>item.removeAttribute('open'));
+const menuButton=document.querySelector('.menu-btn');
+
+function closeAllDropdowns(){
+  nav.querySelectorAll('details[open]').forEach(menu=>menu.removeAttribute('open'));
+}
+function closeNavigation(){
+  closeAllDropdowns();
   nav.classList.remove('open');
-};
-// Close the dropdown and mobile navigation after choosing any section or submenu.
-nav.querySelectorAll('a[href^="#"]').forEach(link=>{
-  link.addEventListener('click',closeNavMenus);
-});
-// Close other dropdowns before the selected menu opens.
-nav.addEventListener('click',event=>{
-  const summary=event.target.closest('summary');
-  if(!summary) return;
-  const selected=summary.parentElement;
-  nav.querySelectorAll('details[open]').forEach(menu=>{
-    if(menu!==selected) menu.removeAttribute('open');
+}
+
+// Manually control dropdowns so two native <details> menus can never stay open.
+nav.querySelectorAll('details > summary').forEach(summary=>{
+  summary.addEventListener('click',event=>{
+    event.preventDefault();
+    event.stopPropagation();
+    const selected=summary.parentElement;
+    const shouldOpen=!selected.hasAttribute('open');
+    closeAllDropdowns();
+    if(shouldOpen) selected.setAttribute('open','');
   });
-},true);
-// Close open menus when clicking outside the navigation or pressing Escape.
+});
+
+// Selecting any submenu destination closes all dropdowns and the mobile menu.
+nav.querySelectorAll('a[href^="#"]').forEach(link=>{
+  link.addEventListener('click',closeNavigation);
+});
+
+// Close dropdowns when clicking outside the navigation.
 document.addEventListener('click',event=>{
-  if(!nav.contains(event.target) && !event.target.closest('.menu-btn')){
-    nav.querySelectorAll('details[open]').forEach(item=>item.removeAttribute('open'));
+  if(!nav.contains(event.target) && !(menuButton && menuButton.contains(event.target))){
+    closeAllDropdowns();
   }
 });
 document.addEventListener('keydown',event=>{
-  if(event.key==='Escape') closeNavMenus();
+  if(event.key==='Escape') closeNavigation();
 });
+
 document.getElementById('enquiryForm').addEventListener('submit',function(e){e.preventDefault();const n=document.getElementById('name').value.trim(),p=document.getElementById('phone').value.trim(),k=document.getElementById('kind').value,d=document.getElementById('details').value.trim();const msg='AD!NFO Website Enquiry
 Name: '+n+'
 Mobile: '+p+'
