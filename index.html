@@ -334,6 +334,145 @@ header{position:absolute;top:0;left:0;right:0;z-index:50;background:rgba(3,16,30
 @media(max-width:850px){header{position:absolute}.nav{min-height:72px;flex-wrap:wrap}.brand img{width:42px;height:42px;display:block}.header-call{margin-left:auto;margin-right:8px}.menu-btn{display:block}.navlinks{top:72px;left:0;right:0;margin:0;padding:14px 5%;background:#081a2c;box-shadow:0 15px 28px #0005}.navlinks.open{display:flex}.navlinks>a,.navlinks .nav-trigger{font-size:13px}.navlinks .nav-dropdown{width:100%}.home-hero-inner{grid-template-columns:1fr 1fr;min-height:340px;padding-top:10px}.home-copy{padding:30px 3%}.home-team{height:300px}.home-service-strip{grid-template-columns:repeat(6,1fr);margin:0 2%;border-radius:12px}.home-service-strip a:nth-child(6){border-right:0}.home-about-teaser{grid-template-columns:1fr 1fr}.teaser-building{grid-column:1/-1}.kural-inner{grid-template-columns:1fr;gap:10px}.kural-meaning{grid-column:auto}}
 @media(max-width:560px){.nav{width:94%}.brand img{width:38px;height:38px}.brand strong{font-size:21px}.header-call{font-size:0;padding:8px 10px}.header-call span{font-size:18px}.premium-home{padding-top:72px}.home-hero-inner{width:100%;grid-template-columns:1fr;gap:0}.home-copy{padding:26px 6% 12px}.home-copy h1{font-size:62px;letter-spacing:-3px}.home-enterprises{font-size:13px;letter-spacing:5px}.home-trusted{font-size:16px}.home-trusted strong{font-size:19px}.home-subline{font-size:11px}.home-actions{gap:10px}.home-actions .btn{padding:10px 14px;font-size:12px}.watch-link{font-size:11px}.home-team{height:220px;width:100%;mask-image:linear-gradient(0deg,#000 78%,transparent)}.home-team img{object-position:70% center}.home-service-strip{grid-template-columns:repeat(3,1fr);padding:8px 3%;margin:0 3%}.home-service-strip a{min-height:64px;border-right:1px solid rgba(240,177,67,.35)}.home-service-strip a:nth-child(3n){border-right:0}.home-service-strip b{font-size:10px}.home-about-teaser{grid-template-columns:1fr;padding:30px 6%;gap:16px}.teaser-building{grid-column:auto;height:135px}.daily-kural{padding:18px 0}.kural-couplet{font-size:13px}.kural-meaning{font-size:11px}}
 
+
+/* ===== Final AD!NFO reference layout: preserve all original content ===== */
+:root{
+  --orange:#f3b43f;
+  --ink:#f4f7fb;
+  --muted:#c0ccd9;
+  --line:rgba(255,255,255,.18);
+  --paper:#0c1d30;
+}
+html{scroll-padding-top:86px}
+body{
+  background:#061321;
+  background-image:linear-gradient(180deg,rgba(3,13,25,.55),rgba(4,16,29,.78)),url('corporate-hero.webp');
+  background-position:center top;background-size:cover;background-attachment:fixed;
+}
+header{position:absolute;top:0;left:0;right:0;z-index:50;background:rgba(4,17,31,.72);border:0;box-shadow:none}
+.nav{width:min(1500px,96%);min-height:76px}
+.brand img{width:52px;height:52px}
+.brand strong{font-size:27px;letter-spacing:-1px}
+.brand small{font-size:10px;letter-spacing:2.5px}
+.navlinks{gap:clamp(9px,1.35vw,22px)}
+.navlinks>a,.navlinks .nav-trigger{font-size:11px;color:#f5f7fb}
+.navlinks .nav-home{border:1px solid #e9b13b;border-radius:24px;padding:9px 17px;color:#ffc34d}
+.navlinks .nav-dropdown>.submenu{background:#0d2034;border-color:#34485e}
+.navlinks .submenu a{color:#e6edf5}
+.header-call{border-color:#e9b33e;color:#fff}
+.premium-home{padding-top:76px;min-height:430px;background:#06182b url('corporate-hero.webp') center/cover no-repeat}
+.premium-home:before{background:linear-gradient(90deg,rgba(4,15,27,.08),rgba(4,15,27,.08) 52%,rgba(4,15,27,.18)),linear-gradient(0deg,rgba(4,15,27,.34),transparent 42%)}
+.home-hero-inner{width:min(1500px,96%);min-height:354px;grid-template-columns:.92fr 1.08fr;gap:8px}
+.home-copy{padding:34px 2% 32px 2%;text-align:left}
+.home-eyebrow{font-size:12px;letter-spacing:3px;color:#ffc34b}
+.home-copy h1{font-size:clamp(58px,6.4vw,90px);letter-spacing:-4px}
+.home-enterprises{font-size:clamp(15px,1.8vw,23px);letter-spacing:clamp(4px,.8vw,10px)}
+.home-trusted{font-size:18px;line-height:1.4}
+.home-trusted strong{font-size:clamp(19px,2vw,24px);color:#ffc13f}
+.home-subline{font-size:12px;margin:8px 0 20px}
+.home-actions{justify-content:flex-start;gap:15px}
+.home-actions .btn{padding:12px 19px;border-radius:26px}
+.watch-link{border:1px solid rgba(255,255,255,.25);border-radius:26px;padding:5px 15px 5px 6px}
+.home-team{height:355px;align-self:end;mask-image:linear-gradient(90deg,transparent 0%,#000 9%,#000 100%)}
+.home-team img{object-fit:cover;object-position:72% center}
+.home-service-strip{
+  grid-template-columns:repeat(12,minmax(0,1fr));
+  max-width:1500px;margin:-1px auto 0;
+  padding:10px max(2%,calc((100% - 1500px)/2));
+  background:rgba(4,19,34,.96);border:1px solid rgba(244,185,61,.55);
+  border-radius:18px;box-shadow:0 12px 32px rgba(0,0,0,.24)
+}
+.home-service-strip a{min-height:68px;padding:0 5px;gap:5px}
+.home-service-strip span{font-size:23px;color:#ffb82e}
+.home-service-strip b{font-size:10px;line-height:1.25}
+.home-about-teaser{
+  min-height:220px;padding:28px max(3%,calc((100% - 1450px)/2));
+  grid-template-columns:.68fr 1.15fr .85fr .8fr;gap:22px;
+  background:linear-gradient(90deg,rgba(4,16,29,.95),rgba(7,24,42,.86)),url('corporate-hero.webp') center/cover;
+  border-bottom:1px solid rgba(240,165,46,.35)
+}
+.teaser-brand{
+  min-height:170px;padding:18px 12px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;
+  border:1px solid rgba(255,255,255,.22);border-radius:24px 24px 8px 8px;
+  background:linear-gradient(145deg,rgba(8,23,39,.88),rgba(14,35,54,.72));
+  box-shadow:0 12px 28px rgba(0,0,0,.2)
+}
+.teaser-brand img{width:58px;height:58px;object-fit:contain}
+.teaser-brand strong{font-size:22px;line-height:1.1;color:#fff;margin-top:5px}
+.teaser-brand>span{font-size:10px;letter-spacing:3px;font-weight:800;color:#fff}
+.teaser-brand small{font-size:11px;line-height:1.5;font-style:italic;color:#dbe5ef;margin-top:10px}
+.teaser-copy h2{font-size:clamp(21px,2vw,28px);line-height:1.25;margin:10px 0;color:#f5f7fb}
+.teaser-copy h2 span{color:#f3b344}
+.teaser-copy p{font-size:12px;line-height:1.65;color:#c5d2e0}
+.teaser-link{border-radius:24px;padding:8px 16px}
+.teaser-mission{border-right:1px solid rgba(240,177,67,.55);padding-right:15px}
+.teaser-mission span{font-size:clamp(25px,2.5vw,39px)}
+.teaser-mission strong{font-size:clamp(29px,3vw,44px)}
+.teaser-building{height:190px;align-self:center;background-position:right center}
+.daily-kural{padding:20px 0;background:#071a2c url('daily-kural-banner.webp') center/cover no-repeat}
+.kural-inner{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px 24px}
+.kural-label{background:#f5b72f;color:#142235;border-radius:24px;padding:8px 20px}
+.kural-couplet{font-size:15px;line-height:1.65;white-space:normal}
+.kural-number{color:#ffc34b}
+.kural-meaning{grid-column:1/-1;color:#d5e0eb;font-size:12px;margin:0}
+section{color:#f4f7fb}
+section:not(.hero):not(.daily-kural):not(.enquire):after{background:linear-gradient(90deg,rgba(4,16,29,.93),rgba(6,23,40,.83),rgba(4,16,29,.93))}
+.head h2,.about-copy h2,.about-pillar h3,.tile h3,.product b,.client{color:#f4f7fb}
+.head p,.about-copy p,.tile p,.client small{color:#bdcad8}
+.about-section{background:linear-gradient(110deg,rgba(5,18,32,.94),rgba(7,25,43,.9)),url('corporate-hero.webp') center/cover}
+.about-visual{border:1px solid rgba(255,255,255,.18);box-shadow:0 20px 55px #0007}
+.about-stat-row div,.about-pillar,.founder-card{background:rgba(17,37,57,.88);border-color:rgba(255,255,255,.15)}
+.tile,.product,.client{background:linear-gradient(145deg,rgba(17,39,60,.9),rgba(5,19,34,.9));border:1px solid rgba(255,255,255,.16)}
+.enquire{background:linear-gradient(110deg,rgba(3,13,24,.98),rgba(8,29,48,.96)),url('corporate-hero.webp') center/cover}
+#follow{background:linear-gradient(90deg,rgba(4,16,29,.96),rgba(7,24,41,.92))}
+footer{background:rgba(2,10,19,.98);border-top:1px solid rgba(240,165,46,.28)}
+@media(max-width:1050px){
+  .navlinks{gap:8px}.navlinks>a,.navlinks .nav-trigger{font-size:10px}
+  .home-service-strip b{font-size:9px}
+}
+@media(max-width:850px){
+  header{position:absolute}
+  .nav{min-height:72px;flex-wrap:wrap}
+  .navlinks{top:72px;left:0;right:0;margin:0;padding:14px 5%;background:#081a2c}
+  .home-hero-inner{grid-template-columns:1fr 1fr;min-height:340px;padding-top:8px}
+  .home-copy{padding:28px 3%}
+  .home-team{height:295px}
+  .home-service-strip{grid-template-columns:repeat(6,1fr);margin:0 2%;border-radius:12px}
+  .home-service-strip a:nth-child(6){border-right:0}
+  .home-about-teaser{grid-template-columns:.8fr 1.2fr;gap:16px}
+  .teaser-mission{border-right:0;padding:10px}
+  .teaser-building{grid-column:1/-1;height:155px}
+  .kural-inner{grid-template-columns:1fr;gap:10px}
+  .kural-meaning{grid-column:auto}
+}
+@media(max-width:560px){
+  body{background-attachment:scroll}
+  .nav{width:94%}.brand img{width:38px;height:38px}
+  .header-call{font-size:0;padding:8px 10px}
+  .premium-home{padding-top:72px}
+  .home-hero-inner{width:100%;grid-template-columns:1fr;gap:0}
+  .home-copy{padding:24px 6% 12px}
+  .home-copy h1{font-size:62px;letter-spacing:-3px}
+  .home-enterprises{font-size:13px;letter-spacing:5px}
+  .home-trusted{font-size:16px}
+  .home-subline{font-size:11px}
+  .home-actions{gap:10px}
+  .home-actions .btn{padding:10px 14px;font-size:12px}
+  .watch-link{font-size:11px}
+  .home-team{height:220px;width:100%;mask-image:linear-gradient(0deg,#000 78%,transparent)}
+  .home-service-strip{grid-template-columns:repeat(3,1fr);padding:8px 3%;margin:0 3%}
+  .home-service-strip a{min-height:64px}
+  .home-service-strip a:nth-child(3n){border-right:0}
+  .home-service-strip b{font-size:10px}
+  .home-about-teaser{grid-template-columns:1fr;padding:28px 6%;gap:16px}
+  .teaser-brand{min-height:150px}
+  .teaser-building{grid-column:auto;height:135px}
+  .daily-kural{padding:18px 0}
+  .kural-couplet{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){.kural-content{animation:none}}
+
 </style>
 </head>
 <body>
@@ -341,11 +480,11 @@ header{position:absolute;top:0;left:0;right:0;z-index:50;background:rgba(3,16,30
 <header><div class="wrap nav">
 <a class="brand" href="#home"><img src="adinfo-logo.svg" alt="AD!NFO logo"><span><strong>AD<span>!</span>NFO</strong><small>ENTERPRISES</small></span></a>
 <nav class="navlinks" id="navlinks">
-<a class="nav-home" href="#home">HOME</a>
+<a class="nav-home" href="#home">Home</a>
 <div class="nav-dropdown"><button class="nav-trigger" type="button" aria-expanded="false">ABOUT US <span aria-hidden="true">▾</span></button><div class="submenu"><a href="#company-profile">Company Profile</a><a href="#mission">Mission / Vision</a><a href="#founders-details">Founders Details</a></div></div>
 <div class="nav-dropdown"><button class="nav-trigger" type="button" aria-expanded="false">SERVICES <span aria-hidden="true">▾</span></button><div class="submenu"><a href="#service">All Services</a><a href="#categories">Service Categories</a></div></div>
 <div class="nav-dropdown"><button class="nav-trigger" type="button" aria-expanded="false">PRODUCTS <span aria-hidden="true">▾</span></button><div class="submenu"><a href="#product">Our Products</a><a href="#categories">All Categories</a></div></div>
-<a href="#gallery">OUR WORKS</a><a href="#daily-kural">THIRUKKURAL</a><a href="#enquire">CONTACT US</a>
+<a href="#gallery">Our Works</a><a href="#daily-kural">Thirukkural</a><a href="#enquire">Contact Us</a>
 </nav><a class="header-call" href="tel:+919442546652"><span>☎</span> +91 94425 46652</a><button class="menu-btn" aria-label="Open menu" onclick="document.getElementById('navlinks').classList.toggle('open')">☰</button>
 </div></header>
 
@@ -378,7 +517,12 @@ header{position:absolute;top:0;left:0;right:0;z-index:50;background:rgba(3,16,30
   <a href="#service"><span>📈</span><b>Digital<br>Marketing</b></a>
 </div>
 <section class="home-about-teaser">
-  <div class="teaser-copy"><div class="kicker">ABOUT AD!NFO ENTERPRISES</div><h2>Ideas that Inspire.<br><span>Solutions that Grow.</span></h2><p>We bring together digital creativity, online and offline services, products and business support — all under one trusted roof.</p><a href="#about" class="teaser-link">Know More <b>→</b></a></div>
+  <div class="teaser-brand">
+    <img src="adinfo-logo.svg" alt="AD!NFO Enterprises logo">
+    <strong>AD!NFO</strong><span>ENTERPRISES</span>
+    <small>Think Digital...<br>Think AD!NFO...</small>
+  </div>
+  <div class="teaser-copy"><div class="kicker">ABOUT AD!NFO ENTERPRISES</div><h2>About <span>AD!NFO</span> ENTERPRISES</h2><p>We bring together digital creativity, online and offline services, products and business support — all under one trusted roof. Our commitment is to provide reliable, professional and customer-centric services for a better tomorrow.</p><a href="#about" class="teaser-link">Know More <b>→</b></a></div>
   <div class="teaser-mission"><span>Your Growth</span><strong>Our Mission</strong><i></i></div>
   <div class="teaser-building" role="img" aria-label="Modern corporate office building at sunset"></div>
 </section>
