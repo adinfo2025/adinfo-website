@@ -116,16 +116,15 @@ const closeNavMenus=()=>{
 nav.querySelectorAll('a[href^="#"]').forEach(link=>{
   link.addEventListener('click',closeNavMenus);
 });
-// Keep only one dropdown open at a time.
-nav.querySelectorAll('details').forEach(menu=>{
-  menu.addEventListener('toggle',()=>{
-    if(menu.open){
-      nav.querySelectorAll('details').forEach(other=>{
-        if(other!==menu) other.removeAttribute('open');
-      });
-    }
+// Close other dropdowns before the selected menu opens.
+nav.addEventListener('click',event=>{
+  const summary=event.target.closest('summary');
+  if(!summary) return;
+  const selected=summary.parentElement;
+  nav.querySelectorAll('details[open]').forEach(menu=>{
+    if(menu!==selected) menu.removeAttribute('open');
   });
-});
+},true);
 // Close open menus when clicking outside the navigation or pressing Escape.
 document.addEventListener('click',event=>{
   if(!nav.contains(event.target) && !event.target.closest('.menu-btn')){
