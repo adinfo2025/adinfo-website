@@ -72,6 +72,47 @@ footer{background:#17191c;color:#bfc3c7;padding:23px 0;font-size:12px}.foot{disp
 }
 @media(prefers-reduced-motion:reduce){.kural-content{animation:none;width:100%;white-space:normal;flex-wrap:wrap}.kural-couplet,.kural-meaning p{white-space:normal}}
 
+
+/* ADINFO About Us — corporate profile */
+.about-section{background:#fff}
+.about-feature{display:grid;grid-template-columns:1fr 1.05fr;gap:42px;align-items:center}
+.about-visual{position:relative;min-height:430px;border-radius:16px;overflow:hidden;background:#102238;box-shadow:0 18px 45px rgba(16,34,56,.15)}
+.about-visual img{display:block;width:100%;height:100%;min-height:430px;object-fit:cover}
+.about-image-caption{position:absolute;left:0;right:0;bottom:0;padding:34px 24px 22px;background:linear-gradient(0deg,rgba(5,15,27,.92),transparent);color:#fff;display:flex;flex-direction:column;gap:4px}
+.about-image-caption span{font-size:10px;letter-spacing:2px;color:#f3b34f;font-weight:800}
+.about-image-caption strong{font-size:28px;letter-spacing:.3px}
+.about-image-caption small{font-size:11px;color:#d8e1eb;letter-spacing:1px}
+.about-copy h2{font-size:clamp(27px,3vw,38px);line-height:1.35;color:#17283c;margin:12px 0 18px}
+.about-copy p{font-size:14px;line-height:1.95;color:#64748b;margin:0 0 13px}
+.about-copy p strong{color:#263b52}
+.about-stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px}
+.about-stat-row div{padding:14px 12px;background:#f5f7fa;border:1px solid #e8edf2;border-radius:9px;display:flex;flex-direction:column;gap:4px}
+.about-stat-row strong{font-size:22px;color:#bd811f}
+.about-stat-row span{font-family:"Noto Sans Tamil",sans-serif;font-size:10px;line-height:1.5;color:#66768a}
+.about-pillars{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:55px}
+.about-pillar{padding:27px;border:1px solid #e6ebf1;border-radius:13px;background:linear-gradient(145deg,#fff,#f7f9fb)}
+.pillar-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:10px;background:#17283c;color:#f3b34f;font-size:23px;margin-bottom:18px}
+.about-pillar h3{font-family:"Noto Sans Tamil",sans-serif;font-size:19px;color:#17283c;margin:7px 0 10px}
+.about-pillar p{font-family:"Noto Sans Tamil",sans-serif;font-size:13px;line-height:1.9;color:#64748b;margin:0}
+.why-adinfo{margin-top:48px;padding:30px;border-radius:14px;background:#101f31;color:#fff;display:grid;grid-template-columns:.75fr 1.25fr;gap:30px;align-items:center}
+.why-heading h3{font-family:"Noto Sans Tamil",sans-serif;font-size:22px;line-height:1.5;color:#fff;margin:10px 0}
+.why-points{display:grid;grid-template-columns:1fr 1fr;gap:13px 20px}
+.why-points div{font-family:"Noto Sans Tamil",sans-serif;font-size:12px;line-height:1.7;color:#e0e7ef;display:flex;gap:10px;align-items:flex-start}
+.why-points span{font-size:10px;font-weight:800;color:#f3b34f;letter-spacing:1px}
+.founders{padding-top:62px}
+.founders .head{margin-bottom:24px}
+.founder-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:850px;margin:auto}
+.founder-card{padding:24px;border:1px solid #e5eaf0;border-radius:12px;background:#fff;box-shadow:0 10px 28px rgba(20,40,60,.06)}
+.founder-label{font-size:9px;letter-spacing:1.8px;font-weight:800;color:#bd811f}
+.founder-card h3{font-size:23px;color:#17283c;margin:10px 0 4px}
+.founder-card p{font-size:12px;color:#718095;margin:0}
+.about-closing{margin-top:45px;padding:36px 24px;text-align:center;border-radius:14px;background:linear-gradient(120deg,#101f31,#263c53);color:#fff}
+.about-closing>span{font-size:11px;letter-spacing:3px;font-weight:800;color:#f3b34f}
+.about-closing h3{font-size:34px;margin:7px 0;color:#fff}
+.about-closing p{font-family:"Noto Sans Tamil",sans-serif;font-size:15px;line-height:1.8;color:#e0e7ef;margin:0 auto 18px;max-width:720px}
+@media(max-width:850px){.about-feature{grid-template-columns:1fr}.about-visual,.about-visual img{min-height:320px}.why-adinfo{grid-template-columns:1fr}.about-pillars{margin-top:35px}}
+@media(max-width:560px){.about-visual,.about-visual img{min-height:250px}.about-stat-row{gap:6px}.about-stat-row div{padding:10px 7px}.about-stat-row strong{font-size:18px}.about-stat-row span{font-size:9px}.about-pillars,.founder-grid{grid-template-columns:1fr}.about-pillar{padding:21px}.why-adinfo{padding:22px 17px}.why-points{grid-template-columns:1fr;gap:10px}.about-closing{padding:28px 17px}.about-closing h3{font-size:29px}.about-closing p{font-size:13px}}
+
 /* AD!NFO corporate visual refresh */
 :root{--orange:#e79a32;--ink:#172333;--ink2:#26384b;--muted:#657487;--line:#e4e9ef;--paper:#f4f7fa;--white:#fff}
 body{color:var(--ink);background:#fff;letter-spacing:.005em}
@@ -169,9 +210,94 @@ footer{background:#0c1623;color:#aebdcd;border-top:1px solid rgba(255,255,255,.0
 
 
 
-<section id="about"><div class="wrap about-grid"><div class="about-card"><div><div class="kicker">ABOUT AD!NFO</div><div class="a2z">A2Z.</div><h3>One Place. Multiple Solutions.</h3></div><p>உங்கள் தேவைகளை எளிமையாகவும் தெளிவாகவும் நிறைவேற்ற உதவும் உங்கள் சேவை கூட்டாளர்.</p></div><div class="about-copy" id="company-profile"><div class="kicker">COMPANY PROFILE</div><h2>About Our Company</h2><p>AD!NFO ENTERPRISES provides a range of products, online and offline service assistance, creative works and business support. எங்கள் சேவைகள் மற்றும் தயாரிப்புகள் பற்றிய விவரங்களை அறிய எங்களைத் தொடர்புகொள்ளுங்கள்.</p><div class="about-links" id="founders-details">
-<a id="founder" href="#enquire">Founder: SELVAKUMAR R DEEE</a><a id="co-founder" href="#enquire">Co-Founder: Details to be added</a><a id="ceo" href="#enquire">CEO: Details to be added</a><a id="md" href="#enquire">MD: Details to be added</a><a id="admin" href="#enquire">Admin: Details to be added</a><a id="marketing" href="#enquire">Marketing: Details to be added</a><a id="transport" href="#enquire">Transport: Details to be added</a><a id="established" href="#enquire">Established: 2020</a><a id="mission" href="#enquire">Mission</a><a id="vision" href="#enquire">Vision</a>
-</div></div></div></section>
+<section id="about" class="about-section">
+  <div class="wrap">
+    <div class="head">
+      <div class="kicker">ABOUT AD!NFO ENTERPRISES</div>
+      <h2>ஒரே தளம். பல்வேறு தீர்வுகள்.</h2>
+      <p>உங்கள் கனவுகளுக்கு வழிகாட்டி. உங்கள் வளர்ச்சிக்கு நம்பகமான துணை.</p>
+    </div>
+
+    <div class="about-feature">
+      <div class="about-visual">
+        <img src="adinfo-about-team.png" alt="ADINFO போன்ற படைப்பாற்றல் மற்றும் வணிகச் சேவைக் குழு இணைந்து பணியாற்றும் காட்சி" loading="lazy">
+        <div class="about-image-caption">
+          <span>AD!NFO ENTERPRISES</span>
+          <strong>Step to Next</strong>
+          <small>Ideas • Creativity • Business Support</small>
+        </div>
+      </div>
+      <div class="about-copy" id="company-profile">
+        <div class="kicker">WHO WE ARE</div>
+        <h2>உங்கள் வளர்ச்சிக்கான<br>பன்முகச் சேவை கூட்டாளர்.</h2>
+        <p><strong>ADINFO 2025 ஆம் ஆண்டு முதல் இயங்கி வருகிறது.</strong> விளம்பரத் துறை, படைப்பாற்றல், தொழில்முறைச் சேவைகள் மற்றும் வணிகத் தீர்வுகளை ஒருங்கிணைத்து வழங்கும் பன்முகச் சேவை நிறுவனமாக ADINFO செயல்படுகிறது.</p>
+        <p>ஒவ்வொரு மனிதரின் கனவுக்கும் சரியான வழிகாட்டுதல் தேவை; ஒவ்வொரு தொழிலுக்கும் தரமான ஆதரவு தேவை; ஒவ்வொரு புதிய முயற்சிக்கும் நம்பகமான துணை தேவை என்ற எண்ணமே எங்களின் அடிப்படை.</p>
+        <p>தனிநபர்கள், தொழில்முனைவோர், புதிய நிறுவனங்கள் மற்றும் வளர்ந்து வரும் வணிகங்களின் தேவைகளை ஒரே தளத்தில் பூர்த்தி செய்வதே எங்களின் நோக்கம். விளம்பரம் மற்றும் டிஜிட்டல் படைப்பாக்கம் முதல் வணிக ஆலோசனை, தொழில்முறை வழிகாட்டுதல் மற்றும் அத்தியாவசியச் சேவைகள் வரை, தேவைக்கேற்ற நடைமுறைத் தீர்வுகளைத் தரத்துடனும் அர்ப்பணிப்புடனும் வழங்குகிறோம்.</p>
+        <div class="about-stat-row">
+          <div><strong>2025</strong><span>செயல்பாடு தொடங்கிய ஆண்டு</span></div>
+          <div><strong>A2Z</strong><span>பல்துறைத் தீர்வுகள்</span></div>
+          <div><strong>1</strong><span>ஒரே சேவைத் தளம்</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="about-pillars" id="mission">
+      <article class="about-pillar">
+        <span class="pillar-icon">◎</span>
+        <div class="kicker">OUR VISION</div>
+        <h3>எங்களின் தொலைநோக்குப் பார்வை</h3>
+        <p>புதுமை, நம்பிக்கை மற்றும் தரமான சேவைகளின் மூலம் மக்களையும் தொழில்களையும் வாய்ப்புகளையும் இணைக்கும் முன்னணி பன்முகச் சேவை நிறுவனமாக உருவெடுப்பது.</p>
+      </article>
+      <article class="about-pillar">
+        <span class="pillar-icon">↗</span>
+        <div class="kicker">OUR MISSION</div>
+        <h3>எங்களின் நோக்கம்</h3>
+        <p>ஒவ்வொரு வாடிக்கையாளருக்கும் எளிதில் அணுகக்கூடிய, நம்பகமான மற்றும் தரமான சேவைகளை வழங்கி, அவர்களின் வளர்ச்சிக்கும் வெற்றிக்கும் உறுதுணையாக இருப்பது.</p>
+      </article>
+    </div>
+
+    <div class="why-adinfo">
+      <div class="why-heading">
+        <div class="kicker">WHY CHOOSE US</div>
+        <h3>எங்களை ஏன் தேர்வு செய்ய வேண்டும்?</h3>
+      </div>
+      <div class="why-points">
+        <div><span>01</span> ஒரே இடத்தில் பல்வேறு சேவைகள்</div>
+        <div><span>02</span> வாடிக்கையாளர் தேவைகளுக்கு முன்னுரிமை</div>
+        <div><span>03</span> புதுமையான படைப்பாற்றல் மற்றும் தீர்வுகள்</div>
+        <div><span>04</span> தொழில்முறை அணுகுமுறை</div>
+        <div><span>05</span> நம்பகமான வணிக ஆதரவு</div>
+        <div><span>06</span> தரம் மற்றும் வாடிக்கையாளர் திருப்தி</div>
+      </div>
+    </div>
+
+    <div class="founders" id="founders-details">
+      <div class="head">
+        <div class="kicker">LEADERSHIP</div>
+        <h2>நிறுவனத்தின் தலைமை</h2>
+      </div>
+      <div class="founder-grid">
+        <article class="founder-card">
+          <span class="founder-label">FOUNDER &amp; MD</span>
+          <h3>Selvakumar R</h3>
+          <p>Founder &amp; Managing Director</p>
+        </article>
+        <article class="founder-card">
+          <span class="founder-label">CO-FOUNDER &amp; CEO</span>
+          <h3>Er. Pandiaraja T</h3>
+          <p>Co-Founder &amp; Chief Executive Officer</p>
+        </article>
+      </div>
+    </div>
+
+    <div class="about-closing">
+      <span>AD!NFO</span>
+      <h3>Step to Next</h3>
+      <p>உங்கள் சிந்தனைக்கு உருவம் கொடுத்து, உங்கள் இலக்கை நோக்கி அடுத்த அடியை எடுத்து வைப்போம்!</p>
+      <a class="btn" href="#enquire">எங்களுடன் இணையுங்கள் ↗</a>
+    </div>
+  </div>
+</section>
 
 <section class="soft" id="categories"><div class="wrap"><div class="head"><div class="kicker">OUR CATEGORIES</div><h2>Explore Our Categories</h2><p>Choose the category you need and view the related products or services.</p></div><div class="grid">
 <article class="tile"><div class="ico">🛍️</div><h3>01. Product</h3><p>Pickle, snacks, vegetables and more.</p></article><article class="tile"><div class="ico">💻</div><h3>02. Service</h3><p>Online and offline service assistance.</p></article><article class="tile"><div class="ico">📸</div><h3>03. Photography</h3><p>Photography services and photo coverage.</p></article><article class="tile"><div class="ico">🎥</div><h3>04. Videography</h3><p>Video coverage and creative video works.</p></article><article class="tile"><div class="ico">🖨️</div><h3>05. Flex Design</h3><p>Flex, banner and printing design works.</p></article><article class="tile"><div class="ico">🖼️</div><h3>06. Photo Frame</h3><p>Photo framing and related works.</p></article><article class="tile"><div class="ico">🌐</div><h3>07. A2Z Service</h3><p>Multiple online and offline support services.</p></article><article class="tile"><div class="ico">📚</div><h3>08. Business Content</h3><p>Business guides, ideas and useful information.</p></article>
