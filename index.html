@@ -106,49 +106,83 @@ footer{background:#0c1623;color:#aebdcd;border-top:1px solid rgba(255,255,255,.0
 <footer><div class="wrap foot"><span>© <span id="year"></span> <b>AD!NFO ENTERPRISES</b>. All rights reserved.</span><span>Products • Services • Creative Works • Andipatti, Theni</span></div></footer>
 <a class="float-wa" href="https://wa.me/919442546652" target="_blank" rel="noopener">WhatsApp</a>
 <script>
-document.getElementById('year').textContent=new Date().getFullYear();
-const nav=document.getElementById('navlinks');
-const menuButton=document.querySelector('.menu-btn');
+document.getElementById('year').textContent = new Date().getFullYear();
 
-function closeAllDropdowns(){
-  nav.querySelectorAll('details[open]').forEach(menu=>menu.removeAttribute('open'));
-}
-function closeNavigation(){
-  closeAllDropdowns();
-  nav.classList.remove('open');
-}
+const nav = document.getElementById('navlinks');
+const menuButton = document.querySelector('.menu-btn');
 
-// Manually control dropdowns so two native <details> menus can never stay open.
-nav.querySelectorAll('details > summary').forEach(summary=>{
-  summary.addEventListener('click',event=>{
-    event.preventDefault();
-    event.stopPropagation();
-    const selected=summary.parentElement;
-    const shouldOpen=!selected.hasAttribute('open');
-    closeAllDropdowns();
-    if(shouldOpen) selected.setAttribute('open','');
+function closeAllDropdowns() {
+  if (!nav) return;
+  nav.querySelectorAll('details[open]').forEach(function (menu) {
+    menu.open = false;
   });
-});
+}
 
-// Selecting any submenu destination closes all dropdowns and the mobile menu.
-nav.querySelectorAll('a[href^="#"]').forEach(link=>{
-  link.addEventListener('click',closeNavigation);
-});
+function closeNavigation() {
+  closeAllDropdowns();
+  if (nav) nav.classList.remove('open');
+}
 
-// Close dropdowns when clicking outside the navigation.
-document.addEventListener('click',event=>{
-  if(!nav.contains(event.target) && !(menuButton && menuButton.contains(event.target))){
+// Use one delegated handler so only one dropdown can ever be open.
+if (nav) {
+  nav.addEventListener('click', function (event) {
+    const summary = event.target.closest('summary');
+    if (summary && nav.contains(summary)) {
+      event.preventDefault();
+      event.stopPropagation();
+
+      const selectedMenu = summary.closest('details');
+      const shouldOpen = selectedMenu && !selectedMenu.open;
+
+      closeAllDropdowns();
+      if (shouldOpen) selectedMenu.open = true;
+      return;
+    }
+
+    const submenuLink = event.target.closest('a[href^="#"]');
+    if (submenuLink && nav.contains(submenuLink)) {
+      closeNavigation();
+    }
+  });
+}
+
+// Close dropdowns after clicking outside the navigation.
+document.addEventListener('click', function (event) {
+  if (nav && !nav.contains(event.target) &&
+      !(menuButton && menuButton.contains(event.target))) {
     closeAllDropdowns();
   }
 });
-document.addEventListener('keydown',event=>{
-  if(event.key==='Escape') closeNavigation();
+
+document.addEventListener('keydown', function (event) {
+  if (event.key === 'Escape') closeNavigation();
 });
 
-document.getElementById('enquiryForm').addEventListener('submit',function(e){e.preventDefault();const n=document.getElementById('name').value.trim(),p=document.getElementById('phone').value.trim(),k=document.getElementById('kind').value,d=document.getElementById('details').value.trim();const msg='AD!NFO Website Enquiry
-Name: '+n+'
-Mobile: '+p+'
-Enquiry For: '+k+'
-Details: '+(d||'Not provided');window.open('https://wa.me/919442546652?text='+encodeURIComponent(msg),'_blank','noopener');});
+// Enquiry form: send the details to WhatsApp.
+const enquiryForm = document.getElementById('enquiryForm');
+if (enquiryForm) {
+  enquiryForm.addEventListener('submit', function (event) {
+    event.preventDefault();
+
+    const name = document.getElementById('name').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    const kind = document.getElementById('kind').value;
+    const details = document.getElementById('details').value.trim();
+
+    const message = [
+      'AD!NFO Website Enquiry',
+      'Name: ' + name,
+      'Mobile: ' + phone,
+      'Enquiry For: ' + kind,
+      'Details: ' + (details || 'Not provided')
+    ].join('\\n');
+
+    window.open(
+      'https://wa.me/919442546652?text=' + encodeURIComponent(message),
+      '_blank',
+      'noopener'
+    );
+  });
+}
 </script>
 </body></html>
