@@ -35,25 +35,61 @@ footer{background:#17191c;color:#bfc3c7;padding:23px 0;font-size:12px}.foot{disp
 @media(max-width:560px){.toprow{justify-content:center;text-align:center}.hero-grid{min-height:0}.hero p{font-size:14px}section{padding:58px 0}.grid,.product-grid,.gallery-grid,.client-grid,.form-grid,.about-links{grid-template-columns:1fr}.field.full{grid-column:auto}.about-copy h2{font-size:30px}.float-wa{right:10px;bottom:10px;font-size:12px}}
 
 
-/* Today's Thirukkural */
-.daily-kural{padding:68px 0;background:linear-gradient(180deg,#f5f7fa 0%,#fff 100%)}
-.kural-card{max-width:900px;margin:auto;padding:28px;border:1px solid #e4e9ef;border-radius:16px;background:#fff;box-shadow:0 18px 48px rgba(17,34,51,.08);overflow:hidden;position:relative}
-.kural-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(180deg,#f0b14c,#d88920)}
+/* Today's Thirukkural — full-width corporate banner */
+.daily-kural{
+  position:relative;isolation:isolate;overflow:hidden;padding:25px 0;
+  color:#fff;background:#0c1928 url('daily-kural-banner.png') center/cover no-repeat
+}
+.daily-kural:before{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(90deg,rgba(7,17,29,.96) 0%,rgba(9,22,36,.88) 52%,rgba(9,22,36,.28) 100%)
+}
+.kural-card{
+  max-width:none;margin:0;padding:4px 0;border:0;border-radius:0;
+  background:transparent;box-shadow:none;overflow:visible;position:relative
+}
+.kural-card:before{display:none}
 .kural-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.kural-kicker{font-size:10px;font-weight:800;letter-spacing:2px;color:#b97819}
-.kural-brand{font-size:10px;font-weight:800;letter-spacing:1.5px;color:#718095}
-.kural-content{max-width:680px;margin:22px auto 4px;text-align:center}
-.kural-label{font-family:"Noto Sans Tamil",sans-serif;font-size:12px;font-weight:700;color:#c18428}
-.kural-content h2{font-family:"Noto Sans Tamil",sans-serif;font-size:clamp(27px,4vw,38px);color:#17283c;margin:9px 0 2px}
-.kural-subtitle{font-size:10px;font-weight:800;letter-spacing:2.5px;color:#8a97a6;margin:0}
-.kural-rule{width:54px;height:2px;background:#e4ad4e;margin:22px auto}
-.kural-couplet{font-family:"Noto Sans Tamil",sans-serif;font-size:clamp(19px,2.6vw,25px);font-weight:700;line-height:1.9;color:#20344a;margin:0;white-space:pre-line}
-.kural-number{font-family:"Noto Sans Tamil",sans-serif;font-size:13px;font-weight:800;color:#bd811f;margin:12px 0 22px}
-.kural-meaning{padding:17px 20px;background:#f6f8fa;border:1px solid #e9edf2;border-radius:10px;text-align:left}
-.kural-meaning span{font-family:"Noto Sans Tamil",sans-serif;font-size:13px;font-weight:800;color:#bd811f}
-.kural-meaning p{font-family:"Noto Sans Tamil",sans-serif;font-size:14px;line-height:1.9;color:#536477;margin:6px 0 0}
-.kural-footer{font-size:10px;font-weight:700;letter-spacing:1.5px;color:#9aa5b1;margin:18px 0 0}
-@media(max-width:560px){.daily-kural{padding:48px 0}.kural-card{padding:20px 16px}.kural-top{justify-content:center}.kural-brand{display:none}.kural-content{margin-top:18px}.kural-meaning{padding:14px}}
+.kural-kicker{font-size:10px;font-weight:800;letter-spacing:2px;color:#f3b34f}
+.kural-brand{font-size:10px;font-weight:800;letter-spacing:1.5px;color:#d8e1eb}
+.kural-content{
+  max-width:none;margin:10px 0 0;text-align:left;
+  display:grid;grid-template-columns:minmax(0,1.35fr) minmax(250px,.65fr);
+  column-gap:42px;align-items:center
+}
+.kural-label{font-family:"Noto Sans Tamil",sans-serif;font-size:11px;font-weight:700;color:#f3b34f;grid-column:1}
+.kural-content h2{
+  font-family:"Noto Sans Tamil",sans-serif;font-size:clamp(22px,2.7vw,30px);
+  color:#fff;margin:3px 0 0;grid-column:1
+}
+.kural-subtitle{font-size:9px;font-weight:800;letter-spacing:2.2px;color:#c2cfdd;margin:0;grid-column:1}
+.kural-rule{display:none}
+.kural-couplet{
+  font-family:"Noto Sans Tamil",sans-serif;font-size:clamp(16px,1.8vw,21px);
+  font-weight:700;line-height:1.7;color:#fff;margin:7px 0 0;white-space:pre-line;grid-column:1
+}
+.kural-number{
+  font-family:"Noto Sans Tamil",sans-serif;font-size:11px;font-weight:800;
+  color:#f3b34f;margin:5px 0 0;grid-column:1
+}
+.kural-meaning{
+  grid-column:2;grid-row:1 / span 5;padding:13px 17px;
+  background:rgba(8,20,34,.62);border:1px solid rgba(243,179,79,.38);
+  border-left:2px solid #e5a33c;border-radius:5px;text-align:left
+}
+.kural-meaning span{font-family:"Noto Sans Tamil",sans-serif;font-size:11px;font-weight:800;color:#f3b34f}
+.kural-meaning p{font-family:"Noto Sans Tamil",sans-serif;font-size:12px;line-height:1.75;color:#e2e9f1;margin:4px 0 0}
+.kural-footer{font-size:9px;font-weight:700;letter-spacing:1.4px;color:#d0d9e3;margin:9px 0 0;grid-column:1}
+@media(max-width:700px){
+  .daily-kural{padding:24px 0;background-position:65% center}
+  .daily-kural:before{background:rgba(7,17,29,.84)}
+  .kural-brand{display:none}
+  .kural-content{grid-template-columns:1fr;gap:8px}
+  .kural-label,.kural-content h2,.kural-subtitle,.kural-couplet,.kural-number,.kural-footer,.kural-meaning{grid-column:1;grid-row:auto}
+  .kural-content h2{font-size:25px}
+  .kural-couplet{font-size:17px}
+  .kural-meaning{margin-top:8px;padding:11px 13px}
+}
 
 /* AD!NFO corporate visual refresh */
 :root{--orange:#e79a32;--ink:#172333;--ink2:#26384b;--muted:#657487;--line:#e4e9ef;--paper:#f4f7fa;--white:#fff}
