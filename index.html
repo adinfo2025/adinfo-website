@@ -34,6 +34,27 @@ footer{background:#17191c;color:#bfc3c7;padding:23px 0;font-size:12px}.foot{disp
 @media(max-width:850px){.menu-btn{display:block}.navlinks{display:none;position:absolute;top:78px;left:0;right:0;padding:16px 4%;background:white;border-bottom:1px solid var(--line);align-items:stretch;flex-direction:column;gap:14px}.navlinks.open{display:flex}.navlinks>a,.navlinks summary{font-size:14px}.submenu{position:static;box-shadow:none;margin-top:8px}.hero-grid,.about-grid,.contact-grid{grid-template-columns:1fr}.hero-grid{padding:55px 0}.grid{grid-template-columns:repeat(2,1fr)}.product-grid,.gallery-grid,.client-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.toprow{justify-content:center;text-align:center}.hero-grid{min-height:0}.hero p{font-size:14px}section{padding:58px 0}.grid,.product-grid,.gallery-grid,.client-grid,.form-grid,.about-links{grid-template-columns:1fr}.field.full{grid-column:auto}.about-copy h2{font-size:30px}.float-wa{right:10px;bottom:10px;font-size:12px}}
 
+
+/* Today's Thirukkural */
+.daily-kural{padding:68px 0;background:linear-gradient(180deg,#f5f7fa 0%,#fff 100%)}
+.kural-card{max-width:900px;margin:auto;padding:28px;border:1px solid #e4e9ef;border-radius:16px;background:#fff;box-shadow:0 18px 48px rgba(17,34,51,.08);overflow:hidden;position:relative}
+.kural-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(180deg,#f0b14c,#d88920)}
+.kural-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.kural-kicker{font-size:10px;font-weight:800;letter-spacing:2px;color:#b97819}
+.kural-brand{font-size:10px;font-weight:800;letter-spacing:1.5px;color:#718095}
+.kural-content{max-width:680px;margin:22px auto 4px;text-align:center}
+.kural-label{font-family:"Noto Sans Tamil",sans-serif;font-size:12px;font-weight:700;color:#c18428}
+.kural-content h2{font-family:"Noto Sans Tamil",sans-serif;font-size:clamp(27px,4vw,38px);color:#17283c;margin:9px 0 2px}
+.kural-subtitle{font-size:10px;font-weight:800;letter-spacing:2.5px;color:#8a97a6;margin:0}
+.kural-rule{width:54px;height:2px;background:#e4ad4e;margin:22px auto}
+.kural-couplet{font-family:"Noto Sans Tamil",sans-serif;font-size:clamp(19px,2.6vw,25px);font-weight:700;line-height:1.9;color:#20344a;margin:0;white-space:pre-line}
+.kural-number{font-family:"Noto Sans Tamil",sans-serif;font-size:13px;font-weight:800;color:#bd811f;margin:12px 0 22px}
+.kural-meaning{padding:17px 20px;background:#f6f8fa;border:1px solid #e9edf2;border-radius:10px;text-align:left}
+.kural-meaning span{font-family:"Noto Sans Tamil",sans-serif;font-size:13px;font-weight:800;color:#bd811f}
+.kural-meaning p{font-family:"Noto Sans Tamil",sans-serif;font-size:14px;line-height:1.9;color:#536477;margin:6px 0 0}
+.kural-footer{font-size:10px;font-weight:700;letter-spacing:1.5px;color:#9aa5b1;margin:18px 0 0}
+@media(max-width:560px){.daily-kural{padding:48px 0}.kural-card{padding:20px 16px}.kural-top{justify-content:center}.kural-brand{display:none}.kural-content{margin-top:18px}.kural-meaning{padding:14px}}
+
 /* AD!NFO corporate visual refresh */
 :root{--orange:#e79a32;--ink:#172333;--ink2:#26384b;--muted:#657487;--line:#e4e9ef;--paper:#f4f7fa;--white:#fff}
 body{color:var(--ink);background:#fff;letter-spacing:.005em}
@@ -104,6 +125,31 @@ footer{background:#0c1623;color:#aebdcd;border-top:1px solid rgba(255,255,255,.0
 <main>
 <section class="hero" id="home"><div class="wrap hero-grid"><div><span class="eyebrow">AD!NFO ENTERPRISES</span><h1>Your Needs.<br><span>Our A2Z Solutions.</span></h1><p>உங்கள் அனைத்து Online & Offline தேவைகளுக்கும் ஒரே இடத்தில் சேவைகள், பொருட்கள் மற்றும் Creative Solutions. Products, service assistance, photography, videography and business support from AD!NFO.</p><div class="actions"><a class="btn" href="#enquire">Enquire Now ↗</a><a class="btn light" href="#categories">Explore Categories</a></div></div><div class="hero-panel"><h3>What are you looking for?</h3><div class="quick"><div>🛍️ Products & Daily Needs</div><div>💻 Online / Offline Services</div><div>📸 Photography & Videography</div><div>🖨️ Flex Design & Printing</div><div>🤝 Business Guidance & A2Z Support</div></div></div></div></section>
 
+
+<section class="daily-kural" id="today-thirukkural" aria-labelledby="kural-heading">
+  <div class="wrap">
+    <div class="kural-card">
+      <div class="kural-top">
+        <span class="kural-kicker">DAILY WISDOM</span>
+        <span class="kural-brand">AD!NFO ENTERPRISES</span>
+      </div>
+      <div class="kural-content">
+        <div class="kural-label">வள்ளுவர் வழி • வாழ்வியல் நெறி</div>
+        <h2 id="kural-heading">இன்றைய திருக்குறள்</h2>
+        <p class="kural-subtitle">TODAY'S THIRUKKURAL</p>
+        <div class="kural-rule" aria-hidden="true"></div>
+        <p class="kural-couplet" id="kural-couplet" lang="ta"></p>
+        <p class="kural-number" id="kural-number" lang="ta"></p>
+        <div class="kural-meaning">
+          <span>எளிய பொருள்</span>
+          <p id="kural-meaning" lang="ta"></p>
+        </div>
+        <p class="kural-footer">Wisdom for Every New Day</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section id="about"><div class="wrap about-grid"><div class="about-card"><div><div class="kicker">ABOUT AD!NFO</div><div class="a2z">A2Z.</div><h3>One Place. Multiple Solutions.</h3></div><p>உங்கள் தேவைகளை எளிமையாகவும் தெளிவாகவும் நிறைவேற்ற உதவும் உங்கள் சேவை கூட்டாளர்.</p></div><div class="about-copy" id="company-profile"><div class="kicker">COMPANY PROFILE</div><h2>About Our Company</h2><p>AD!NFO ENTERPRISES provides a range of products, online and offline service assistance, creative works and business support. எங்கள் சேவைகள் மற்றும் தயாரிப்புகள் பற்றிய விவரங்களை அறிய எங்களைத் தொடர்புகொள்ளுங்கள்.</p><div class="about-links" id="founders-details">
 <a id="founder" href="#enquire">Founder: SELVAKUMAR R DEEE</a><a id="co-founder" href="#enquire">Co-Founder: Details to be added</a><a id="ceo" href="#enquire">CEO: Details to be added</a><a id="md" href="#enquire">MD: Details to be added</a><a id="admin" href="#enquire">Admin: Details to be added</a><a id="marketing" href="#enquire">Marketing: Details to be added</a><a id="transport" href="#enquire">Transport: Details to be added</a><a id="established" href="#enquire">Established: 2020</a><a id="mission" href="#enquire">Mission</a><a id="vision" href="#enquire">Vision</a>
 </div></div></div></section>
@@ -135,6 +181,28 @@ footer{background:#0c1623;color:#aebdcd;border-top:1px solid rgba(255,255,255,.0
 <footer><div class="wrap foot"><span>© <span id="year"></span> <b>AD!NFO ENTERPRISES</b>. All rights reserved.</span><span>Products • Services • Creative Works • Andipatti, Theni</span></div></footer>
 <a class="float-wa" href="https://wa.me/919442546652" target="_blank" rel="noopener">WhatsApp</a>
 <script>
+
+// A date-stable daily selection from the Thirukkural collection included below.
+const dailyKurals = [
+  {number:1,line1:'அகர முதல எழுத்தெல்லாம் ஆதி',line2:'பகவன் முதற்றே உலகு',meaning:'எழுத்துகளுக்கெல்லாம் அகரம் முதன்மையானது. அதுபோல் உலகத்திற்கும் இறைவன் முதன்மையானவன்.'},
+  {number:34,line1:'மனத்துக்கண் மாசிலன் ஆதல் அனைத்தறன்',line2:'ஆகுல நீர பிற',meaning:'மனதில் குற்றமில்லாமல் இருப்பதே அறம். மற்றவை எல்லாம் வெளிப்புறத் தோற்றமே.'},
+  {number:391,line1:'கற்க கசடறக் கற்பவை கற்றபின்',line2:'நிற்க அதற்குத் தக',meaning:'கற்க வேண்டியவற்றைத் தெளிவாகவும் குறையில்லாமலும் கற்று, கற்றதற்கேற்ப வாழ்க்கையில் நடக்க வேண்டும்.'},
+  {number:423,line1:'எப்பொருள் யார்யார்வாய்க் கேட்பினும் அப்பொருள்',line2:'மெய்ப்பொருள் காண்ப தறிவு',meaning:'எவர் எதைச் சொன்னாலும், அதன் உண்மையான பொருளை ஆராய்ந்து அறிதலே அறிவாகும்.'},
+  {number:427,line1:'அறிவுடையார் ஆவது அறிவார் அறிவிலார்',line2:'அஃதறி கல்லா தவர்',meaning:'எதிர்காலத்தில் நிகழப்போவதை முன்கூட்டியே உணர்பவரே அறிவுடையவர்; அதை உணராதவர் அறிவில்லாதவர்.'},
+];
+const kuralToday = document.getElementById('kural-couplet');
+const kuralNumber = document.getElementById('kural-number');
+const kuralMeaning = document.getElementById('kural-meaning');
+if (kuralToday && kuralNumber && kuralMeaning) {
+  const now = new Date();
+  const startOfYear = new Date(now.getFullYear(), 0, 0);
+  const dayOfYear = Math.floor((now - startOfYear) / 86400000);
+  const selected = dailyKurals[dayOfYear % dailyKurals.length];
+  kuralToday.textContent = selected.line1 + '\n' + selected.line2;
+  kuralNumber.textContent = 'திருக்குறள் – ' + selected.number;
+  kuralMeaning.textContent = selected.meaning;
+}
+
 document.getElementById('year').textContent = new Date().getFullYear();
 
 const nav = document.getElementById('navlinks');
