@@ -56,6 +56,20 @@ footer{background:#0c1623;color:#aebdcd;border-top:1px solid rgba(255,255,255,.0
 @media(max-width:850px){.navlinks{top:86px;background:#fff;box-shadow:0 18px 30px rgba(16,32,50,.12)}.navlinks>a,.navlinks summary{font-size:13px}.hero:before{background:linear-gradient(90deg,rgba(10,20,33,.95),rgba(13,27,43,.7))}.hero-grid{gap:28px;min-height:0}.hero-panel{max-width:560px}.submenu{border-radius:8px}.grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.topbar{font-size:10px}.nav{min-height:76px}.navlinks{top:76px}.hero-grid{padding:60px 0}.hero h1{letter-spacing:-1.8px}.hero p{font-size:13px}.hero-panel{padding:22px}.hero:before{background:rgba(10,20,33,.82)}section{padding:64px 0}.head{margin-bottom:30px}.grid,.product-grid,.gallery-grid,.client-grid,.form-grid,.about-links{grid-template-columns:1fr}.gallery-box{height:160px}.about-card{min-height:250px}.float-wa{right:12px;bottom:12px}}
 
+
+/* Rebuilt exclusive dropdown navigation */
+.navlinks .nav-dropdown{position:relative;display:flex;align-items:center}
+.navlinks .nav-trigger{appearance:none;border:0;background:transparent;padding:12px 0;margin:0;color:#26384b;font:inherit;font-size:11px;font-weight:800;letter-spacing:.055em;white-space:nowrap;cursor:pointer}
+.navlinks .nav-trigger:hover,.navlinks .nav-dropdown.open>.nav-trigger{color:#d88920}
+.navlinks .nav-dropdown>.submenu{display:none;position:absolute;z-index:1000;top:100%;left:-12px;min-width:220px;margin:0;padding:9px;background:#fff;border:1px solid #e5eaf0;border-radius:12px;box-shadow:0 18px 45px rgba(16,32,50,.15)}
+.navlinks .nav-dropdown.open>.submenu{display:grid}
+.navlinks .submenu a{display:block;padding:11px 12px;color:#34465a;text-decoration:none;font-size:13px;border-radius:7px}
+.navlinks .submenu a:hover{background:#f5f7fa;color:#b97618}
+@media(max-width:850px){
+  .navlinks .nav-dropdown{display:block;width:100%}
+  .navlinks .nav-trigger{display:block;width:100%;text-align:left;font-size:14px;padding:8px 0}
+  .navlinks .nav-dropdown>.submenu{position:static;min-width:0;width:100%;margin-top:6px;box-shadow:none;border:1px solid #e5eaf0}
+}
 </style>
 </head>
 <body>
@@ -64,11 +78,26 @@ footer{background:#0c1623;color:#aebdcd;border-top:1px solid rgba(255,255,255,.0
 <a class="brand" href="#home"><img src="adinfo-logo.svg" alt="AD!NFO logo"><span><strong>AD<span>!</span>NFO</strong><small>ENTERPRISES</small></span></a>
 <nav class="navlinks" id="navlinks">
 <a href="#home">HOME</a>
-<details><summary>ABOUT US ▾</summary><div class="submenu"><a href="#company-profile">History</a><a href="#mission">Mission / Vision</a><a href="#founders-details">Founders Details</a></div></details>
-<details><summary>BUSINESS SEGMENTS ▾</summary><div class="submenu"><a href="#product">Product</a><a href="#service">Service</a></div></details>
-<details><summary>GALLERY ▾</summary><div class="submenu"><a href="#gallery-photos">Photos</a><a href="#gallery-video">Video</a><a href="#gallery-projects">Projects</a></div></details>
-<details><summary>CLIENT ▾</summary><div class="submenu"><a href="#client">Clients</a><a href="#partners">Partners</a><a href="#testimonials">Testimonials</a></div></details>
-<details><summary>ENQUIRE ▾</summary><div class="submenu"><a href="#enquiryForm">Contact Form</a><a href="#contact-phone">Phone</a><a href="#contact-email">Email</a></div></details>
+<div class="nav-dropdown">
+<button class="nav-trigger" type="button" aria-expanded="false">ABOUT US <span aria-hidden="true">▾</span></button>
+<div class="submenu"><a href="#company-profile">History</a><a href="#mission">Mission / Vision</a><a href="#founders-details">Founders Details</a></div>
+</div>
+<div class="nav-dropdown">
+<button class="nav-trigger" type="button" aria-expanded="false">BUSINESS SEGMENTS <span aria-hidden="true">▾</span></button>
+<div class="submenu"><a href="#product">Product</a><a href="#service">Service</a></div>
+</div>
+<div class="nav-dropdown">
+<button class="nav-trigger" type="button" aria-expanded="false">GALLERY <span aria-hidden="true">▾</span></button>
+<div class="submenu"><a href="#gallery-photos">Photos</a><a href="#gallery-video">Video</a><a href="#gallery-projects">Projects</a></div>
+</div>
+<div class="nav-dropdown">
+<button class="nav-trigger" type="button" aria-expanded="false">CLIENT <span aria-hidden="true">▾</span></button>
+<div class="submenu"><a href="#client">Clients</a><a href="#partners">Partners</a><a href="#testimonials">Testimonials</a></div>
+</div>
+<div class="nav-dropdown">
+<button class="nav-trigger" type="button" aria-expanded="false">ENQUIRE <span aria-hidden="true">▾</span></button>
+<div class="submenu"><a href="#enquiryForm">Contact Form</a><a href="#contact-phone">Phone</a><a href="#contact-email">Email</a></div>
+</div>
 <a href="#follow">FOLLOW US</a>
 </nav><button class="menu-btn" aria-label="Open menu" onclick="document.getElementById('navlinks').classList.toggle('open')">☰</button>
 </div></header>
@@ -113,8 +142,10 @@ const menuButton = document.querySelector('.menu-btn');
 
 function closeAllDropdowns() {
   if (!nav) return;
-  nav.querySelectorAll('details[open]').forEach(function (menu) {
-    menu.open = false;
+  nav.querySelectorAll('.nav-dropdown.open').forEach(function (menu) {
+    menu.classList.remove('open');
+    const trigger = menu.querySelector('.nav-trigger');
+    if (trigger) trigger.setAttribute('aria-expanded', 'false');
   });
 }
 
@@ -123,30 +154,26 @@ function closeNavigation() {
   if (nav) nav.classList.remove('open');
 }
 
-// Use one delegated handler so only one dropdown can ever be open.
 if (nav) {
   nav.addEventListener('click', function (event) {
-    const summary = event.target.closest('summary');
-    if (summary && nav.contains(summary)) {
+    const trigger = event.target.closest('.nav-trigger');
+    if (trigger && nav.contains(trigger)) {
       event.preventDefault();
-      event.stopPropagation();
-
-      const selectedMenu = summary.closest('details');
-      const shouldOpen = selectedMenu && !selectedMenu.open;
-
+      const selectedMenu = trigger.closest('.nav-dropdown');
+      const shouldOpen = !selectedMenu.classList.contains('open');
       closeAllDropdowns();
-      if (shouldOpen) selectedMenu.open = true;
+      if (shouldOpen) {
+        selectedMenu.classList.add('open');
+        trigger.setAttribute('aria-expanded', 'true');
+      }
       return;
     }
 
-    const submenuLink = event.target.closest('a[href^="#"]');
-    if (submenuLink && nav.contains(submenuLink)) {
-      closeNavigation();
-    }
+    const navLink = event.target.closest('a[href^="#"]');
+    if (navLink && nav.contains(navLink)) closeNavigation();
   });
 }
 
-// Close dropdowns after clicking outside the navigation.
 document.addEventListener('click', function (event) {
   if (nav && !nav.contains(event.target) &&
       !(menuButton && menuButton.contains(event.target))) {
@@ -158,17 +185,14 @@ document.addEventListener('keydown', function (event) {
   if (event.key === 'Escape') closeNavigation();
 });
 
-// Enquiry form: send the details to WhatsApp.
 const enquiryForm = document.getElementById('enquiryForm');
 if (enquiryForm) {
   enquiryForm.addEventListener('submit', function (event) {
     event.preventDefault();
-
     const name = document.getElementById('name').value.trim();
     const phone = document.getElementById('phone').value.trim();
     const kind = document.getElementById('kind').value;
     const details = document.getElementById('details').value.trim();
-
     const message = [
       'AD!NFO Website Enquiry',
       'Name: ' + name,
@@ -176,7 +200,6 @@ if (enquiryForm) {
       'Enquiry For: ' + kind,
       'Details: ' + (details || 'Not provided')
     ].join('\\n');
-
     window.open(
       'https://wa.me/919442546652?text=' + encodeURIComponent(message),
       '_blank',
