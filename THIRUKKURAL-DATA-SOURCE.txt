@@ -1,0 +1,10 @@
+Daily Thirukkural data
+
+The website loads all 1,330 Tamil couplets and commentary fields from:
+https://github.com/tk120404/thirukkural
+
+Dataset file: thirukkural.json
+The Thirukkural text is a public-domain classical work. Dataset source and repository terms should be checked at the source repository before redistribution.
+
+The site displays one couplet per calendar day, in sequence, and repeats after Kural 1330.
+When the remote dataset cannot be reached, a small built-in fallback collection is displayed until the connection returns.

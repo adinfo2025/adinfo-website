@@ -550,7 +550,7 @@ footer{background:rgba(2,10,19,.98);border-top:1px solid rgba(240,165,46,.28)}
   <div class="teaser-mission"><span>Your Growth</span><strong>Our Mission</strong><i></i></div>
   <div class="teaser-building" role="img" aria-label="Modern corporate office building at sunset"></div>
 </section>
-<section class="daily-kural" id="daily-kural" aria-label="Daily Thirukkural"><div class="wrap kural-inner"><span class="kural-label">திருக்குறள்</span><p class="kural-couplet" id="kural-couplet">அகர முதல எழுத்தெல்லாம் ஆதி<br>பகவன் முதற்றே உலகு</p><span class="kural-number" id="kural-number">திருக்குறள் – 1</span><p class="kural-meaning" id="kural-meaning">எழுத்துகளுக்கெல்லாம் அகரம் முதன்மையானது. அதுபோல் உலகத்திற்கும் இறைவன் முதன்மையானவன்.</p></div></section>
+<section class="daily-kural" id="daily-kural" aria-label="தினம் ஒரு திருக்குறள்"><div class="wrap kural-inner"><img class="thiruvalluvar-portrait" src="thiruvalluvar-portrait.png" alt="திருவள்ளுவர் திருவுருவப் படம்" loading="lazy"><div class="kural-heading"><span class="kural-label">தினம் ஒரு திருக்குறள்</span><span class="kural-number" id="kural-number">திருக்குறள் – 1 / 1330</span></div><p class="kural-couplet" id="kural-couplet"><span>அகர முதல எழுத்தெல்லாம் ஆதி</span><span>பகவன் முதற்றே உலகு.</span></p><p class="kural-meaning" id="kural-meaning">எழுத்துகளுக்கெல்லாம் அகரம் முதன்மையானது. அதுபோல் உலகத்திற்கும் இறைவன் முதன்மையானவன்.</p></div></section>
 
 <section id="about" class="about-section">
   <div class="wrap">
@@ -673,26 +673,38 @@ footer{background:rgba(2,10,19,.98);border-top:1px solid rgba(240,165,46,.28)}
 <a class="float-wa" href="https://wa.me/919442546652" target="_blank" rel="noopener">WhatsApp</a>
 <script>
 
-// A date-stable daily selection from the Thirukkural collection included below.
-const dailyKurals = [
-  {number:1,line1:'அகர முதல எழுத்தெல்லாம் ஆதி',line2:'பகவன் முதற்றே உலகு',meaning:'எழுத்துகளுக்கெல்லாம் அகரம் முதன்மையானது. அதுபோல் உலகத்திற்கும் இறைவன் முதன்மையானவன்.'},
-  {number:34,line1:'மனத்துக்கண் மாசிலன் ஆதல் அனைத்தறன்',line2:'ஆகுல நீர பிற',meaning:'மனதில் குற்றமில்லாமல் இருப்பதே அறம். மற்றவை எல்லாம் வெளிப்புறத் தோற்றமே.'},
-  {number:391,line1:'கற்க கசடறக் கற்பவை கற்றபின்',line2:'நிற்க அதற்குத் தக',meaning:'கற்க வேண்டியவற்றைத் தெளிவாகவும் குறையில்லாமலும் கற்று, கற்றதற்கேற்ப வாழ்க்கையில் நடக்க வேண்டும்.'},
-  {number:423,line1:'எப்பொருள் யார்யார்வாய்க் கேட்பினும் அப்பொருள்',line2:'மெய்ப்பொருள் காண்ப தறிவு',meaning:'எவர் எதைச் சொன்னாலும், அதன் உண்மையான பொருளை ஆராய்ந்து அறிதலே அறிவாகும்.'},
-  {number:427,line1:'அறிவுடையார் ஆவது அறிவார் அறிவிலார்',line2:'அஃதறி கல்லா தவர்',meaning:'எதிர்காலத்தில் நிகழப்போவதை முன்கூட்டியே உணர்பவரே அறிவுடையவர்; அதை உணராதவர் அறிவில்லாதவர்.'},
+// Daily Thirukkural: all 1,330 couplets, one new couplet per calendar day.
+// The full public dataset is loaded from the project mirror; the page remains usable with the built-in starter set if offline.
+const starterKurals = [
+  {Number:1,Line1:'அகர முதல எழுத்தெல்லாம் ஆதி',Line2:'பகவன் முதற்றே உலகு.',mv:'எழுத்துகள் எல்லாம் அகரத்தை அடிப்படையாகக் கொண்டுள்ளன. அதுபோல் உலகம் இறைவனை அடிப்படையாகக் கொண்டுள்ளது.'},
+  {Number:34,Line1:'மனத்துக்கண் மாசிலன் ஆதல் அனைத்தறன்',Line2:'ஆகுல நீர பிற',mv:'மனதில் குற்றமில்லாமல் இருப்பதே அறம்; மற்றவை வெறும் வெளிப்புறத் தோற்றமே.'},
+  {Number:391,Line1:'கற்க கசடறக் கற்பவை கற்றபின்',Line2:'நிற்க அதற்குத் தக',mv:'கற்க வேண்டியவற்றைத் தெளிவாகக் கற்று, கற்றதற்கேற்ப வாழ்க்கையில் நடக்க வேண்டும்.'},
+  {Number:423,Line1:'எப்பொருள் யார்யார்வாய்க் கேட்பினும் அப்பொருள்',Line2:'மெய்ப்பொருள் காண்ப தறிவு',mv:'யார் எதைச் சொன்னாலும் அதன் உண்மையான பொருளை ஆராய்ந்து அறிதலே அறிவாகும்.'},
+  {Number:427,Line1:'அறிவுடையார் ஆவது அறிவார் அறிவிலார்',Line2:'அஃதறி கல்லா தவர்',mv:'நிகழப்போவதை முன்கூட்டியே உணர்பவரே அறிவுடையவர்.'}
 ];
 const kuralToday = document.getElementById('kural-couplet');
 const kuralNumber = document.getElementById('kural-number');
 const kuralMeaning = document.getElementById('kural-meaning');
-if (kuralToday && kuralNumber && kuralMeaning) {
+function showDailyKural(collection) {
+  if (!kuralToday || !kuralNumber || !kuralMeaning || !collection.length) return;
   const now = new Date();
   const startOfYear = new Date(now.getFullYear(), 0, 0);
   const dayOfYear = Math.floor((now - startOfYear) / 86400000);
-  const selected = dailyKurals[dayOfYear % dailyKurals.length];
-  kuralToday.textContent = selected.line1 + '\n' + selected.line2;
-  kuralNumber.textContent = 'திருக்குறள் – ' + selected.number;
-  kuralMeaning.textContent = selected.meaning;
+  const selected = collection[(dayOfYear - 1) % collection.length];
+  const first = selected.Line1 || selected.line1 || '';
+  const second = selected.Line2 || selected.line2 || '';
+  const number = selected.Number || selected.number || ((dayOfYear - 1) % collection.length) + 1;
+  const meaning = selected.mv || selected.sp || selected.tamil_explanation || selected.Vilakam || 'இந்தக் குறளின் பொருளைச் சிந்தித்து அன்றாட வாழ்வில் பின்பற்றுவோம்.';
+  kuralToday.replaceChildren();
+  [first, second].forEach(function(line) { const span = document.createElement('span'); span.textContent = line; kuralToday.appendChild(span); });
+  kuralNumber.textContent = 'திருக்குறள் – ' + number + ' / 1330';
+  kuralMeaning.textContent = meaning;
 }
+showDailyKural(starterKurals);
+fetch('https://cdn.jsdelivr.net/gh/tk120404/thirukkural@master/thirukkural.json')
+  .then(function(response) { if (!response.ok) throw new Error('Kural data unavailable'); return response.json(); })
+  .then(function(data) { if (data && Array.isArray(data.kural) && data.kural.length === 1330) showDailyKural(data.kural); })
+  .catch(function() { /* Keep the built-in kurals visible when offline. */ });
 
 document.getElementById('year').textContent = new Date().getFullYear();
 
@@ -784,3 +796,14 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeCotton
 document.getElementById('cottonAlbum').addEventListener('click',function(e){if(e.target===this)closeCottonAlbum();});
 </script>
 </body></html>
+<style>
+/* Daily Kural portrait and readable two-line layout */
+.daily-kural .kural-inner{display:grid;grid-template-columns:104px minmax(0,1fr);grid-template-areas:"portrait heading" "portrait verse" "portrait meaning";align-items:center;gap:8px 22px;text-align:left;padding-top:12px;padding-bottom:12px}
+.thiruvalluvar-portrait{grid-area:portrait;width:100px;height:116px;object-fit:cover;object-position:top center;border-radius:12px;border:2px solid #e6b85c;box-shadow:0 5px 18px #0005}
+.kural-heading{grid-area:heading;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.daily-kural .kural-label{display:inline-block}
+.daily-kural .kural-couplet{grid-area:verse;display:flex;flex-direction:column;gap:3px;white-space:normal;text-align:left;font-size:clamp(15px,1.5vw,19px);line-height:1.65;font-weight:800;color:#fff;margin:0}
+.daily-kural .kural-couplet span{display:block}
+.daily-kural .kural-meaning{grid-area:meaning;display:block;grid-column:auto;margin:0;padding:0;border:0;color:#f0dcb8;font-size:13px;line-height:1.65;white-space:normal}
+@media(max-width:600px){.daily-kural .kural-inner{grid-template-columns:72px minmax(0,1fr);gap:7px 12px}.thiruvalluvar-portrait{width:70px;height:92px}.daily-kural .kural-couplet{font-size:14px}.daily-kural .kural-meaning{font-size:11px}.kural-heading{gap:5px}.daily-kural .kural-label{font-size:10px;padding:6px 10px}}
+</style>
