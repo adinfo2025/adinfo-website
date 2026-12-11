@@ -1,0 +1,5 @@
+ADINFO ENTERPRISES - Cotton Sarees update
+
+Upload ALL files in this ZIP to the root of the existing GitHub Pages repository. Replace index.html and keep all image files. Do not upload only index.html; the cotton-saree image files are required.
+
+Added: Services dropdown > Cotton Sarees; 9 product cards; click-to-enlarge image preview; uploaded saree photos in the collection and Gallery.
