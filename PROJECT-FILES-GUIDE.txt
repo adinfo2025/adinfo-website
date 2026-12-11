@@ -1,0 +1,8 @@
+ADINFO ENTERPRISES - COMPLETE WEBSITE FILES
+
+Main website: index.html
+Cotton Sarees images: saree-01.png through saree-09.jpg (root folder)
+Service detail pages: government-certificate-guidance.html, id-document-services.html, welfare-scheme-applications.html, job-exam-applications.html, online-form-filling.html, print-scan-copy.html, digital-document-support.html, application-status-guidance.html, general-online-offline-help.html
+Other files: logo, robots.txt, sitemap.xml, README and website assets.
+
+For GitHub Pages, extract this ZIP and upload the CONTENTS to the repository root. Do not upload the ZIP itself.
