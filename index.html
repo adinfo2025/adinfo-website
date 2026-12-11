@@ -550,7 +550,16 @@ footer{background:rgba(2,10,19,.98);border-top:1px solid rgba(240,165,46,.28)}
   <div class="teaser-mission"><span>Your Growth</span><strong>Our Mission</strong><i></i></div>
   <div class="teaser-building" role="img" aria-label="Modern corporate office building at sunset"></div>
 </section>
-<section class="daily-kural" id="daily-kural" aria-label="தினம் ஒரு திருக்குறள்"><div class="wrap kural-inner"><img class="thiruvalluvar-portrait" src="thiruvalluvar-portrait.png" alt="திருவள்ளுவர் திருவுருவப் படம்" loading="lazy"><div class="kural-heading"><span class="kural-label">தினம் ஒரு திருக்குறள்</span><span class="kural-number" id="kural-number">திருக்குறள் – 1 / 1330</span></div><p class="kural-couplet" id="kural-couplet"><span>அகர முதல எழுத்தெல்லாம் ஆதி</span><span>பகவன் முதற்றே உலகு.</span></p><p class="kural-meaning" id="kural-meaning">எழுத்துகளுக்கெல்லாம் அகரம் முதன்மையானது. அதுபோல் உலகத்திற்கும் இறைவன் முதன்மையானவன்.</p></div></section>
+<section class="daily-kural" id="daily-kural" aria-label="தினம் ஒரு திருக்குறள்">
+  <div class="wrap kural-inner">
+    <div class="kural-statue-wrap"><img class="thiruvalluvar-statue" src="thiruvalluvar-bronze-statue.png" alt="திருவள்ளுவர் வெண்கலச் சிலை" loading="lazy"></div>
+    <div class="kural-text-wrap">
+      <div class="kural-heading"><span class="kural-label">தினம் ஒரு திருக்குறள்</span><span class="kural-number" id="kural-number">திருக்குறள் – 1 / 1330</span></div>
+      <p class="kural-couplet" id="kural-couplet"><span>அகர முதல எழுத்தெல்லாம் ஆதி</span><span>பகவன் முதற்றே உலகு.</span></p>
+      <p class="kural-meaning" id="kural-meaning">எழுத்துகளுக்கெல்லாம் அகரம் முதன்மையானது. அதுபோல் உலகத்திற்கும் இறைவன் முதன்மையானவன்.</p>
+    </div>
+  </div>
+</section>
 
 <section id="about" class="about-section">
   <div class="wrap">
@@ -806,4 +815,28 @@ document.getElementById('cottonAlbum').addEventListener('click',function(e){if(e
 .daily-kural .kural-couplet span{display:block}
 .daily-kural .kural-meaning{grid-area:meaning;display:block;grid-column:auto;margin:0;padding:0;border:0;color:#f0dcb8;font-size:13px;line-height:1.65;white-space:normal}
 @media(max-width:600px){.daily-kural .kural-inner{grid-template-columns:72px minmax(0,1fr);gap:7px 12px}.thiruvalluvar-portrait{width:70px;height:92px}.daily-kural .kural-couplet{font-size:14px}.daily-kural .kural-meaning{font-size:11px}.kural-heading{gap:5px}.daily-kural .kural-label{font-size:10px;padding:6px 10px}}
+</style>
+
+<style>
+/* Thiruvalluvar integrated into the existing daily-kural banner */
+.daily-kural .kural-inner{grid-template-columns:150px minmax(0,1fr);grid-template-areas:"portrait heading" "portrait verse" "portrait meaning";align-items:center;gap:8px 22px}
+.daily-kural .thiruvalluvar-portrait{display:block;grid-area:portrait;width:150px;height:170px;max-width:100%;object-fit:contain;object-position:center bottom;border:0;border-radius:0;box-shadow:none;background:transparent;align-self:end}
+.daily-kural{background-color:#0c1928;background-image:url('daily-kural-banner.webp');background-position:center;background-size:cover}
+@media(max-width:600px){.daily-kural .kural-inner{grid-template-columns:82px minmax(0,1fr);grid-template-areas:"portrait heading" "portrait verse" "portrait meaning";gap:7px 12px}.daily-kural .thiruvalluvar-portrait{width:82px;height:112px;object-fit:contain;border:0;border-radius:0;box-shadow:none}.daily-kural .kural-couplet{font-size:14px}.daily-kural .kural-meaning{font-size:11px}}
+</style>
+
+<style>
+/* Thiruvalluvar bronze statue integrated into the existing daily-kural background */
+.daily-kural{padding:20px 0;background-color:#0c1928;background-image:url('daily-kural-banner.webp');background-position:center;background-size:cover;}
+.daily-kural:before{background:linear-gradient(90deg,rgba(7,17,29,.92),rgba(9,22,36,.82) 62%,rgba(9,22,36,.72));}
+.kural-inner{display:grid;grid-template-columns:minmax(150px,230px) minmax(0,1fr);align-items:center;gap:28px;max-width:1120px;margin:0 auto;}
+.kural-statue-wrap{height:220px;display:flex;align-items:flex-end;justify-content:center;}
+.thiruvalluvar-statue{display:block;max-width:100%;height:220px;width:auto;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 5px 9px rgba(0,0,0,.42));}
+.kural-text-wrap{min-width:0;text-align:center;}
+.kural-heading{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;margin-bottom:9px;}
+.kural-label{font-family:'Noto Sans Tamil',sans-serif;font-size:16px;font-weight:800;color:#f3b34f;}
+.kural-number{font-family:'Noto Sans Tamil',sans-serif;font-size:12px;font-weight:800;color:#f3b34f;}
+.kural-couplet{display:flex;flex-direction:column;gap:2px;white-space:normal;text-align:center;font-family:'Noto Sans Tamil',sans-serif;font-size:clamp(17px,2vw,23px);font-weight:800;line-height:1.65;color:#fff;margin:0 0 8px;}
+.kural-meaning{display:block;padding:7px 12px;border-left:0;border-top:1px solid rgba(243,179,79,.5);white-space:normal;text-align:center;font-family:'Noto Sans Tamil',sans-serif;font-size:14px;line-height:1.7;color:#e2e9f1;margin:0;}
+@media(max-width:600px){.daily-kural{padding:14px 0}.kural-inner{grid-template-columns:105px minmax(0,1fr);gap:10px}.kural-statue-wrap,.thiruvalluvar-statue{height:155px}.kural-heading{gap:5px;flex-direction:column;margin-bottom:5px}.kural-label{font-size:13px}.kural-number{font-size:10px}.kural-couplet{font-size:14px;line-height:1.55}.kural-meaning{font-size:11px;padding:5px 2px;line-height:1.5}}
 </style>
