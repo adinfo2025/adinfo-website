@@ -559,6 +559,42 @@ footer{background:rgba(2,10,19,.98);border-top:1px solid rgba(240,165,46,.28)}
   ]
 }
 </script>
+<style>
+/* Daily Kural portrait and readable two-line layout */
+.daily-kural .kural-inner{display:grid;grid-template-columns:104px minmax(0,1fr);grid-template-areas:"portrait heading" "portrait verse" "portrait meaning";align-items:center;gap:8px 22px;text-align:left;padding-top:12px;padding-bottom:12px}
+.thiruvalluvar-portrait{grid-area:portrait;width:100px;height:116px;object-fit:cover;object-position:top center;border-radius:12px;border:2px solid #e6b85c;box-shadow:0 5px 18px #0005}
+.kural-heading{grid-area:heading;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.daily-kural .kural-label{display:inline-block}
+.daily-kural .kural-couplet{grid-area:verse;display:flex;flex-direction:column;gap:3px;white-space:normal;text-align:left;font-size:clamp(15px,1.5vw,19px);line-height:1.65;font-weight:800;color:#fff;margin:0}
+.daily-kural .kural-couplet span{display:block}
+.daily-kural .kural-meaning{grid-area:meaning;display:block;grid-column:auto;margin:0;padding:0;border:0;color:#f0dcb8;font-size:13px;line-height:1.65;white-space:normal}
+@media(max-width:600px){.daily-kural .kural-inner{grid-template-columns:72px minmax(0,1fr);gap:7px 12px}.thiruvalluvar-portrait{width:70px;height:92px}.daily-kural .kural-couplet{font-size:14px}.daily-kural .kural-meaning{font-size:11px}.kural-heading{gap:5px}.daily-kural .kural-label{font-size:10px;padding:6px 10px}}
+</style>
+
+<style>
+/* Thiruvalluvar integrated into the existing daily-kural banner */
+.daily-kural .kural-inner{grid-template-columns:150px minmax(0,1fr);grid-template-areas:"portrait heading" "portrait verse" "portrait meaning";align-items:center;gap:8px 22px}
+.daily-kural .thiruvalluvar-portrait{display:block;grid-area:portrait;width:150px;height:170px;max-width:100%;object-fit:contain;object-position:center bottom;border:0;border-radius:0;box-shadow:none;background:transparent;align-self:end}
+.daily-kural{background-color:#0c1928;background-image:url('corporate-hero.png');background-position:center;background-size:cover}
+@media(max-width:600px){.daily-kural .kural-inner{grid-template-columns:82px minmax(0,1fr);grid-template-areas:"portrait heading" "portrait verse" "portrait meaning";gap:7px 12px}.daily-kural .thiruvalluvar-portrait{width:82px;height:112px;object-fit:contain;border:0;border-radius:0;box-shadow:none}.daily-kural .kural-couplet{font-size:14px}.daily-kural .kural-meaning{font-size:11px}}
+</style>
+
+<style>
+/* Thiruvalluvar bronze statue integrated into the existing daily-kural background */
+.daily-kural{padding:20px 0;background-color:#0c1928;background-image:url('corporate-hero.png');background-position:center;background-size:cover;}
+.daily-kural:before{background:linear-gradient(90deg,rgba(7,17,29,.92),rgba(9,22,36,.82) 62%,rgba(9,22,36,.72));}
+.kural-inner{display:grid;grid-template-columns:minmax(150px,230px) minmax(0,1fr);align-items:center;gap:28px;max-width:1120px;margin:0 auto;}
+.kural-statue-wrap{height:220px;display:flex;align-items:flex-end;justify-content:center;}
+.thiruvalluvar-statue{display:block;max-width:100%;height:220px;width:auto;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 5px 9px rgba(0,0,0,.42));}
+.kural-text-wrap{min-width:0;text-align:center;}
+.kural-heading{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;margin-bottom:9px;}
+.kural-label{font-family:'Noto Sans Tamil',sans-serif;font-size:16px;font-weight:800;color:#f3b34f;}
+.kural-number{font-family:'Noto Sans Tamil',sans-serif;font-size:12px;font-weight:800;color:#f3b34f;}
+.kural-couplet{display:flex;flex-direction:column;gap:2px;white-space:normal;text-align:center;font-family:'Noto Sans Tamil',sans-serif;font-size:clamp(17px,2vw,23px);font-weight:800;line-height:1.65;color:#fff;margin:0 0 8px;}
+.kural-meaning{display:block;padding:7px 12px;border-left:0;border-top:1px solid rgba(243,179,79,.5);white-space:normal;text-align:center;font-family:'Noto Sans Tamil',sans-serif;font-size:14px;line-height:1.7;color:#e2e9f1;margin:0;}
+@media(max-width:600px){.daily-kural{padding:14px 0}.kural-inner{grid-template-columns:105px minmax(0,1fr);gap:10px}.kural-statue-wrap,.thiruvalluvar-statue{height:155px}.kural-heading{gap:5px;flex-direction:column;margin-bottom:5px}.kural-label{font-size:13px}.kural-number{font-size:10px}.kural-couplet{font-size:14px;line-height:1.55}.kural-meaning{font-size:11px;padding:5px 2px;line-height:1.5}}
+</style>
+
 </head>
 <body>
 <div class="topbar"><div class="wrap toprow"><span>📍 Andipatti, Theni, Tamil Nadu</span><span>AD!NFO ENTERPRISES • Online & Offline • Products & Services</span></div></div>
@@ -930,38 +966,3 @@ document.getElementById('cottonAlbum').addEventListener('click',function(e){if(e
 </script>
 
 </body></html>
-<style>
-/* Daily Kural portrait and readable two-line layout */
-.daily-kural .kural-inner{display:grid;grid-template-columns:104px minmax(0,1fr);grid-template-areas:"portrait heading" "portrait verse" "portrait meaning";align-items:center;gap:8px 22px;text-align:left;padding-top:12px;padding-bottom:12px}
-.thiruvalluvar-portrait{grid-area:portrait;width:100px;height:116px;object-fit:cover;object-position:top center;border-radius:12px;border:2px solid #e6b85c;box-shadow:0 5px 18px #0005}
-.kural-heading{grid-area:heading;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.daily-kural .kural-label{display:inline-block}
-.daily-kural .kural-couplet{grid-area:verse;display:flex;flex-direction:column;gap:3px;white-space:normal;text-align:left;font-size:clamp(15px,1.5vw,19px);line-height:1.65;font-weight:800;color:#fff;margin:0}
-.daily-kural .kural-couplet span{display:block}
-.daily-kural .kural-meaning{grid-area:meaning;display:block;grid-column:auto;margin:0;padding:0;border:0;color:#f0dcb8;font-size:13px;line-height:1.65;white-space:normal}
-@media(max-width:600px){.daily-kural .kural-inner{grid-template-columns:72px minmax(0,1fr);gap:7px 12px}.thiruvalluvar-portrait{width:70px;height:92px}.daily-kural .kural-couplet{font-size:14px}.daily-kural .kural-meaning{font-size:11px}.kural-heading{gap:5px}.daily-kural .kural-label{font-size:10px;padding:6px 10px}}
-</style>
-
-<style>
-/* Thiruvalluvar integrated into the existing daily-kural banner */
-.daily-kural .kural-inner{grid-template-columns:150px minmax(0,1fr);grid-template-areas:"portrait heading" "portrait verse" "portrait meaning";align-items:center;gap:8px 22px}
-.daily-kural .thiruvalluvar-portrait{display:block;grid-area:portrait;width:150px;height:170px;max-width:100%;object-fit:contain;object-position:center bottom;border:0;border-radius:0;box-shadow:none;background:transparent;align-self:end}
-.daily-kural{background-color:#0c1928;background-image:url('corporate-hero.png');background-position:center;background-size:cover}
-@media(max-width:600px){.daily-kural .kural-inner{grid-template-columns:82px minmax(0,1fr);grid-template-areas:"portrait heading" "portrait verse" "portrait meaning";gap:7px 12px}.daily-kural .thiruvalluvar-portrait{width:82px;height:112px;object-fit:contain;border:0;border-radius:0;box-shadow:none}.daily-kural .kural-couplet{font-size:14px}.daily-kural .kural-meaning{font-size:11px}}
-</style>
-
-<style>
-/* Thiruvalluvar bronze statue integrated into the existing daily-kural background */
-.daily-kural{padding:20px 0;background-color:#0c1928;background-image:url('corporate-hero.png');background-position:center;background-size:cover;}
-.daily-kural:before{background:linear-gradient(90deg,rgba(7,17,29,.92),rgba(9,22,36,.82) 62%,rgba(9,22,36,.72));}
-.kural-inner{display:grid;grid-template-columns:minmax(150px,230px) minmax(0,1fr);align-items:center;gap:28px;max-width:1120px;margin:0 auto;}
-.kural-statue-wrap{height:220px;display:flex;align-items:flex-end;justify-content:center;}
-.thiruvalluvar-statue{display:block;max-width:100%;height:220px;width:auto;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 5px 9px rgba(0,0,0,.42));}
-.kural-text-wrap{min-width:0;text-align:center;}
-.kural-heading{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;margin-bottom:9px;}
-.kural-label{font-family:'Noto Sans Tamil',sans-serif;font-size:16px;font-weight:800;color:#f3b34f;}
-.kural-number{font-family:'Noto Sans Tamil',sans-serif;font-size:12px;font-weight:800;color:#f3b34f;}
-.kural-couplet{display:flex;flex-direction:column;gap:2px;white-space:normal;text-align:center;font-family:'Noto Sans Tamil',sans-serif;font-size:clamp(17px,2vw,23px);font-weight:800;line-height:1.65;color:#fff;margin:0 0 8px;}
-.kural-meaning{display:block;padding:7px 12px;border-left:0;border-top:1px solid rgba(243,179,79,.5);white-space:normal;text-align:center;font-family:'Noto Sans Tamil',sans-serif;font-size:14px;line-height:1.7;color:#e2e9f1;margin:0;}
-@media(max-width:600px){.daily-kural{padding:14px 0}.kural-inner{grid-template-columns:105px minmax(0,1fr);gap:10px}.kural-statue-wrap,.thiruvalluvar-statue{height:155px}.kural-heading{gap:5px;flex-direction:column;margin-bottom:5px}.kural-label{font-size:13px}.kural-number{font-size:10px}.kural-couplet{font-size:14px;line-height:1.55}.kural-meaning{font-size:11px;padding:5px 2px;line-height:1.5}}
-</style>
