@@ -75,26 +75,62 @@ If you do not know something, say so plainly and offer a useful next step.`;
 
 function getLanguageDirective(message) {
   const value = String(message || "").trim();
+
+  // Script is the strongest signal: Tamil-script input must receive Tamil-script output.
   if (/[\u0B80-\u0BFF]/.test(value)) {
-    return "CURRENT TURN LANGUAGE OVERRIDE: The user's latest message contains Tamil script. Reply entirely in Tamil script. Do not use English or Hindi except unavoidable names/technical terms.";
+    return {
+      mode: "tamil",
+      prompt: "STRICT CURRENT-TURN OVERRIDE: The latest user message is written in Tamil script. Reply in natural Tamil script. Do not use Hindi. English technical terms or proper names are allowed only when necessary."
+    };
+  }
+
+  // Devanagari is treated as Hindi only when the user actually types in that script.
+  if (/[\u0900-\u097F]/.test(value)) {
+    return {
+      mode: "hindi",
+      prompt: "STRICT CURRENT-TURN OVERRIDE: The latest user message is written in Devanagari. Reply in the same language and script. Do not switch languages."
+    };
   }
 
   const words = value.toLowerCase().match(/[a-z]+/g) || [];
   const tamilRomanWords = new Set([
-    "vanakkam", "vanakam", "naan", "nan", "na", "nee", "ne",
-    "neenga", "ungal", "unga", "enna", "yenna", "epdi", "eppadi",
-    "tamila", "tamil", "sonna", "sona", "solra", "sollu", "sollunga",
-    "pesuna", "pesu", "pesa", "pannumpothu", "pannum", "pannu", "panra",
-    "panren", "irukka", "irukku", "illa", "venum", "seri", "aama",
-    "illai", "kudunga", "tharu", "boss", "da", "di"
+    "vanakkam", "vanakam", "naan", "nan", "na", "nee", "ne", "neenga",
+    "ungal", "unga", "ungalukku", "ungaloda", "enakku", "enaku", "unakku",
+    "unaku", "enna", "yenna", "enga", "engalukku", "epdi", "eppadi",
+    "tamila", "tamil", "sonna", "sona", "sonnen", "solra", "sollu",
+    "sollunga", "solla", "solren", "solluren", "pesuna", "pesu", "pesa",
+    "pannumpothu", "pannum", "pannu", "panra", "panren", "panringa",
+    "irukka", "irukiya", "irukiya", "irukkinga", "irukkeenga", "irukku",
+    "illa", "illai", "venum", "venama", "seri", "sari", "aama", "ama",
+    "ippo", "ippadi", "ithu", "idhu", "athu", "adhu", "inga", "anga",
+    "yen", "ethuku", "ethukku", "edhuku", "appo", "apdi", "maari",
+    "mattum", "pola", "romba", "konjam", "kudunga", "tharu", "thanga",
+    "ponga", "vaanga", "paaru", "parunga", "mudiyum", "mudiyala",
+    "theriyuma", "boss", "da", "di"
   ]);
   const tamilCount = words.filter(word => tamilRomanWords.has(word)).length;
 
   if (tamilCount > 0) {
-    return "CURRENT TURN LANGUAGE OVERRIDE: The user's latest message is ROMANIZED TAMIL (TANGLISH), even though it uses Latin letters. You MUST answer only in natural spoken Tanglish written with English letters. Never answer in English, Tamil script, or Hindi. Example: VANAKKAM => 'Vanakkam boss! Eppadi irukkeenga?' If the user complains about language mismatch, say briefly: 'Sorry boss, ini neenga Tanglish-la type pannina Tanglish-laye reply panren.'";
+    return {
+      mode: "tanglish",
+      prompt: "STRICT CURRENT-TURN OVERRIDE: The latest user message is ROMANIZED TAMIL (TANGLISH), not English. Reply ONLY in natural spoken Tamil written with English/Latin letters. Do NOT use Tamil script, English sentences, or Hindi. Keep the whole answer in Tanglish. Example: VANAKKAM => 'Vanakkam boss! Eppadi irukkeenga?'. If the user complains about language mismatch, briefly say: 'Sorry boss, ini neenga Tanglish-la type pannina Tanglish-laye reply panren.'"
+    };
   }
 
-  return "CURRENT TURN LANGUAGE OVERRIDE: The user's latest message is English (not Tanglish). Reply in clear, natural English. Do not switch to Hindi or Tamil unless explicitly requested.";
+  return {
+    mode: "english",
+    prompt: "STRICT CURRENT-TURN OVERRIDE: The latest user message is English. Reply in clear, natural English. Do not switch to Hindi or Tamil unless explicitly requested."
+  };
+}
+
+function hasLanguageMismatch(answer, mode) {
+  if (!answer) return true;
+  const hasTamilScript = /[\u0B80-\u0BFF]/.test(answer);
+  const hasDevanagari = /[\u0900-\u097F]/.test(answer);
+  if (mode === "tanglish") return hasTamilScript || hasDevanagari;
+  if (mode === "tamil") return !hasTamilScript || hasDevanagari;
+  if (mode === "hindi") return hasDevanagari ? false : true;
+  return hasDevanagari;
 }
 
 function getAllowedOrigins(env) {
@@ -174,20 +210,40 @@ export default {
 
     const history = cleanMessages(body.messages, message);
     try {
-      const result = await env.AI.run(MODEL, {
-        messages: [
-          { role: "system", content: SYSTEM_PROMPT + "\n\n" + getLanguageDirective(message) },
-          ...history
-        ],
+      const language = getLanguageDirective(message);
+      const messages = [
+        { role: "system", content: SYSTEM_PROMPT + "\n\n" + language.prompt },
+        ...history
+      ];
+      let result = await env.AI.run(MODEL, {
+        messages,
         max_tokens: 900,
-        temperature: 0.45
+        temperature: 0.35
       });
 
-      const answer = typeof result?.response === "string"
+      let answer = typeof result?.response === "string"
         ? result.response.trim()
         : typeof result?.output_text === "string"
           ? result.output_text.trim()
           : "";
+
+      // One corrective pass catches script drift (especially Tanglish becoming Tamil/Hindi).
+      if (answer && hasLanguageMismatch(answer, language.mode)) {
+        result = await env.AI.run(MODEL, {
+          messages: [
+            ...messages,
+            { role: "assistant", content: answer },
+            { role: "user", content: "LANGUAGE FORMAT ERROR. Rewrite your immediately previous answer with the same meaning, but obey this exact required language and script: " + language.prompt + " Return only the corrected answer." }
+          ],
+          max_tokens: 900,
+          temperature: 0.15
+        });
+        answer = typeof result?.response === "string"
+          ? result.response.trim()
+          : typeof result?.output_text === "string"
+            ? result.output_text.trim()
+            : "";
+      }
 
       if (!answer) {
         return json({ error: "The AI returned an empty response" }, 502, headers);
