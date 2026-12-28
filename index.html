@@ -516,7 +516,7 @@ const aiForm=document.getElementById('aiForm');
 const aiSend=aiForm.querySelector('button');
 let aiSession=0;
 let aiHistory=[];
-const welcomeHTML='<p><b>AD!NFO:</b> வணக்கம்! என்ன service வேணும்? கேளுங்க, WhatsApp-இல் முடிச்சு தரோம்</p>';
+const welcomeHTML='<p><b>AD!NFO:</b> வணக்கம்! நான் ADINFO AI. உங்களுக்கு என்ன உதவி வேண்டும்? எந்தக் கேள்வியையும் கேளுங்கள்.</p>';
 function resetAIChat(){aiHistory=[];aiMsgs.innerHTML=welcomeHTML;aiInput.value='';aiSend.disabled=false;aiSend.textContent='Send';}
 function closeAIChat(){aiSession++;aiBox.classList.remove('open');resetAIChat();}
 document.getElementById('aiBtn').onclick=()=>{aiSession++;resetAIChat();aiBox.classList.add('open');aiInput.focus();};
