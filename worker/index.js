@@ -77,61 +77,25 @@ If you do not know something, say so plainly and offer a useful next step.`;
 function getLanguageDirective(message) {
   const value = String(message || "").trim();
 
-  // Script is the strongest signal: Tamil-script input must receive Tamil-script output.
+  // Explicit scripts are reliable signals. Latin script is NOT proof of English:
+  // it may be Tanglish, romanized Hindi, another language, or mixed-language text.
   if (/[\u0B80-\u0BFF]/.test(value)) {
     return {
       mode: "tamil",
-      prompt: "STRICT CURRENT-TURN OVERRIDE: The latest user message is written in Tamil script. Reply in natural Tamil script. Do not use Hindi. English technical terms or proper names are allowed only when necessary."
+      prompt: "CURRENT-TURN LANGUAGE OVERRIDE: The user's latest message is in Tamil script. Reply naturally in Tamil script, matching the user's tone. Do not switch to Hindi."
     };
   }
 
-  // Devanagari is treated as Hindi only when the user actually types in that script.
   if (/[\u0900-\u097F]/.test(value)) {
     return {
       mode: "hindi",
-      prompt: "STRICT CURRENT-TURN OVERRIDE: The latest user message is written in Devanagari. Reply in the same language and script. Do not switch languages."
-    };
-  }
-
-  const words = value.toLowerCase().match(/[a-z]+/g) || [];
-  const tamilRomanWords = new Set([
-    "vanakkam", "vanakam", "naan", "nan", "na", "nee", "ne", "neenga",
-    "ungal", "unga", "ungalukku", "ungaloda", "enakku", "enaku", "unakku",
-    "unaku", "enna", "yenna", "enga", "engalukku", "epdi", "eppadi",
-    "tamila", "tamil", "sonna", "sona", "sonnen", "solra", "sollu",
-    "sollunga", "solla", "solren", "solluren", "pesuna", "pesu", "pesa",
-    "pannumpothu", "pannum", "pannu", "panra", "panren", "panringa",
-    "irukka", "irukiya", "irukiya", "irukkinga", "irukkeenga", "irukku",
-    "illa", "illai", "venum", "venama", "seri", "sari", "aama", "ama",
-    "ippo", "ippadi", "ithu", "idhu", "athu", "adhu", "inga", "anga",
-    "yen", "ethuku", "ethukku", "edhuku", "appo", "apdi", "maari",
-    "mattum", "pola", "romba", "konjam", "kudunga", "tharu", "thanga",
-    "ponga", "vaanga", "paaru", "parunga", "mudiyum", "mudiyala",
-    "theriyuma", "boss", "da", "di"
-  ]);
-  // Do not classify ordinary English sentences as Tanglish just because they
-  // contain one ambiguous word such as "boss" or "Tamil". Strong Tamil cues
-  // can stand alone; otherwise require at least two Tamil-word cues.
-  const strongSingleWordCues = new Set([
-    "vanakkam", "vanakam", "naan", "nan", "na", "nee", "neenga",
-    "enakku", "enaku", "unakku", "unaku", "enna", "yenna",
-    "epdi", "eppadi", "seri", "sari", "aama", "ama", "illa",
-    "illai", "venum", "nandri", "sollu"
-  ]);
-  const tamilCount = words.filter(word => tamilRomanWords.has(word)).length;
-  const hasStrongCue = words.some(word => strongSingleWordCues.has(word));
-  const isSingleWordGreeting = /^(boss|bossu|vanakkam|vanakam|seri|sari|aama|ama|nandri)$/i.test(value);
-
-  if (hasStrongCue || tamilCount >= 2 || isSingleWordGreeting) {
-    return {
-      mode: "tanglish",
-      prompt: "STRICT CURRENT-TURN OVERRIDE: The latest user message is ROMANIZED TAMIL (TANGLISH), not English. Reply ONLY in natural spoken Tamil written with English/Latin letters. Do NOT use Tamil script, English sentences, or Hindi. Keep the whole answer in Tanglish. Example: VANAKKAM => 'Vanakkam boss! Eppadi irukkeenga?'. If the user complains about language mismatch, briefly say: 'Sorry boss, ini neenga Tanglish-la type pannina Tanglish-laye reply panren.'"
+      prompt: "CURRENT-TURN LANGUAGE OVERRIDE: The user's latest message is in Devanagari. Reply naturally in the same language and script, matching the user's tone."
     };
   }
 
   return {
-    mode: "english",
-    prompt: "STRICT CURRENT-TURN OVERRIDE: The latest user message is English. Reply in clear, natural English. Do not switch to Hindi or Tamil unless explicitly requested."
+    mode: "auto",
+    prompt: "CURRENT-TURN LANGUAGE AND WRITING-STYLE INSTRUCTION: Identify the actual language(s) of the latest user message from meaning, grammar, word patterns, regional usage, slang, spelling variation, and conversation context. Do NOT assume Latin/English letters mean the user is speaking English. If the user writes Tamil using Latin letters (Tanglish), reply in natural spoken Tamil using Latin letters. If the user writes English, reply in English. If the user mixes languages, reply in the dominant language and preserve their writing style. Understand unfamiliar regional words and typos from context; if meaning is genuinely unclear, ask one short clarification in the user's style. Do not switch to Hindi unless the user is using Hindi or explicitly requests it. Keep the entire reply in the matching style."
   };
 }
 
@@ -146,7 +110,7 @@ function getDeterministicReply(message, mode) {
     return "தெரியும் Boss! மன்னிக்கவும். இனிமேல் உங்களிடம் தமிழிலேயே பேசுகிறேன்.";
   }
 
-  if (mode === "tanglish") {
+  if (mode === "tanglish" || mode === "auto") {
     if (/^(vanakkam|vanakam|vanakkam boss|vanakam boss)$/.test(value)) return "Vanakkam boss! Eppadi irukkeenga?";
     if (/^(boss|bossu)$/.test(value)) return "Sollunga boss!";
     if (value.includes("tamil") && value.includes("english") &&
@@ -169,6 +133,7 @@ function hasLanguageMismatch(answer, mode) {
   const hasTamilScript = /[\u0B80-\u0BFF]/.test(answer);
   const hasDevanagari = /[\u0900-\u097F]/.test(answer);
   if (mode === "tanglish") return hasTamilScript || hasDevanagari;
+  if (mode === "auto") return hasDevanagari;
   if (mode === "tamil") return !hasTamilScript || hasDevanagari;
   if (mode === "hindi") return hasDevanagari ? false : true;
   return hasDevanagari;
