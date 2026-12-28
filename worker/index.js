@@ -123,6 +123,26 @@ function getLanguageDirective(message) {
   };
 }
 
+function getDeterministicReply(message, mode) {
+  const value = String(message || "").trim().toLowerCase().replace(/[!?.,]+$/g, "").trim();
+  if (mode === "tanglish") {
+    if (/^(vanakkam|vanakam)$/.test(value)) return "Vanakkam boss! Eppadi irukkeenga?";
+    if (/^(boss|bossu)$/.test(value)) return "Sollunga boss!";
+    if (value.includes("tamil") && value.includes("english") &&
+        /(solra|soll|sona|sonna|pesuna|pesuren)/.test(value)) {
+      return "Sorry boss. Neenga Tamil-la pesina Tamil-layum, Tanglish-la type pannina Tanglish-layum dhaan reply pannanum. Ini unga language style-aiye follow panren.";
+    }
+    if (value.includes("mobile") && value.includes("type") &&
+        /(pannu|pannum|pannumpothu)/.test(value)) {
+      return "Puriyudhu boss. Mobile-la irundhaalum Windows computer-la irundhaalum, neenga type panra language style-laye naan reply pannanum.";
+    }
+  }
+  if (mode === "tamil" && /^வணக்கம்[!?.]*$/.test(String(message || "").trim())) {
+    return "வணக்கம் Boss! எப்படி இருக்கிறீர்கள்?";
+  }
+  return null;
+}
+
 function hasLanguageMismatch(answer, mode) {
   if (!answer) return true;
   const hasTamilScript = /[\u0B80-\u0BFF]/.test(answer);
@@ -209,8 +229,12 @@ export default {
     }
 
     const history = cleanMessages(body.messages, message);
+    const language = getLanguageDirective(message);
+    const deterministicReply = getDeterministicReply(message, language.mode);
+    if (deterministicReply) {
+      return json({ answer: deterministicReply }, 200, headers);
+    }
     try {
-      const language = getLanguageDirective(message);
       const messages = [
         { role: "system", content: SYSTEM_PROMPT + "\n\n" + language.prompt },
         ...history
