@@ -37,6 +37,6 @@ test("mixed Latin-script language is not hard-forced to English", async () => {
 });
 
 test("Tamil-script input retains Tamil-script instruction", async () => {
-  const { capturedMessages } = await ask("வணக்கம்");
+  const { capturedMessages } = await ask("தமிழில் இதை விளக்குங்கள்");
   assert.match(capturedMessages[0].content, /latest user message is in Tamil script/);
 });
