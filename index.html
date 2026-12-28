@@ -248,16 +248,39 @@ document.getElementById('voiceBtn').onclick=()=>{
  rec.onerror=()=>alert('Voice கேக்கல bro, மறுபடி try பண்ணுங்க');
  rec.start();
 };
-/* simple AI chat -> WhatsApp */
+/* AD!NFO live AI chat */
 const aiBox=document.getElementById('aiBox');
-document.getElementById('aiBtn').onclick=()=>{aiBox.classList.add('open');document.getElementById('aiQ').focus();};
+const aiForm=document.getElementById('aiForm');
+const aiInput=document.getElementById('aiQ');
+const aiMessages=document.getElementById('aiMsgs');
+const AI_API='https://adinfo-ai-assistant.adinfo2025.workers.dev/api/ask';
+document.getElementById('aiBtn').onclick=()=>{aiBox.classList.add('open');aiInput.focus();};
 document.getElementById('aiClose').onclick=()=>aiBox.classList.remove('open');
-document.getElementById('aiForm').onsubmit=e=>{
- e.preventDefault();const inp=document.getElementById('aiQ'),v=inp.value.trim();if(!v)return;
- const m=document.getElementById('aiMsgs');const hits=findHits(v).slice(0,3);
- const found=hits.length?'ஆமா bro, இருக்கு: <b>'+hits.map(esc).join(', ')+'</b>. ':'கவலை வேண்டாம், நாங்க இருக்கோம் ';
- m.innerHTML+='<p><b>நீங்க:</b> '+esc(v)+'</p><p><b>AD!NFO:</b> '+found+'<a target="_blank" rel="noopener" href="'+wa('Vanakkam AD!NFO, enakku '+v+' venum')+'">WhatsApp-இல் கேளுங்க ›</a></p>';
- inp.value='';m.scrollTop=m.scrollHeight;
+function addChatMessage(who,text,linkText){
+ const p=document.createElement('p');
+ const b=document.createElement('b');b.textContent=who+': ';
+ p.appendChild(b);p.appendChild(document.createTextNode(text));
+ if(linkText){const a=document.createElement('a');a.href=wa('Vanakkam AD!NFO, '+aiInput.value.trim()+' பற்றி மேலும் பேச வேண்டும்');a.target='_blank';a.rel='noopener';a.textContent=' '+linkText;p.appendChild(a);}
+ aiMessages.appendChild(p);aiMessages.scrollTop=aiMessages.scrollHeight;
+}
+aiForm.onsubmit=async e=>{
+ e.preventDefault();
+ const v=aiInput.value.trim();if(!v)return;
+ addChatMessage('நீங்கள்',v);
+ aiInput.value='';aiInput.disabled=true;
+ const sendButton=aiForm.querySelector('button');sendButton.disabled=true;sendButton.textContent='...';
+ const waiting=document.createElement('p');waiting.textContent='AD!NFO பதில் தயாராகிறது…';waiting.setAttribute('aria-live','polite');aiMessages.appendChild(waiting);aiMessages.scrollTop=aiMessages.scrollHeight;
+ try{
+  const response=await fetch(AI_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:v})});
+  const data=await response.json();
+  waiting.remove();
+  if(!response.ok||!data.answer)throw new Error(data.error||'AI service unavailable');
+  addChatMessage('AD!NFO',data.answer,'WhatsApp-இல் தொடருங்கள் ›');
+ }catch(error){
+  waiting.remove();
+  addChatMessage('AD!NFO','மன்னிக்கவும், இப்போது AI பதில் கிடைக்கவில்லை. WhatsApp மூலம் எங்களைத் தொடர்பு கொள்ளுங்கள்.','WhatsApp ›');
+ }
+ aiInput.disabled=false;sendButton.disabled=false;sendButton.textContent='Send';aiInput.focus();
 };
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePanels();aiBox.classList.remove('open');}});
 </script>
