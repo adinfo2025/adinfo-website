@@ -56,9 +56,11 @@ footer{background:#071728;color:#b9c7d6;padding:54px 0;line-height:1.9}footer .f
 .leader{display:flex;gap:16px;align-items:center;padding:24px 0;border-top:1px solid var(--line)}.avatar{width:52px;height:52px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800}
 .contact-tile{padding:28px 4px;font-size:19px;font-weight:700;color:var(--navy)}.contact-tile small{display:block;font-size:11px;letter-spacing:2.5px;color:var(--acc);margin-bottom:9px}
 .note{color:var(--mut);line-height:1.8;margin-top:34px}
-.ai-box{display:none;position:fixed;right:22px;bottom:22px;z-index:90;width:min(380px,calc(100vw - 32px));background:#fff;border:1px solid var(--line);box-shadow:0 24px 70px rgba(0,0,0,.22)}
-.ai-box.open{display:block}.ai-head{background:var(--navy);color:#fff;padding:16px 20px;display:flex;justify-content:space-between;font-weight:800}.ai-head button{color:#fff}
-#aiMsgs{padding:18px;max-height:320px;overflow:auto;line-height:1.6}#aiMsgs p{margin:0 0 14px}.ai-form{display:flex;border-top:1px solid var(--line)}.ai-form input{flex:1;border:0;outline:0;padding:15px}.ai-form button{background:var(--acc);color:#fff;padding:0 20px;font-weight:800}
+.ai-box{display:none;position:fixed;inset:0;z-index:200;background:rgba(7,18,30,.62);backdrop-filter:blur(3px);padding:18px;place-items:center}
+.ai-box.open{display:grid}.ai-dialog{width:min(680px,calc(100vw - 36px));height:min(680px,84dvh);min-height:360px;display:flex;flex-direction:column;overflow:hidden;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 28px 90px rgba(0,0,0,.32)}
+.ai-head{flex:0 0 auto;background:var(--navy);color:#fff;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:18px}.ai-head button{color:#fff;font-size:22px;padding:2px 6px}
+#aiMsgs{flex:1 1 auto;min-height:0;padding:22px;overflow:auto;line-height:1.65}#aiMsgs p{margin:0 0 14px;overflow-wrap:anywhere}.ai-form{flex:0 0 auto;display:flex;border-top:1px solid var(--line);background:#fff}.ai-form input{flex:1;min-width:0;border:0;outline:0;padding:18px;font-size:16px}.ai-form button{background:var(--acc);color:#fff;padding:0 26px;font-weight:800}
+@media(max-width:600px){.ai-box{padding:10px}.ai-dialog{width:calc(100vw - 20px);height:86dvh;min-height:300px;border-radius:13px}.ai-head{padding:15px 17px}#aiMsgs{padding:16px}.ai-form input{padding:15px}.ai-form button{padding:0 18px}}
 @media(max-width:820px){
 .mast-in,.hero-in,.stats,.wrap,.step,footer .fin,.panel-in{width:auto}footer{padding:54px 22px}
 .mast-in{flex-wrap:wrap;padding:12px 18px;gap:12px}.brand{margin-right:auto}.socials{order:2}.soc{width:32px;height:32px}
@@ -424,10 +426,12 @@ main{display:grid;grid-template-rows:minmax(0,1.25fr) auto minmax(0,1fr)}
  <p class="note">Service across India &amp; beyond — Online &amp; Offline.<br>OTP, password, bank details யார்கிட்டயும் share பண்ணாதீங்க.</p>
 </div></section>
 
-<div class="ai-box" id="aiBox" role="dialog" aria-label="AD!NFO AI">
- <div class="ai-head"><span>AD!NFO AI</span><button id="aiClose" aria-label="Close">✕</button></div>
- <div id="aiMsgs"><p><b>AD!NFO:</b> வணக்கம்! என்ன service வேணும்? கேளுங்க, WhatsApp-இல் முடிச்சு தரோம்</p></div>
- <form class="ai-form" id="aiForm"><input id="aiQ" placeholder="என்ன வேணும்?" autocomplete="off"><button>Send</button></form>
+<div class="ai-box" id="aiBox" role="dialog" aria-modal="true" aria-label="AD!NFO AI">
+ <div class="ai-dialog">
+  <div class="ai-head"><span>AD!NFO AI</span><button id="aiClose" type="button" aria-label="Close">✕</button></div>
+  <div id="aiMsgs"><p><b>AD!NFO:</b> வணக்கம்! என்ன service வேணும்? கேளுங்க, WhatsApp-இல் முடிச்சு தரோம்</p></div>
+  <form class="ai-form" id="aiForm"><input id="aiQ" placeholder="என்ன வேணும்?" autocomplete="off"><button type="submit">Send</button></form>
+ </div>
 </div>
 
 <script>
@@ -510,28 +514,33 @@ const aiMsgs=document.getElementById('aiMsgs');
 const aiInput=document.getElementById('aiQ');
 const aiForm=document.getElementById('aiForm');
 const aiSend=aiForm.querySelector('button');
-document.getElementById('aiBtn').onclick=()=>{aiBox.classList.add('open');aiInput.focus();};
-document.getElementById('aiClose').onclick=()=>aiBox.classList.remove('open');
-function addAIMessage(who,text){
- const p=document.createElement('p');const b=document.createElement('b');b.textContent=who+': ';p.appendChild(b);p.appendChild(document.createTextNode(text));aiMsgs.appendChild(p);aiMsgs.scrollTop=aiMsgs.scrollHeight;return p;
-}
+let aiSession=0;
+const welcomeHTML='<p><b>AD!NFO:</b> வணக்கம்! என்ன service வேணும்? கேளுங்க, WhatsApp-இல் முடிச்சு தரோம்</p>';
+function resetAIChat(){aiMsgs.innerHTML=welcomeHTML;aiInput.value='';aiSend.disabled=false;aiSend.textContent='Send';}
+function closeAIChat(){aiSession++;aiBox.classList.remove('open');resetAIChat();}
+document.getElementById('aiBtn').onclick=()=>{aiSession++;resetAIChat();aiBox.classList.add('open');aiInput.focus();};
+document.getElementById('aiClose').onclick=closeAIChat;
+aiBox.addEventListener('click',e=>{if(e.target===aiBox)closeAIChat();});
+function addAIMessage(who,text){const p=document.createElement('p');const b=document.createElement('b');b.textContent=who+': ';p.appendChild(b);p.appendChild(document.createTextNode(text));aiMsgs.appendChild(p);aiMsgs.scrollTop=aiMsgs.scrollHeight;return p;}
 aiForm.onsubmit=async e=>{
- e.preventDefault();const v=aiInput.value.trim();if(!v)return;
+ e.preventDefault();const v=aiInput.value.trim();if(!v)return;const thisSession=aiSession;
  addAIMessage('You',v);aiInput.value='';aiSend.disabled=true;aiSend.textContent='…';
  const pending=addAIMessage('AD!NFO','ஒரு நிமிடம்…');
  try{
-  if(ADINFO_AI_ENDPOINT.includes('YOUR-WORKER-NAME')) throw new Error('AI_NOT_CONNECTED');
+  if(ADINFO_AI_ENDPOINT.includes('YOUR-WORKER-NAME'))throw new Error('AI_NOT_CONNECTED');
   const res=await fetch(ADINFO_AI_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:v})});
+  if(thisSession!==aiSession)return;
   if(!res.ok)throw new Error('AI_SERVICE_ERROR');
-  const data=await res.json();
+  const data=await res.json();if(thisSession!==aiSession)return;
   pending.textContent='';const b=document.createElement('b');b.textContent='AD!NFO: ';pending.appendChild(b);pending.appendChild(document.createTextNode(data.answer||'மன்னிக்கவும், இப்போது பதில் கிடைக்கவில்லை.'));
  }catch(err){
+  if(thisSession!==aiSession)return;
   const fallback=err.message==='AI_NOT_CONNECTED'?'AI வசதி இன்னும் இணைக்கப்படவில்லை. உங்கள் கேள்வியை WhatsApp-ல் அனுப்பலாம்.':'இப்போது AI பதில் கிடைக்கவில்லை. தயவுசெய்து WhatsApp-ல் தொடர்பு கொள்ளுங்கள்.';
   pending.textContent='';const b=document.createElement('b');b.textContent='AD!NFO: ';pending.appendChild(b);pending.appendChild(document.createTextNode(fallback+' '));
   const a=document.createElement('a');a.href=wa('Vanakkam AD!NFO, enakku '+v+' venum');a.target='_blank';a.rel='noopener';a.textContent='WhatsApp-இல் தொடருங்கள் ›';pending.appendChild(a);
- }finally{aiSend.disabled=false;aiSend.textContent='Send';aiMsgs.scrollTop=aiMsgs.scrollHeight;}
+ }finally{if(thisSession===aiSession){aiSend.disabled=false;aiSend.textContent='Send';aiMsgs.scrollTop=aiMsgs.scrollHeight;}}
 };
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePanels();aiBox.classList.remove('open');}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&aiBox.classList.contains('open'))closeAIChat();else if(e.key==='Escape')closePanels();});
 </script>
 <script>(function(){
 var OCC={
