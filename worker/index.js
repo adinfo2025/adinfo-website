@@ -2,6 +2,7 @@
 // Keep this source in sync with the deployed Worker.
 // Required binding: AI (Workers AI)
 // Model: @cf/zai-org/glm-4.7-flash
+// Language routing safeguards: script-aware detection, deterministic greetings, and one correction pass.
 
 const MODEL = "@cf/zai-org/glm-4.7-flash";
 const SYSTEM_PROMPT = `You are ADINFO AI, a helpful, general-purpose conversational assistant for visitors to ADINFO ENTERPRISES in Andipatti, Theni, Tamil Nadu, India.
