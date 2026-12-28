@@ -109,9 +109,20 @@ function getLanguageDirective(message) {
     "ponga", "vaanga", "paaru", "parunga", "mudiyum", "mudiyala",
     "theriyuma", "boss", "da", "di"
   ]);
+  // Do not classify ordinary English sentences as Tanglish just because they
+  // contain one ambiguous word such as "boss" or "Tamil". Strong Tamil cues
+  // can stand alone; otherwise require at least two Tamil-word cues.
+  const strongSingleWordCues = new Set([
+    "vanakkam", "vanakam", "naan", "nan", "na", "nee", "neenga",
+    "enakku", "enaku", "unakku", "unaku", "enna", "yenna",
+    "epdi", "eppadi", "seri", "sari", "aama", "ama", "illa",
+    "illai", "venum", "nandri", "sollu"
+  ]);
   const tamilCount = words.filter(word => tamilRomanWords.has(word)).length;
+  const hasStrongCue = words.some(word => strongSingleWordCues.has(word));
+  const isSingleWordGreeting = /^(boss|bossu|vanakkam|vanakam|seri|sari|aama|ama|nandri)$/i.test(value);
 
-  if (tamilCount > 0) {
+  if (hasStrongCue || tamilCount >= 2 || isSingleWordGreeting) {
     return {
       mode: "tanglish",
       prompt: "STRICT CURRENT-TURN OVERRIDE: The latest user message is ROMANIZED TAMIL (TANGLISH), not English. Reply ONLY in natural spoken Tamil written with English/Latin letters. Do NOT use Tamil script, English sentences, or Hindi. Keep the whole answer in Tanglish. Example: VANAKKAM => 'Vanakkam boss! Eppadi irukkeenga?'. If the user complains about language mismatch, briefly say: 'Sorry boss, ini neenga Tanglish-la type pannina Tanglish-laye reply panren.'"
