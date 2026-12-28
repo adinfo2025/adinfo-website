@@ -921,4 +921,70 @@ function render(){
 render();
 })();</script>
 
+
+<style id="adinfo-home-lower-layout">
+/* Consolidated homepage lower layout: video, A2Z and daily Kural */
+main{min-height:0}
+.wrap{display:flex;min-height:0;overflow:hidden}
+.media-row{
+  display:grid!important;
+  grid-template-columns:minmax(0,0.92fr) minmax(0,1fr) minmax(0,1.18fr)!important;
+  grid-template-rows:minmax(0,1fr)!important;
+  align-items:center!important;
+  justify-content:stretch!important;
+  gap:clamp(14px,2vw,30px)!important;
+  width:100%!important;height:100%!important;min-height:0!important;
+  padding:10px 0 14px!important;overflow:hidden!important;
+}
+.video-card{width:100%!important;max-width:none!important;height:auto!important;min-width:0!important;min-height:0!important;align-self:center!important}
+.video-card video{display:block!important;width:100%!important;height:auto!important;max-height:100%!important;aspect-ratio:16/9!important;object-fit:contain!important}
+.a2z{width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;padding:0!important;align-self:center!important;justify-self:stretch!important}
+.a2z h3{font-size:clamp(20px,2.1vw,32px)!important;line-height:1.16!important;overflow-wrap:anywhere}
+.a2z p{font-size:clamp(12px,1.05vw,15px)!important;line-height:1.5!important}
+.a2z .big-cta.contact-actions{display:flex!important;flex-wrap:wrap!important;gap:8px!important;width:100%!important}
+.contact-action{min-width:0!important;max-width:100%!important}
+.kural-box{width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;padding:8px 0!important;gap:10px!important;align-self:center!important;overflow:hidden!important}
+.kural-copy{min-width:0!important;flex:1 1 auto!important}
+.kural-statue{flex:0 0 auto!important;width:auto!important;height:clamp(100px,16vh,160px)!important;max-height:160px!important;object-fit:contain!important}
+.kural-lines,.kural-meaning{overflow-wrap:anywhere}
+@media (min-width:821px) and (max-width:1100px){
+ .media-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) auto!important;gap:10px 18px!important}
+ .kural-box{grid-column:1/-1!important;display:flex!important;max-height:118px!important;padding:0 8px!important}
+ .kural-statue{height:90px!important;max-height:90px!important}
+ .kural-date{margin-bottom:4px!important}
+ .kural-meaning{margin-top:4px!important}
+}
+@media(max-width:820px){
+ .wrap{width:auto!important;padding:0 12px!important}
+ .media-row{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  grid-template-rows:minmax(0,1fr) auto!important;
+  gap:8px 12px!important;padding:4px 0 8px!important;
+  align-content:stretch!important;
+ }
+ .video-card{grid-column:1!important;grid-row:1!important;width:100%!important;max-width:none!important}
+ .video-card video{width:100%!important;max-height:100%!important;aspect-ratio:16/9!important;object-fit:contain!important}
+ .a2z{grid-column:2!important;grid-row:1!important;width:100%!important;max-width:none!important;padding:0!important}
+ .a2z .kick{font-size:9px!important;letter-spacing:1.5px!important}
+ .a2z h3{font-size:clamp(16px,4.2vw,21px)!important;line-height:1.15!important;margin:5px 0!important}
+ .a2z p{font-size:11px!important;line-height:1.35!important;margin:0 0 7px!important}
+ .a2z .big-cta.contact-actions{flex-direction:column!important;align-items:stretch!important;gap:6px!important}
+ .contact-action{width:100%!important;min-height:38px!important}
+ .kural-box{grid-column:1/-1!important;grid-row:2!important;display:flex!important;max-height:clamp(82px,15vh,112px)!important;gap:8px!important;padding:4px 0!important}
+ .kural-statue{height:clamp(62px,10vh,82px)!important;max-height:82px!important;width:auto!important}
+ .kural-date{font-size:10px!important;gap:5px!important;margin:0 0 3px!important}
+ .kural-date::before{width:14px!important}
+ .kural-label{font-size:10px!important;letter-spacing:.5px!important}
+ .kural-num{font-size:9px!important}
+ .kural-lines{font-size:clamp(10px,2.8vw,12px)!important;line-height:1.25!important;margin:2px 0!important}
+ .kural-meaning{font-size:9px!important;line-height:1.25!important;margin:2px 0 0!important}
+}
+@media(max-width:380px){
+ .a2z h3{font-size:15px!important}
+ .a2z p{font-size:10px!important}
+ .kural-statue{height:58px!important}
+ .kural-meaning{display:none!important}
+}
+</style>
+
 </body></html>
