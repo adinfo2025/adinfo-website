@@ -73,6 +73,30 @@ SAFETY
 
 If you do not know something, say so plainly and offer a useful next step.`;
 
+function getLanguageDirective(message) {
+  const value = String(message || "").trim();
+  if (/[\u0B80-\u0BFF]/.test(value)) {
+    return "CURRENT TURN LANGUAGE OVERRIDE: The user's latest message contains Tamil script. Reply entirely in Tamil script. Do not use English or Hindi except unavoidable names/technical terms.";
+  }
+
+  const words = value.toLowerCase().match(/[a-z]+/g) || [];
+  const tamilRomanWords = new Set([
+    "vanakkam", "vanakam", "naan", "nan", "na", "nee", "ne",
+    "neenga", "ungal", "unga", "enna", "yenna", "epdi", "eppadi",
+    "tamila", "tamil", "sonna", "sona", "solra", "sollu", "sollunga",
+    "pesuna", "pesu", "pesa", "pannumpothu", "pannum", "pannu", "panra",
+    "panren", "irukka", "irukku", "illa", "venum", "seri", "aama",
+    "illai", "kudunga", "tharu", "boss", "da", "di"
+  ]);
+  const tamilCount = words.filter(word => tamilRomanWords.has(word)).length;
+
+  if (tamilCount > 0) {
+    return "CURRENT TURN LANGUAGE OVERRIDE: The user's latest message is ROMANIZED TAMIL (TANGLISH), even though it uses Latin letters. You MUST answer only in natural spoken Tanglish written with English letters. Never answer in English, Tamil script, or Hindi. Example: VANAKKAM => 'Vanakkam boss! Eppadi irukkeenga?' If the user complains about language mismatch, say briefly: 'Sorry boss, ini neenga Tanglish-la type pannina Tanglish-laye reply panren.'";
+  }
+
+  return "CURRENT TURN LANGUAGE OVERRIDE: The user's latest message is English (not Tanglish). Reply in clear, natural English. Do not switch to Hindi or Tamil unless explicitly requested.";
+}
+
 function getAllowedOrigins(env) {
   return (env.ALLOWED_ORIGIN || "https://www.adinfo.in,https://adinfo.in")
     .split(",").map(v => v.trim()).filter(Boolean);
@@ -152,7 +176,7 @@ export default {
     try {
       const result = await env.AI.run(MODEL, {
         messages: [
-          { role: "system", content: SYSTEM_PROMPT },
+          { role: "system", content: SYSTEM_PROMPT + "\n\n" + getLanguageDirective(message) },
           ...history
         ],
         max_tokens: 900,
