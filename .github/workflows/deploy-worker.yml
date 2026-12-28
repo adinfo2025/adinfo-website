@@ -27,6 +27,9 @@ jobs:
       - name: Validate Worker source syntax
         run: node --check worker/index.js
 
+      - name: Run free Worker regression tests
+        run: node --test worker/tests/*.test.mjs
+
       - name: Deploy Cloudflare Worker
         uses: cloudflare/wrangler-action@v3
         with:
