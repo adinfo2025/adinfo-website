@@ -38,6 +38,17 @@ jobs:
             exit 1
           fi
 
+      - name: Verify Cloudflare token and account access
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          TOKEN_CHECK="$(curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" https://api.cloudflare.com/client/v4/user/tokens/verify)"
+          node -e 'const r=JSON.parse(process.argv[1]); if(!r.success || r.result?.status!=="active"){console.error("Cloudflare API token verification failed:",r.errors||r.messages||r.result);process.exit(1)} console.log("Cloudflare API token is active.")' "$TOKEN_CHECK"
+          ACCOUNT_CHECK="$(curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts")"
+          node -e 'const r=JSON.parse(process.argv[1]); if(!r.success){console.error("Token cannot access Workers Scripts for the configured account. Check account selection and Workers Scripts Write permission:",r.errors||r.messages);process.exit(1)} console.log("Cloudflare account access and Workers Scripts permission verified.")' "$ACCOUNT_CHECK"
+
       - name: Deploy Cloudflare Worker
         uses: cloudflare/wrangler-action@v3
         with:
