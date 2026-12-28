@@ -235,6 +235,10 @@ export default {
       return json({ error: "Invalid JSON body" }, 400, headers);
     }
 
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return json({ error: "Invalid request body" }, 400, headers);
+    }
+
     const message = typeof body.message === "string" ? body.message.trim().slice(0, 4000) : "";
     if (!message) {
       return json({ error: "Please enter a question" }, 400, headers);
