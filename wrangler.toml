@@ -1,0 +1,9 @@
+name = "adinfo-free-ai"
+main = "worker/index.js"
+compatibility_date = "2026-12-28"
+
+[ai]
+binding = "AI"
+
+[vars]
+ALLOWED_ORIGIN = "https://www.adinfo.in,https://adinfo.in"
