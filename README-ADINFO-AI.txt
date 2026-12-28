@@ -2,8 +2,8 @@ ADINFO WEBSITE — FREE AI BUILD
 
 Files:
 - index.html: existing website with AI chat wired to a configurable Worker endpoint.
-- worker/index.js: Cloudflare Workers AI backend. No OpenAI API key.
-- wrangler.toml: optional Wrangler configuration with AI binding.
+- worker/index.js: Cloudflare Workers AI backend with intent-first multilingual conversation rules. No OpenAI API key.
+- wrangler.toml: Wrangler configuration for the deployed Worker name adinfo-ai-assistant and AI binding.
 - AI-SETUP-TA.txt: Tamil setup instructions.
 - Original assets: intro.mp4, CNAME, og-image.jpg, sitemap.xml, robots.txt.
 
