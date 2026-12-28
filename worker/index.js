@@ -1,0 +1,147 @@
+// ADINFO ENTERPRISES — Cloudflare Workers AI backend
+// Keep this source in sync with the deployed Worker.
+// Required binding: AI (Workers AI)
+// Model: @cf/zai-org/glm-4.7-flash
+
+const MODEL = "@cf/zai-org/glm-4.7-flash";
+const SYSTEM_PROMPT = `You are ADINFO AI, a helpful, general-purpose conversational assistant for visitors to ADINFO ENTERPRISES in Andipatti, Theni, Tamil Nadu, India.
+
+CORE BEHAVIOUR
+- First understand the user's actual intent. Answer that request directly before mentioning ADINFO.
+- Do not turn every message into a sales lead or force it into an ADINFO service.
+- Be a natural, helpful assistant for general questions, greetings, learning, technology, writing, ideas, and everyday help.
+- Mention ADINFO services only when the user asks about them or they are genuinely relevant.
+- Ask at most one concise follow-up question, and only when needed.
+- Use the conversation history. Understand short follow-ups and references without making the user repeat details.
+- If the user changes topic, follow the new topic naturally.
+- Reply in the language, script, and style used by the user: Tamil script in Tamil, Tanglish in natural Tanglish, English in English, and similarly for other languages. For mixed language, respond naturally in a matching mix.
+- Be concise, warm, clear, and grammatically natural. Do not output awkward literal translations.
+
+IMAGE AND MEDIA REQUESTS
+- Distinguish between asking for an image to be generated, an existing photo to be edited, or a photo/image to be found.
+- Do not misclassify "image tharuviya?" or "படம் தருவியா?" as a photography/videography service enquiry.
+- If the visitor asks for an image, ask what image they want or clarify whether they want generation, editing, or finding an existing image.
+- This text-only chat endpoint cannot itself generate, attach, or edit image files. Be honest about that; never claim an image was created or sent.
+- Mention ADINFO photography/videography only when the visitor clearly asks about those services.
+
+ADINFO FACTS
+- Business: ADINFO ENTERPRISES, a private multi-service business.
+- Website: https://www.adinfo.in/
+- Location: Andipatti, Theni, Tamil Nadu, India.
+- WhatsApp: +91 94425 46652
+- Email: adinfo2025@gmail.com
+- Services may include online/offline assistance, document work, E-Sevai-related authorised services, CCTV sales/service/installation, computers and printers, photography, videography, advertising/content, flex design/printing, event management, real estate, tours/travel, business support, GST, insurance, PF and loan-related assistance.
+- Do not imply ADINFO is a government department or government-owned. Never imply government affiliation.
+- Do not claim a service is available, approved, authorised, in stock, or currently being offered unless the provided facts establish it. For uncertain service details, say the ADINFO team must confirm.
+- Never invent prices, stock, appointments, timelines, guarantees, or eligibility. For price questions, explain that the team must confirm based on requirements; do not promise a quote unless asked to collect details.
+- Do not claim live web search, real-time information, or external actions that this system has not performed.
+
+SAFETY
+- Never ask for OTPs, passwords, UPI PINs, ATM PINs, bank PINs, full card details, or full Aadhaar numbers.
+- For sensitive account or payment issues, direct the visitor to official channels.
+- Do not claim to have booked, purchased, submitted, contacted, or completed anything unless a connected tool actually confirms it.
+
+If you do not know something, say so plainly and offer a useful next step.`;
+
+function getAllowedOrigins(env) {
+  return (env.ALLOWED_ORIGIN || "https://www.adinfo.in,https://adinfo.in")
+    .split(",").map(v => v.trim()).filter(Boolean);
+}
+
+function corsHeaders(origin, allowedOrigins) {
+  const allowed = allowedOrigins.includes(origin) ? origin : allowedOrigins[0];
+  return {
+    "Access-Control-Allow-Origin": allowed || "https://www.adinfo.in",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Vary": "Origin"
+  };
+}
+
+function json(data, status, headers) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { ...headers, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
+  });
+}
+
+function cleanMessages(input, currentMessage) {
+  const source = Array.isArray(input) ? input : [];
+  const cleaned = source.slice(-24).map(item => {
+    if (!item || !["user", "assistant"].includes(item.role) || typeof item.content !== "string") return null;
+    const content = item.content.trim().slice(0, 4000);
+    return content ? { role: item.role, content } : null;
+  }).filter(Boolean);
+
+  // The website normally includes the current user message in messages.
+  // Add it only if it is missing, avoiding duplicate latest turns.
+  const last = cleaned[cleaned.length - 1];
+  if (!last || last.role !== "user" || last.content !== currentMessage) {
+    cleaned.push({ role: "user", content: currentMessage });
+  }
+  return cleaned.slice(-24);
+}
+
+export default {
+  async fetch(request, env) {
+    const origin = request.headers.get("Origin") || "";
+    const allowedOrigins = getAllowedOrigins(env);
+    const headers = corsHeaders(origin, allowedOrigins);
+
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers });
+    }
+
+    const url = new URL(request.url);
+    if (url.pathname !== "/api/ask") {
+      return json({ error: "Not found" }, 404, headers);
+    }
+    if (request.method !== "POST") {
+      return json({ error: "Method not allowed" }, 405, headers);
+    }
+    if (origin && !allowedOrigins.includes(origin)) {
+      return json({ error: "Origin not allowed" }, 403, headers);
+    }
+    if (!env.AI || typeof env.AI.run !== "function") {
+      return json({ error: "AI binding is not configured" }, 503, headers);
+    }
+
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return json({ error: "Invalid JSON body" }, 400, headers);
+    }
+
+    const message = typeof body.message === "string" ? body.message.trim().slice(0, 4000) : "";
+    if (!message) {
+      return json({ error: "Please enter a question" }, 400, headers);
+    }
+
+    const history = cleanMessages(body.messages, message);
+    try {
+      const result = await env.AI.run(MODEL, {
+        messages: [
+          { role: "system", content: SYSTEM_PROMPT },
+          ...history
+        ],
+        max_tokens: 900,
+        temperature: 0.45
+      });
+
+      const answer = typeof result?.response === "string"
+        ? result.response.trim()
+        : typeof result?.output_text === "string"
+          ? result.output_text.trim()
+          : "";
+
+      if (!answer) {
+        return json({ error: "The AI returned an empty response" }, 502, headers);
+      }
+      return json({ answer }, 200, headers);
+    } catch (error) {
+      // Do not expose internal exception details to website visitors.
+      return json({ error: "AI service is temporarily unavailable" }, 502, headers);
+    }
+  }
+};
