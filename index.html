@@ -515,8 +515,9 @@ const aiInput=document.getElementById('aiQ');
 const aiForm=document.getElementById('aiForm');
 const aiSend=aiForm.querySelector('button');
 let aiSession=0;
+let aiHistory=[];
 const welcomeHTML='<p><b>AD!NFO:</b> வணக்கம்! என்ன service வேணும்? கேளுங்க, WhatsApp-இல் முடிச்சு தரோம்</p>';
-function resetAIChat(){aiMsgs.innerHTML=welcomeHTML;aiInput.value='';aiSend.disabled=false;aiSend.textContent='Send';}
+function resetAIChat(){aiHistory=[];aiMsgs.innerHTML=welcomeHTML;aiInput.value='';aiSend.disabled=false;aiSend.textContent='Send';}
 function closeAIChat(){aiSession++;aiBox.classList.remove('open');resetAIChat();}
 document.getElementById('aiBtn').onclick=()=>{aiSession++;resetAIChat();aiBox.classList.add('open');aiInput.focus();};
 document.getElementById('aiClose').onclick=closeAIChat;
@@ -524,15 +525,16 @@ aiBox.addEventListener('click',e=>{if(e.target===aiBox)closeAIChat();});
 function addAIMessage(who,text){const p=document.createElement('p');const b=document.createElement('b');b.textContent=who+': ';p.appendChild(b);p.appendChild(document.createTextNode(text));aiMsgs.appendChild(p);aiMsgs.scrollTop=aiMsgs.scrollHeight;return p;}
 aiForm.onsubmit=async e=>{
  e.preventDefault();const v=aiInput.value.trim();if(!v)return;const thisSession=aiSession;
- addAIMessage('You',v);aiInput.value='';aiSend.disabled=true;aiSend.textContent='…';
+ addAIMessage('You',v);aiHistory.push({role:'user',content:v});aiInput.value='';aiSend.disabled=true;aiSend.textContent='…';
  const pending=addAIMessage('AD!NFO','ஒரு நிமிடம்…');
  try{
   if(ADINFO_AI_ENDPOINT.includes('YOUR-WORKER-NAME'))throw new Error('AI_NOT_CONNECTED');
-  const res=await fetch(ADINFO_AI_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:v})});
+  const conversation=aiHistory.slice(-24);
+  const res=await fetch(ADINFO_AI_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:v,messages:conversation})});
   if(thisSession!==aiSession)return;
   if(!res.ok)throw new Error('AI_SERVICE_ERROR');
   const data=await res.json();if(thisSession!==aiSession)return;
-  pending.textContent='';const b=document.createElement('b');b.textContent='AD!NFO: ';pending.appendChild(b);pending.appendChild(document.createTextNode(data.answer||'மன்னிக்கவும், இப்போது பதில் கிடைக்கவில்லை.'));
+  pending.textContent='';const b=document.createElement('b');b.textContent='AD!NFO: ';pending.appendChild(b);const answer=data.answer||'மன்னிக்கவும், இப்போது பதில் கிடைக்கவில்லை.';pending.appendChild(document.createTextNode(answer));aiHistory.push({role:'assistant',content:answer});if(aiHistory.length>24)aiHistory=aiHistory.slice(-24);
  }catch(err){
   if(thisSession!==aiSession)return;
   const fallback=err.message==='AI_NOT_CONNECTED'?'AI வசதி இன்னும் இணைக்கப்படவில்லை. உங்கள் கேள்வியை WhatsApp-ல் அனுப்பலாம்.':'இப்போது AI பதில் கிடைக்கவில்லை. தயவுசெய்து WhatsApp-ல் தொடர்பு கொள்ளுங்கள்.';
