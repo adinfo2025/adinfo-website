@@ -137,8 +137,17 @@ function getLanguageDirective(message) {
 
 function getDeterministicReply(message, mode) {
   const value = String(message || "").trim().toLowerCase().replace(/[!?.,]+$/g, "").trim();
+
+  // Explicit language requests override the script used to type the request.
+  if (/^(tamil|speak tamil|speak in tamil|tamila sollu|tamil la sollu|tamil pesu)$/.test(value)) {
+    return "சரி Boss! இனிமேல் தமிழிலேயே பேசுகிறேன். என்ன பேசலாம்?";
+  }
+  if (/^(tamil theriyatha|tamil theriyadha|unakku tamil theriyatha|unakku tamil theriyadha)$/.test(value)) {
+    return "தெரியும் Boss! மன்னிக்கவும். இனிமேல் உங்களிடம் தமிழிலேயே பேசுகிறேன்.";
+  }
+
   if (mode === "tanglish") {
-    if (/^(vanakkam|vanakam)$/.test(value)) return "Vanakkam boss! Eppadi irukkeenga?";
+    if (/^(vanakkam|vanakam|vanakkam boss|vanakam boss)$/.test(value)) return "Vanakkam boss! Eppadi irukkeenga?";
     if (/^(boss|bossu)$/.test(value)) return "Sollunga boss!";
     if (value.includes("tamil") && value.includes("english") &&
         /(solra|soll|sona|sonna|pesuna|pesuren)/.test(value)) {
