@@ -182,6 +182,13 @@ function getLanguageDirective(message, history = []) {
 function getDeterministicReply(message, mode) {
   const value = String(message || "").trim().toLowerCase().replace(/[!?.,]+$/g, "").trim();
 
+  // Answer capability questions directly instead of falling back to a generic topic menu.
+  if (/^(?:unakku|unaku|unkitta|un kitta|unakku enna|unaku enna|unkitta enna).*(?:theriyum|theriyuthu|theriyuma|theriyatha|theriyadhu)?$/.test(value) || /^(?:enna ellam|ennaenna) (?:unakku|unaku) theriyum$/.test(value)) {
+    if (mode === "tanglish") return "Enakku neraya vishayangal theriyum boss — Tamil, English, history, science, technology, coding, website development, business ideas, writing, design concepts, maths, learning, daily-life doubts nu pala topics-la help panna mudiyum. Neenga enna kettaalum, therinja vishayathai theliva solluven; theriyadha vishayam-na guess pannaama open-ah solluven.";
+    if (mode === "tamil") return "எனக்கு தமிழ், ஆங்கிலம், வரலாறு, அறிவியல், தொழில்நுட்பம், coding, website development, business ideas, writing, கணிதம் உள்ளிட்ட பல விஷயங்களில் உதவ முடியும். தெரியாததைத் தெரியும் என்று சொல்லாமல் தெளிவாகச் சொல்வேன்.";
+    return "I can help with a wide range of topics, including languages, history, science, technology, coding, website development, business ideas, writing, maths, and everyday questions. I’ll be clear when I’m unsure rather than guessing.";
+  }
+
   // Keep common conversational acknowledgements available even during model outages.
   if (/^(thank you|thanks|thank u|thx|ty|thanks boss|thank you boss)$/.test(value)) {
     if (mode === "tanglish") return "Parava illa boss! Vera edhavadhu venumna sollunga.";
