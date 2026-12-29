@@ -18,7 +18,7 @@ async function ask(message, previousMessages = []) {
       async run(_model, input) {
         calls += 1;
         capturedMessages = input.messages;
-        return { response: /[\\u0B80-\\u0BFF]/.test(input.messages.at(-1).content) ? "சரி, உதவி செய்கிறேன்." : "A concise test reply." };
+        return { response: /[\u0B80-\u0BFF]/.test(input.messages.at(-1).content) ? "சரி, உதவி செய்கிறேன்." : "A concise test reply." };
       }
     }
   });
