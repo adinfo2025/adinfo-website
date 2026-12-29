@@ -58,12 +58,20 @@ export async function listStoredTasks(db, limit = 30) {
   const result = await db.prepare(
     "SELECT * FROM agent_tasks ORDER BY updated_at DESC LIMIT ?"
   ).bind(bounded).all();
-  return (result.results || []).map(mapTask);
+  return Promise.all((result.results || []).map(row => getStoredTask(db, row.id)));
 }
 
 export async function getStoredTask(db, id) {
   const row = await db.prepare("SELECT * FROM agent_tasks WHERE id = ?").bind(id).first();
-  return row ? mapTask(row) : null;
+  if (!row) return null;
+  const task = mapTask(row);
+  const events = await db.prepare(
+    "SELECT event_type, step_id, detail, created_at FROM agent_audit_events WHERE task_id = ? ORDER BY id ASC"
+  ).bind(id).all();
+  task.audit = (events.results || []).map(event => ({
+    type: event.event_type, stepId: event.step_id, detail: event.detail, at: event.created_at
+  }));
+  return task;
 }
 
 export async function approveStoredStep(db, id, stepId, now = new Date().toISOString()) {
