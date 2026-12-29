@@ -147,6 +147,23 @@ test("follow-up question receives earlier conversation details in model history"
   assert.match(capturedMessages[0].content, /Use the conversation history/);
 });
 
+test("Tamil Nadu income certificate requests get useful guidance without model inference", async () => {
+  let calls = 0;
+  const message = "ANAKKU INCOME CETRIFICATE VENUM";
+  const request = new Request("https://worker.example/api/ask", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Origin: "https://www.adinfo.in" },
+    body: JSON.stringify({ message, messages: [{ role: "user", content: message }] })
+  });
+  const response = await worker.fetch(request, { AI: { async run() { calls += 1; throw new Error("must not run"); } } });
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.match(data.answer, /TN e-Sevai/);
+  assert.match(data.answer, /documents/);
+  assert.match(data.answer, /online-la apply panna steps venuma/);
+  assert.equal(calls, 0);
+});
+
 test("capability questions get a direct Tanglish answer instead of a generic topic prompt", async () => {
   const { response, capturedMessages } = await ask("Unakku enna theriyum?", [
     { role: "user", content: "Ye kitta tamila pesu" },
