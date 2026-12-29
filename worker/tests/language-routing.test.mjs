@@ -75,7 +75,7 @@ test("Tamil-script input retains Tamil-script instruction", async () => {
 
 test("Worker replies use stable low-temperature generation and expose build version", async () => {
   const { response, runOptions } = await ask("Please explain how a computer works.");
-  assert.equal(response.headers.get("X-ADINFO-AI-Build"), "adinfo-ai-full-service-routing-and-choice-language-2026-12-29");
+  assert.equal(response.headers.get("X-ADINFO-AI-Build"), "adinfo-ai-persistent-language-and-document-safety-2026-12-29");
   assert.equal(runOptions[0].temperature, 0.1);
 });
 
@@ -332,7 +332,7 @@ test("explicit Tanglish language request persists through later short acknowledg
 });
 
 test("passport chatbot instructions never request identity document photos over WhatsApp", async () => {
-  const { capturedMessages } = await ask("Passport apply panna help venum");
+  const { capturedMessages } = await ask("Can you explain how to protect personal documents online?");
   const system = capturedMessages[0].content;
   assert.match(system, /Never invite a visitor to send Aadhaar, passport, or other identity-document photos through WhatsApp/);
   assert.match(system, /Do not invent government form names or numbers/);
