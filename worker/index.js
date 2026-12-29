@@ -476,11 +476,50 @@ export default {
     const url = new URL(request.url);
     const taskRoute = url.pathname.match(/^\/api\/agent\/tasks(?:\/([a-zA-Z0-9_-]{8,80})(?:\/(approve|run))?)?$/);
     const isTaskApi = url.pathname === "/api/agent/tasks" || Boolean(taskRoute);
-    if (url.pathname !== "/api/ask" && url.pathname !== "/api/agent/plan" && !isTaskApi) {
+    const isRequestList = url.pathname === "/api/agent/requests";
+    const isCustomerRequest = url.pathname === "/api/customer/request";
+    if (url.pathname !== "/api/ask" && url.pathname !== "/api/agent/plan" && !isTaskApi && !isRequestList && !isCustomerRequest) {
       return json({ error: "Not found" }, 404, headers);
     }
     if (origin && !allowedOrigins.includes(origin)) {
       return json({ error: "Origin not allowed" }, 403, headers);
+    }
+
+    if (isRequestList) {
+      if (!(await isOwnerAuthorized(request, env))) return json({ error: "Owner authentication required" }, 401, headers);
+      if (!env.DB) return json({ error: "Request storage is not configured" }, 503, headers);
+      if (request.method !== "GET") return json({ error: "Method not allowed" }, 405, headers);
+      try {
+        const result = await env.DB.prepare("SELECT id, name, contact, message, status, created_at FROM customer_requests ORDER BY created_at DESC LIMIT 100").all();
+        return json({ requests: result.results || [] }, 200, headers);
+      } catch (error) {
+        console.error("ADINFO_CUSTOMER_REQUEST_LIST_FAILED", { message: String(error?.message || error).slice(0, 200) });
+        return json({ error: "Customer requests could not be loaded" }, 500, headers);
+      }
+    }
+
+    if (isCustomerRequest) {
+      if (request.method !== "POST") return json({ error: "Method not allowed" }, 405, headers);
+      if (!env.DB) return json({ error: "Enquiry service is temporarily unavailable" }, 503, headers);
+      let intake;
+      try { intake = await request.json(); } catch { return json({ error: "Invalid request" }, 400, headers); }
+      if (!intake || typeof intake !== "object" || Array.isArray(intake)) return json({ error: "Invalid request" }, 400, headers);
+      if (typeof intake.website !== "string" || intake.website.trim()) return json({ error: "Request could not be accepted" }, 400, headers);
+      if (intake.consent !== true) return json({ error: "Please give consent before sending your enquiry" }, 400, headers);
+      const message = typeof intake.message === "string" ? intake.message.trim().slice(0, 1500) : "";
+      const name = typeof intake.name === "string" ? intake.name.trim().slice(0, 80) : "";
+      const contact = typeof intake.contact === "string" ? intake.contact.trim().slice(0, 120) : "";
+      if (message.length < 10) return json({ error: "Please describe your enquiry (at least 10 characters)" }, 400, headers);
+      if (contact && !/^[+0-9() .-]{7,25}$/.test(contact) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) return json({ error: "Please enter a valid phone number or email, or leave it blank" }, 400, headers);
+      try {
+        const id = crypto.randomUUID();
+        const stamp = new Date().toISOString();
+        await env.DB.prepare("INSERT INTO customer_requests (id, name, contact, message, consent_at, status, created_at) VALUES (?, ?, ?, ?, ?, 'new', ?)").bind(id, name, contact, message, stamp, stamp).run();
+        return json({ accepted: true, reference: id.slice(0, 8), message: "Your enquiry has been sent to ADINFO." }, 201, headers);
+      } catch (error) {
+        console.error("ADINFO_CUSTOMER_REQUEST_SAVE_FAILED", { message: String(error?.message || error).slice(0, 200) });
+        return json({ error: "Your enquiry could not be saved right now. Please use WhatsApp instead." }, 500, headers);
+      }
     }
 
     if (isTaskApi) {
