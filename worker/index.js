@@ -1,4 +1,5 @@
 import { planGoal } from "../agent/src/planner.mjs";
+import { approveStoredStep, createStoredTask, getStoredTask, isOwnerAuthorized, listStoredTasks, safeTaskId } from "../agent/src/store.mjs";
 // ADINFO ENTERPRISES — Cloudflare Workers AI backend
 // Keep this source in sync with the deployed Worker.
 // Passport guidance and its regression test are deployed together.
@@ -416,8 +417,8 @@ function corsHeaders(origin, allowedOrigins) {
   const allowed = allowedOrigins.includes(origin) ? origin : allowedOrigins[0];
   return {
     "Access-Control-Allow-Origin": allowed || "https://www.adinfo.in",
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization",
     "Vary": "Origin"
   };
 }
@@ -457,15 +458,58 @@ export default {
     }
 
     const url = new URL(request.url);
-    if (url.pathname !== "/api/ask" && url.pathname !== "/api/agent/plan") {
+    const taskRoute = url.pathname.match(/^\/api\/agent\/tasks(?:\/([a-zA-Z0-9_-]{8,80})(?:\/approve)?)?$/);
+    const isTaskApi = url.pathname === "/api/agent/tasks" || Boolean(taskRoute);
+    if (url.pathname !== "/api/ask" && url.pathname !== "/api/agent/plan" && !isTaskApi) {
       return json({ error: "Not found" }, 404, headers);
-    }
-    if (request.method !== "POST") {
-      return json({ error: "Method not allowed" }, 405, headers);
     }
     if (origin && !allowedOrigins.includes(origin)) {
       return json({ error: "Origin not allowed" }, 403, headers);
     }
+
+    if (isTaskApi) {
+      if (!(await isOwnerAuthorized(request, env))) return json({ error: "Owner authentication required" }, 401, headers);
+      if (!env.DB) return json({ error: "Task history is not configured yet: D1 binding DB is required" }, 503, headers);
+      if (url.pathname === "/api/agent/tasks" && request.method === "GET") {
+        try { return json({ tasks: await listStoredTasks(env.DB) }, 200, headers); }
+        catch (error) {
+          console.error("ADINFO_AGENT_TASK_LIST_FAILED", { message: String(error?.message || error).slice(0, 240) });
+          return json({ error: "Task history could not be loaded" }, 500, headers);
+        }
+      }
+      if (taskRoute?.[1] && request.method === "GET" && !url.pathname.endsWith("/approve")) {
+        const task = await getStoredTask(env.DB, safeTaskId(taskRoute[1]));
+        return task ? json({ task }, 200, headers) : json({ error: "Task not found" }, 404, headers);
+      }
+      if (taskRoute?.[1] && url.pathname.endsWith("/approve") && request.method === "POST") {
+        let approvalBody;
+        try { approvalBody = await request.json(); } catch { return json({ error: "Invalid JSON body" }, 400, headers); }
+        const stepId = typeof approvalBody?.stepId === "string" ? approvalBody.stepId.trim().slice(0, 80) : "";
+        if (!stepId) return json({ error: "A step id is required" }, 400, headers);
+        const approved = await approveStoredStep(env.DB, safeTaskId(taskRoute[1]), stepId);
+        if (approved?.error === "not_found") return json({ error: "Task not found" }, 404, headers);
+        if (approved?.error) return json({ error: "This step cannot be approved" }, 400, headers);
+        return json({ task: approved, execution: "not_started", note: "Approval recorded. No external tool is connected to execute this action yet." }, 200, headers);
+      }
+      if (url.pathname === "/api/agent/tasks" && request.method === "POST") {
+        if (!env.AI || typeof env.AI.run !== "function") return json({ error: "AI binding is not configured" }, 503, headers);
+        let taskBody;
+        try { taskBody = await request.json(); } catch { return json({ error: "Invalid JSON body" }, 400, headers); }
+        const goal = typeof taskBody?.goal === "string" ? taskBody.goal.trim().slice(0, 2000) : "";
+        if (!goal) return json({ error: "Please describe the task" }, 400, headers);
+        try {
+          const plan = await planGoal(env, goal, "match the language and writing style of the user");
+          const task = await createStoredTask(env.DB, { id: crypto.randomUUID(), goal, plan });
+          return json({ task, execution: "not_started" }, 201, headers);
+        } catch (error) {
+          console.error("ADINFO_AGENT_TASK_CREATE_FAILED", { message: String(error?.message || error).slice(0, 240) });
+          return json({ error: "The task could not be saved. Check the D1 migration and try again." }, 500, headers);
+        }
+      }
+      return json({ error: "Method not allowed" }, 405, headers);
+    }
+
+    if (request.method !== "POST") return json({ error: "Method not allowed" }, 405, headers);
     if (!env.AI || typeof env.AI.run !== "function") {
       return json({ error: "AI binding is not configured" }, 503, headers);
     }
