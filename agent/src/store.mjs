@@ -47,9 +47,10 @@ export async function createStoredTask(db, { id, goal, plan, now }) {
     throw new TypeError("Database, task id, goal and plan are required");
   }
   const stamp = now || new Date().toISOString();
+  const initialStatus = plan.steps.some(step => step?.requiresApproval) ? "waiting_approval" : "planned";
   await db.prepare(
-    "INSERT INTO agent_tasks (id, goal, status, summary, plan_json, approvals_json, completed_json, audit_json, created_at, updated_at) VALUES (?, ?, 'queued', ?, ?, '{}', '[]', '[]', ?, ?)"
-  ).bind(id, cleanGoal, String(plan.summary || "").slice(0, 500), JSON.stringify(plan), stamp, stamp).run();
+    "INSERT INTO agent_tasks (id, goal, status, summary, plan_json, approvals_json, completed_json, audit_json, created_at, updated_at) VALUES (?, ?, ?, ?, ?, '{}', '[]', '[]', ?, ?)"
+  ).bind(id, cleanGoal, initialStatus, String(plan.summary || "").slice(0, 500), JSON.stringify(plan), stamp, stamp).run();
   return getStoredTask(db, id);
 }
 
