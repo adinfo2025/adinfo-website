@@ -90,6 +90,6 @@ test("image requests are not redirected into photography-service sales", async (
 test("customer privacy rules cover identity, banking credentials and OTPs", async () => {
   const { capturedMessages } = await ask("Can you help me with an online application?");
   const system = capturedMessages[0].content;
-  assert.match(system, /Never ask for OTPs, passwords, UPI PINs, ATM PINs, bank PINs, full card details, or full Aadhaar numbers/);
+  assert.match(system, /Never ask for OTPs, passwords, UPI PINs, ATM PINs, bank PINs, full card details, full Aadhaar numbers/);
   assert.match(system, /direct the visitor to official channels/);
 });
