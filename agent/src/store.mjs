@@ -98,3 +98,22 @@ export async function approveStoredStep(db, id, stepId, now = new Date().toISOSt
   ).bind(id, stepId, now).run();
   return getStoredTask(db, id);
 }
+
+export async function saveExecutionResult(db, id, result, now = new Date().toISOString()) {
+  const task = await getStoredTask(db, id);
+  if (!task) return { error: "not_found" };
+  const status = result?.status === "completed" ? "completed" :
+    result?.status === "waiting_approval" ? "waiting_approval" : "failed";
+  const completed = [...(task.completed || []), ...(Array.isArray(result?.completed) ? result.completed : [])];
+  const audit = [...(task.audit || []), ...(Array.isArray(result?.audit) ? result.audit : [])];
+  const error = status === "failed" ? String(result?.error || "Execution was blocked").slice(0, 500) : "";
+  await db.prepare(
+    "UPDATE agent_tasks SET status = ?, completed_json = ?, audit_json = ?, error = ?, updated_at = ? WHERE id = ?"
+  ).bind(status, JSON.stringify(completed), JSON.stringify(audit), error, now, id).run();
+  for (const event of (Array.isArray(result?.audit) ? result.audit : [])) {
+    await db.prepare(
+      "INSERT INTO agent_audit_events (task_id, event_type, step_id, detail, created_at) VALUES (?, ?, ?, ?, ?)"
+    ).bind(id, String(event.type || "event").slice(0, 80), String(event.stepId || "").slice(0, 80), String(event.detail || "").slice(0, 500), event.at || now).run();
+  }
+  return getStoredTask(db, id);
+}
