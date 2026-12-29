@@ -91,5 +91,19 @@ export async function planGoal(env, goal, language = "match the user's language"
       steps: [{ title: "Prepare a structured first draft", detail: "Create a clear first-pass response or work plan for this goal: " + cleanGoal, action: "draft_content" }]
     });
   }
-  return validatePlan(parsed);
+  try {
+    return validatePlan(parsed);
+  } catch (error) {
+    console.error("ADINFO_AGENT_PLANNER_VALIDATION_FAILED", {
+      message: safeText(error?.message || error, 300)
+    });
+    return validatePlan({
+      summary: "AI returned an incomplete plan. A basic safe plan was prepared as a fallback.",
+      steps: [{
+        title: "Prepare a structured first draft",
+        detail: "Create a clear first-pass response or work plan for this goal: " + cleanGoal,
+        action: "draft_content"
+      }]
+    });
+  }
 }
