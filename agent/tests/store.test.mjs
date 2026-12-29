@@ -1,0 +1,55 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { approveStoredStep, createStoredTask, getStoredTask, listStoredTasks, safeTaskId } from "../src/store.mjs";
+
+function makeDb() {
+  const rows = new Map();
+  const events = [];
+  return {
+    rows, events,
+    prepare(sql) {
+      return { bind(...args) {
+        return {
+          async run() {
+            if (sql.startsWith("INSERT INTO agent_tasks")) {
+              const [id,goal,statusSummary,planJson,_a,_b,createdAt,updatedAt]=args;
+              rows.set(id,{id,goal,status:"waiting_approval",summary:statusSummary,plan_json:planJson,approvals_json:"{}",completed_json:"[]",audit_json:"[]",error:"",created_at:createdAt,updated_at:updatedAt});
+            } else if (sql.startsWith("UPDATE agent_tasks")) {
+              const [approvals,status,updatedAt,id]=args; const row=rows.get(id);
+              Object.assign(row,{approvals_json:approvals,status,updated_at:updatedAt});
+            } else if (sql.startsWith("INSERT INTO agent_audit_events")) events.push(args);
+            return { success:true };
+          },
+          async first() { return rows.get(args[0]) || null; },
+          async all() { return {results:[...rows.values()]}; }
+        };
+      }};
+    }
+  };
+}
+
+test("task ids accept only safe identifiers",()=>{
+  assert.equal(safeTaskId("task_12345678"),"task_12345678");
+  assert.equal(safeTaskId("../secret"),"");
+});
+test("creates, retrieves and lists a stored task",async()=>{
+  const db=makeDb(); const plan={summary:"Research",steps:[{id:"step-1",requiresApproval:false}]};
+  const created=await createStoredTask(db,{id:"task_12345678",goal:"Research local demand",plan,now:"2026-12-29T10:00:00Z"});
+  assert.equal(created.status,"waiting_approval");
+  assert.equal((await getStoredTask(db,created.id)).goal,"Research local demand");
+  assert.equal((await listStoredTasks(db)).length,1);
+});
+test("approves only an exact approval-required step and audits it",async()=>{
+  const db=makeDb(); const plan={summary:"Plan",steps:[{id:"step-1",requiresApproval:true,action:"publish"}]};
+  await createStoredTask(db,{id:"task_12345678",goal:"Publish a post",plan});
+  const result=await approveStoredStep(db,"task_12345678","step-1");
+  assert.equal(result.approvals["step-1"],true);
+  assert.equal(result.status,"queued");
+  assert.equal(db.events.length,1);
+});
+test("rejects unknown and non-approval steps",async()=>{
+  const db=makeDb(); const plan={summary:"Plan",steps:[{id:"step-1",requiresApproval:false}]};
+  await createStoredTask(db,{id:"task_12345678",goal:"Research",plan});
+  assert.deepEqual(await approveStoredStep(db,"task_12345678","step-1"),{error:"invalid_step"});
+  assert.deepEqual(await approveStoredStep(db,"task_12345678","step-2"),{error:"invalid_step"});
+});
