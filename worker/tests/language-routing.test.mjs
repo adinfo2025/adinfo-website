@@ -75,7 +75,7 @@ test("Tamil-script input retains Tamil-script instruction", async () => {
 
 test("Worker replies use stable low-temperature generation and expose build version", async () => {
   const { response, runOptions } = await ask("Please explain how a computer works.");
-  assert.equal(response.headers.get("X-ADINFO-AI-Build"), "adinfo-ai-tanglish-intent-repair-2026-12-29");
+  assert.equal(response.headers.get("X-ADINFO-AI-Build"), "adinfo-ai-clickable-passport-choice-2026-12-29");
   assert.equal(runOptions[0].temperature, 0.1);
 });
 
@@ -177,11 +177,8 @@ test("passport requests get official India guidance and optional ADINFO contact 
   const response = await worker.fetch(request, { AI: { async run() { calls += 1; throw new Error("must not run"); } } });
   const data = await response.json();
   assert.equal(response.status, 200);
-  assert.match(data.answer, /passportindia\.gov\.in\/psp\/Apply/);
-  assert.match(data.answer, /DOB proof/);
-  assert.match(data.answer, /Madurai Regional Passport Office/);
-  assert.match(data.answer, /wa\.me\/919442546652/);
-  assert.match(data.answer, /OTP\/password/);
+  assert.match(data.answer, /first passport/i);
+  assert.deepEqual(data.choices.map(x => x.value), ["Fresh Passport", "Renewal"]);
   assert.equal(calls, 0);
 });
 
@@ -197,8 +194,8 @@ test("common phonetic Tanglish spelling of passport is understood as a passport 
   const response = await worker.fetch(request, { AI: { async run() { calls += 1; throw new Error("must not run"); } } });
   const data = await response.json();
   assert.equal(response.status, 200);
-  assert.match(data.answer, /passportindia\.gov\.in\/psp\/Apply/);
-  assert.match(data.answer, /wa\.me\/919442546652/);
+  assert.match(data.answer, /first passport/i);
+  assert.deepEqual(data.choices.map(x => x.value), ["Fresh Passport", "Renewal"]);
   assert.equal(calls, 0);
 });
 
@@ -213,7 +210,8 @@ test("bare passport follow-up asks one useful clarification instead of misclassi
   const response = await worker.fetch(request, { AI: { async run() { calls += 1; throw new Error("must not run"); } } });
   const data = await response.json();
   assert.equal(response.status, 200);
-  assert.match(data.answer, /Fresh Passport-aa, Renewal-aa/);
+  assert.match(data.answer, /first-time passport/i);
+  assert.deepEqual(data.choices.map(x => x.value), ["Fresh Passport", "Renewal"]);
   assert.equal(calls, 0);
 });
 
