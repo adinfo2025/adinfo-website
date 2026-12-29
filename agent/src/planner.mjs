@@ -1,4 +1,4 @@
-const MODEL = "@cf/zai-org/glm-4.7-flash";
+const MODEL = "@cf/meta/llama-3.1-8b-instruct";
 
 const READ_ONLY_TOOLS = new Set(["website_audit", "draft_content"]);
 
@@ -59,11 +59,25 @@ export async function planGoal(env, goal, language = "match the user's language"
       { role: "user", content: cleanGoal }
     ],
     max_tokens: 700,
-    temperature: 0.1
+    temperature: 0.1,
+    response_format: { type: "json_object" }
   });
+  // Workers AI JSON mode may return a parsed object in response; compatible
+  // chat-completion responses may return JSON as message text.
+  const direct = result?.response && typeof result.response === "object"
+    ? result.response
+    : null;
   const text = typeof result?.response === "string" ? result.response :
-    typeof result?.choices?.[0]?.message?.content === "string" ? result.choices[0].message.content : "";
-  const parsed = parseJson(text);
-  if (!parsed) throw new Error("Planner could not produce a valid plan");
+    typeof result?.choices?.[0]?.message?.content === "string" ? result.choices[0].message.content :
+    typeof result?.output_text === "string" ? result.output_text : "";
+  const parsed = direct || parseJson(text);
+  if (!parsed) {
+    console.error("ADINFO_AGENT_PLANNER_INVALID_OUTPUT", {
+      responseType: typeof result?.response,
+      choiceCount: Array.isArray(result?.choices) ? result.choices.length : 0,
+      textPreview: safeText(text, 300)
+    });
+    throw new Error("Planner could not produce a valid plan");
+  }
   return validatePlan(parsed);
 }
