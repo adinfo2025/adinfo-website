@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createTask, transitionTask, requiresApproval } from "../core.mjs";
+import { createTask, transitionTask, requiresApproval } from "../src/core.mjs";
 
 test("creates a durable task record with a stable state shape", () => {
   const task = createTask({ id: "task-1", goal: "Research local CCTV demand", createdAt: "2026-12-29T09:00:00.000Z" });
