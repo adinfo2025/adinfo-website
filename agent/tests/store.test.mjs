@@ -12,7 +12,7 @@ function makeDb() {
         return {
           async run() {
             if (sql.startsWith("INSERT INTO agent_tasks")) {
-              const [id,goal,statusSummary,planJson,_a,_b,createdAt,updatedAt]=args;
+              const [id,goal,statusSummary,planJson,createdAt,updatedAt]=args;
               rows.set(id,{id,goal,status:"waiting_approval",summary:statusSummary,plan_json:planJson,approvals_json:"{}",completed_json:"[]",audit_json:"[]",error:"",created_at:createdAt,updated_at:updatedAt});
             } else if (sql.startsWith("UPDATE agent_tasks")) {
               const [approvals,status,updatedAt,id]=args; const row=rows.get(id);
