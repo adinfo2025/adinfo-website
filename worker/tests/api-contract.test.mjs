@@ -114,3 +114,29 @@ test("ADINFO Agent planning endpoint rejects empty goals without invoking AI", a
   assert.deepEqual(await response.json(), { error: "Please describe the task you want planned" });
   assert.equal(calls, 0);
 });
+
+
+test("Agent task history is protected by owner authentication", async () => {
+  const response = await worker.fetch(new Request("https://worker.example/api/agent/tasks", {
+    method: "GET", headers: { Origin: ORIGIN }
+  }), {});
+  assert.equal(response.status, 401);
+  assert.deepEqual(await response.json(), { error: "Owner authentication required" });
+});
+
+test("Agent task history fails closed when D1 is not configured", async () => {
+  const response = await worker.fetch(new Request("https://worker.example/api/agent/tasks", {
+    method: "GET", headers: { Origin: ORIGIN, Authorization: "Bearer test-owner-secret" }
+  }), { AGENT_OWNER_TOKEN: "test-owner-secret" });
+  assert.equal(response.status, 503);
+  assert.match((await response.json()).error, /D1 binding DB is required/);
+});
+
+test("Agent task creation requires owner authentication before invoking AI", async () => {
+  let calls = 0;
+  const response = await worker.fetch(request("/api/agent/tasks", { body: { goal: "Prepare a business plan" } }), {
+    AI: { async run() { calls++; return { response: "{}" }; } }
+  });
+  assert.equal(response.status, 401);
+  assert.equal(calls, 0);
+});
