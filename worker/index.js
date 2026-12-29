@@ -155,7 +155,7 @@ function getLanguageDirective(message, history = []) {
   // Recover the language from the latest meaningful user turn, not from the button label.
   const choicePattern = /^(?:fresh passport|renewal|reissue|adult applicant|minor applicant|passport expired|passport still valid|applicant age \d+ to \d+|aadhaar available|no aadhaar|passport)$/i;
   const historyUsers = [...history].reverse().filter(item => item?.role === "user" && typeof item.content === "string");
-  const languageRequest = historyUsers.find(item => /(?:\btamil\b|\btamila\b|\btamizh\b).*(?:\bpesu\b|\bpesa\b|\bsollu\b)|(?:\bpesu\b|\bpesa\b).*(?:\btamil\b|\btamila\b|\btamizh\b)/i.test(item.content));
+  const languageRequest = historyUsers.find(item => /(?:\btamil\b|\btamila\b|\btamizh\b).*(?:\bpesu\b|\bpesure\b|\bpesura\b|\bpesuren\b|\bpesa\b|\bsollu\b)|(?:\bpesu\b|\bpesure\b|\bpesura\b|\bpesuren\b|\bpesa\b).*(?:\btamil\b|\btamila\b|\btamizh\b)/i.test(item.content));
   if (languageRequest && historyUsers.findIndex(item => item === languageRequest) < 5) {
     return { mode: "tanglish", prompt: "PERSISTENT LANGUAGE PREFERENCE: The user explicitly asked to speak Tamil in Latin letters. Continue in natural Tanglish for short acknowledgements and English-labelled button choices too, until the user clearly changes language or asks for another language." };
   }
