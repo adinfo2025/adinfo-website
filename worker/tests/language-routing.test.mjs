@@ -161,7 +161,7 @@ test("Tamil Nadu income certificate requests get useful guidance without model i
   assert.match(data.answer, /TN e-Sevai/);
   assert.match(data.answer, /photo, address proof, ration card/);
   assert.match(data.answer, /Apply panna steps venuma/);
-  assert.match(data.answer, /wa.me\\/919442546652/);
+  assert.match(data.answer, /wa\.me\/919442546652/);
   assert.ok(data.answer.length < 700, "income-certificate guidance should stay concise");
   assert.equal(calls, 0);
 });
