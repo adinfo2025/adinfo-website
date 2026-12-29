@@ -5,6 +5,7 @@
 // Language routing safeguards: script-aware detection, deterministic greetings, and one correction pass.
 
 const MODEL = "@cf/zai-org/glm-4.7-flash";
+const WORKER_BUILD = "adinfo-ai-language-stable-2026-12-29";
 const SYSTEM_PROMPT = `You are ADINFO AI, a helpful, general-purpose conversational assistant for visitors to ADINFO ENTERPRISES in Andipatti, Theni, Tamil Nadu, India.
 
 CORE BEHAVIOUR
@@ -222,7 +223,7 @@ function corsHeaders(origin, allowedOrigins) {
 function json(data, status, headers) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { ...headers, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
+    headers: { ...headers, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-ADINFO-AI-Build": WORKER_BUILD }
   });
 }
 
@@ -297,7 +298,7 @@ export default {
       let result = await env.AI.run(MODEL, {
         messages,
         max_tokens: 900,
-        temperature: 0.35
+        temperature: 0.1
       });
 
       let answer = typeof result?.response === "string"
@@ -315,7 +316,7 @@ export default {
             { role: "user", content: "LANGUAGE FORMAT ERROR. Rewrite your immediately previous answer with the same meaning, but obey this exact required language and script: " + language.prompt + " Return only the corrected answer." }
           ],
           max_tokens: 900,
-          temperature: 0.15
+          temperature: 0.1
         });
         answer = typeof result?.response === "string"
           ? result.response.trim()
