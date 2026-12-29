@@ -48,7 +48,7 @@ export async function createStoredTask(db, { id, goal, plan, now }) {
   }
   const stamp = now || new Date().toISOString();
   await db.prepare(
-    "INSERT INTO agent_tasks (id, goal, status, summary, plan_json, approvals_json, completed_json, audit_json, created_at, updated_at) VALUES (?, ?, 'waiting_approval', ?, ?, '{}', '[]', '[]', ?, ?)"
+    "INSERT INTO agent_tasks (id, goal, status, summary, plan_json, approvals_json, completed_json, audit_json, created_at, updated_at) VALUES (?, ?, 'queued', ?, ?, '{}', '[]', '[]', ?, ?)"
   ).bind(id, cleanGoal, String(plan.summary || "").slice(0, 500), JSON.stringify(plan), stamp, stamp).run();
   return getStoredTask(db, id);
 }
