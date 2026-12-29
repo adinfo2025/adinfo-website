@@ -127,6 +127,15 @@ function classifyLatinLanguage(value, history = []) {
 
 function getLanguageDirective(message, history = []) {
   const value = String(message || "").trim();
+  const normalized = value.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+
+  // An explicit request to speak Tamil overrides the script used to type the request.
+  if (/(?:\btamil\b|\btamila\b).*(?:\bpesu\b|\bpesa\b|\bsollu\b|\bpannu\b)|(?:\bpesu\b|\bpesa\b).*(?:\btamil\b|\btamila\b)/.test(normalized)) {
+    return {
+      mode: "tamil",
+      prompt: "EXPLICIT LANGUAGE REQUEST: The user asked you to speak Tamil. Reply ONLY in natural Tamil script. Do not use English or Tanglish, except necessary technical terms."
+    };
+  }
 
   if (/[\u0B80-\u0BFF]/.test(value)) {
     return {
@@ -178,13 +187,16 @@ function getDeterministicReply(message, mode) {
   }
 
   // Explicit language requests override the script used to type the request.
-  if (/^(tamil|speak tamil|speak in tamil|tamila sollu|tamil la sollu|tamil pesu)$/.test(value)) {
+  if (/^(tamil|speak tamil|speak in tamil|tamila sollu|tamil la sollu|tamil pesu|tamila pesu|ye kitta tamila pesu|en kitta tamil la pesu)$/.test(value)) {
     return "சரி Boss! இனிமேல் தமிழிலேயே பேசுகிறேன். என்ன பேசலாம்?";
   }
   if (/^(tamil theriyatha|tamil theriyadha|unakku tamil theriyatha|unakku tamil theriyadha)$/.test(value)) {
     return "தெரியும் Boss! மன்னிக்கவும். இனிமேல் உங்களிடம் தமிழிலேயே பேசுகிறேன்.";
   }
 
+  if (mode === "tamil" && /(?:english la solra|english la pesura|english ah solra|ethave english)/.test(value)) {
+    return "மன்னிக்கவும் Boss. இனிமேல் தமிழிலேயே பதிலளிக்கிறேன்.";
+  }
   if (mode === "tanglish") {
     if (/^(vanakkam|vanakam|vanakkam boss|vanakam boss)$/.test(value)) return "Vanakkam boss! Eppadi irukkeenga?";
     if (/^(boss|bossu)$/.test(value)) return "Sollunga boss!";
