@@ -78,3 +78,13 @@ Never put the owner token or database credentials in Git, website HTML, or brows
 ## Current capability boundary
 
 This is a functioning first execution milestone, not yet a full Muse-class agent. Live general web search, external app/browser control, email/message sending, scheduling and background jobs are not connected. Add those only through explicit provider/tool adapters, with least-privilege credentials and approval gates. A market-demand task that needs live search must remain blocked until a search provider is configured; Workers AI drafting is not a substitute for live research.
+
+### Automated D1 bootstrap
+
+A manual GitHub Actions workflow is now provided at `.github/workflows/bootstrap-agent.yml`. It finds or creates the D1 database, writes its binding into `wrangler.toml`, applies `agent/migrations`, and deploys the Worker.
+
+Before running it, confirm the repository Actions secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` exist. The Cloudflare API token needs D1 database read/write and Workers script edit permissions for the correct account.
+
+For owner login, create a separate high-entropy `AGENT_OWNER_TOKEN` value and add it as a GitHub Actions repository secret (Settings → Secrets and variables → Actions → New repository secret). Do not paste it into chat, commit it, or put it in the website. Rerun **Bootstrap ADINFO Agent Database** after adding it; the workflow will install it as a Cloudflare Worker secret. The owner enters that same value into the Agent page when prompted.
+
+The workflow is safe to rerun: it reuses the named D1 database rather than creating a duplicate.
