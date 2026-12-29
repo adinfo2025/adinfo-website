@@ -72,11 +72,18 @@ export async function approveStoredStep(db, id, stepId, now = new Date().toISOSt
   const step = task.plan.steps.find(item => item.id === stepId);
   if (!step || !step.requiresApproval) return { error: "invalid_step" };
   const approvals = { ...task.approvals, [stepId]: true };
-  const nextStatus = task.plan.steps.some(item => item.requiresApproval && approvals[item.id] !== true)
-    ? "waiting_approval" : "queued";
+  const pending = task.plan.steps.some(item => item.requiresApproval && approvals[item.id] !== true);
+  const nextStatus = pending ? "waiting_approval" : "approved_not_executed";
+  const audit = [...task.audit, {
+    type: "owner_approved",
+    stepId,
+    action: step.action || "",
+    at: now,
+    detail: "Owner approved this exact step; execution remains disabled until a verified tool adapter is connected."
+  }];
   await db.prepare(
-    "UPDATE agent_tasks SET approvals_json = ?, status = ?, updated_at = ? WHERE id = ?"
-  ).bind(JSON.stringify(approvals), nextStatus, now, id).run();
+    "UPDATE agent_tasks SET approvals_json = ?, audit_json = ?, status = ?, updated_at = ? WHERE id = ?"
+  ).bind(JSON.stringify(approvals), JSON.stringify(audit), nextStatus, now, id).run();
   await db.prepare(
     "INSERT INTO agent_audit_events (task_id, event_type, step_id, detail, created_at) VALUES (?, 'owner_approved', ?, 'Owner approved this exact step; execution remains disabled until a tool adapter is configured.', ?)"
   ).bind(id, stepId, now).run();
