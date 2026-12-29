@@ -38,7 +38,7 @@ test("task ids accept only safe identifiers",()=>{
 test("creates, retrieves and lists a stored task",async()=>{
   const db=makeDb(); const plan={summary:"Research",steps:[{id:"step-1",requiresApproval:false}]};
   const created=await createStoredTask(db,{id:"task_12345678",goal:"Research local demand",plan,now:"2026-12-29T10:00:00Z"});
-  assert.equal(created.status,"queued");
+  assert.equal(created.status,"planned");
   assert.equal((await getStoredTask(db,created.id)).goal,"Research local demand");
   assert.equal((await listStoredTasks(db)).length,1);
 });
