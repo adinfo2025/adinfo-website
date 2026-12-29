@@ -82,6 +82,7 @@ const TAMIL_LATIN_WORDS = new Set((
   "venum venam vendaam mudiyuma mudiyathu mudiyadhu aama ama illa illai sari seri " +
   "boss machi machan akka anna appa amma paati thambi thangachi " +
   "romba konjam nalla nala innum ippo ippove appuram apram munnaadi pinnadi " +
+  "nyabagam nyabagam vechuko vechukko vaichuko pidikkum pidikum pidikkuthu pidikkuthu indha idha andha adha colour color conversation " +
   "thaan than dhaan mattum kooda kuda pola maari madhiri mathiri " +
   "kitta kita vida vara varaikkum varaikum nalaiku naalaikku inniku innaiku " +
   "kaalai maalai iravu nyt night thoongu thoongiten thoongitten ezhundhuten " +
@@ -181,6 +182,14 @@ function getLanguageDirective(message, history = []) {
 }
 function getDeterministicReply(message, mode) {
   const value = String(message || "").trim().toLowerCase().replace(/[!?.,]+$/g, "").trim();
+
+  // Acknowledge an explicit request to remember a detail within this chat.
+  // The browser retains the full conversation history and sends it on later turns.
+  if (/(?:nyabagam|nyabagam)/.test(value) && /(?:vechuko|vechukko|vaichuko|vechukonga)/.test(value)) {
+    if (mode === "tanglish") return "Sari boss, indha conversation-la neenga sonna vishayathai nyabagam vechukiren. Indha chat-la adhai adutha kelvigalukkum use pannuven.";
+    if (mode === "tamil") return "சரி Boss, இந்த உரையாடலில் நீங்கள் சொன்ன விஷயத்தை நினைவில் வைத்துக்கொள்கிறேன். இந்த chat-இல் அடுத்த கேள்விகளுக்கும் அதைப் பயன்படுத்துவேன்.";
+    return "Got it. I’ll keep that in mind for this conversation and use it in your follow-up questions.";
+  }
 
   // Answer capability questions directly instead of falling back to a generic topic menu.
   if (/^(?:unakku|unaku|unkitta|un kitta|unakku enna|unaku enna|unkitta enna).*(?:theriyum|theriyuthu|theriyuma|theriyatha|theriyadhu)?$/.test(value) || /^(?:enna ellam|ennaenna) (?:unakku|unaku) theriyum$/.test(value)) {
