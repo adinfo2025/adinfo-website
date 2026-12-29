@@ -538,6 +538,16 @@ aiForm.onsubmit=async e=>{
   if(!res.ok)throw new Error('AI_SERVICE_ERROR');
   const data=await res.json();if(thisSession!==aiSession)return;
   pending.textContent='';const b=document.createElement('b');b.textContent='AD!NFO: ';pending.appendChild(b);const answer=data.answer||'மன்னிக்கவும், இப்போது பதில் கிடைக்கவில்லை.';pending.appendChild(document.createTextNode(answer));aiHistory.push({role:'assistant',content:answer});if(aiHistory.length>24)aiHistory=aiHistory.slice(-24);
+  if(Array.isArray(data.choices)&&data.choices.length){
+   const row=document.createElement('div');row.className='ai-choice-row';
+   data.choices.forEach(choice=>{
+    if(!choice||typeof choice.label!=='string'||typeof choice.value!=='string')return;
+    const button=document.createElement('button');button.type='button';button.className='ai-choice';button.textContent=choice.label;
+    button.addEventListener('click',()=>{aiInput.value=choice.value;row.remove();aiForm.requestSubmit();});
+    row.appendChild(button);
+   });
+   if(row.childElementCount)aiMsgs.appendChild(row);
+  }
  }catch(err){
   if(thisSession!==aiSession)return;
   const fallback=err.message==='AI_NOT_CONNECTED'?'AI வசதி இன்னும் இணைக்கப்படவில்லை. உங்கள் கேள்வியை WhatsApp-ல் அனுப்பலாம்.':'இப்போது AI பதில் கிடைக்கவில்லை. தயவுசெய்து WhatsApp-ல் தொடர்பு கொள்ளுங்கள்.';
@@ -1242,4 +1252,9 @@ footer .fin{width:min(100% - 48px,1440px)!important;margin-inline:auto!important
 
 
 
+<style id="adinfo-ai-clickable-choices">
+.ai-choice-row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px 4px}
+.ai-choice{appearance:none;border:1px solid #f08a32;background:#fff7ef;color:#71380d;border-radius:999px;padding:9px 16px;font:700 13px/1.2 inherit;cursor:pointer;box-shadow:0 2px 8px rgba(9,29,49,.08);transition:background .15s ease,transform .15s ease}
+.ai-choice:hover,.ai-choice:focus-visible{background:#ffe8d3;transform:translateY(-1px);outline:2px solid rgba(255,116,23,.35);outline-offset:2px}
+</style>
 </body></html>
