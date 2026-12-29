@@ -1,3 +1,4 @@
+import { planGoal } from "../agent/src/planner.mjs";
 // ADINFO ENTERPRISES — Cloudflare Workers AI backend
 // Keep this source in sync with the deployed Worker.
 // Passport guidance and its regression test are deployed together.
@@ -456,7 +457,7 @@ export default {
     }
 
     const url = new URL(request.url);
-    if (url.pathname !== "/api/ask") {
+    if (url.pathname !== "/api/ask" && url.pathname !== "/api/agent/plan") {
       return json({ error: "Not found" }, 404, headers);
     }
     if (request.method !== "POST") {
@@ -478,6 +479,18 @@ export default {
 
     if (!body || typeof body !== "object" || Array.isArray(body)) {
       return json({ error: "Invalid request body" }, 400, headers);
+    }
+
+    if (url.pathname === "/api/agent/plan") {
+      const goal = typeof body.goal === "string" ? body.goal.trim().slice(0, 2000) : "";
+      if (!goal) return json({ error: "Please describe the task you want planned" }, 400, headers);
+      try {
+        const plan = await planGoal(env, goal, "match the language and writing style of the user");
+        return json({ plan }, 200, headers);
+      } catch (error) {
+        console.error("ADINFO_AGENT_PLAN_FAILED", { name: error?.name || "Error", message: String(error?.message || error).slice(0, 300) });
+        return json({ error: "The task plan could not be prepared right now" }, 502, headers);
+      }
     }
 
     const message = typeof body.message === "string" ? body.message.trim().slice(0, 4000) : "";
