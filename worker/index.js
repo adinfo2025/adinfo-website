@@ -6,7 +6,7 @@
 // Language routing safeguards: script-aware detection, deterministic greetings, and one correction pass.
 
 const MODEL = "@cf/zai-org/glm-4.7-flash";
-const WORKER_BUILD = "adinfo-ai-full-service-routing-and-choice-language-2026-12-29";
+const WORKER_BUILD = "adinfo-ai-persistent-language-and-document-safety-2026-12-29";
 const SYSTEM_PROMPT = `You are ADINFO AI, a helpful, general-purpose conversational assistant for visitors to ADINFO ENTERPRISES in Andipatti, Theni, Tamil Nadu, India.
 
 CORE BEHAVIOUR
@@ -84,7 +84,9 @@ ADINFO FACTS
 - Do not claim live web search, real-time information, or external actions that this system has not performed.
 
 SAFETY
-- Never ask for OTPs, passwords, UPI PINs, ATM PINs, bank PINs, full card details, or full Aadhaar numbers.
+- Never ask for OTPs, passwords, UPI PINs, ATM PINs, bank PINs, full card details, full Aadhaar numbers, passport numbers, or copies/photos of identity documents in this chat.
+- Never invite a visitor to send Aadhaar, passport, or other identity-document photos through WhatsApp or this chatbot. If document review is needed, explain that the visitor should use the official Passport Seva portal or confirm an appropriate in-person/approved channel directly with ADINFO; do not claim a channel is secure unless verified.
+- Do not invent government form names or numbers (including Form 1A), document checklists, or steps. Use the current official Passport Seva instructions and clearly say when something needs verification.
 - For sensitive account or payment issues, direct the visitor to official channels.
 - Do not claim to have booked, purchased, submitted, contacted, or completed anything unless a connected tool actually confirms it.
 
@@ -151,19 +153,21 @@ function getLanguageDirective(message, history = []) {
   const normalized = value.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
   // Button labels are often English even when the visitor is speaking Tanglish or Tamil.
   // Recover the language from the latest meaningful user turn, not from the button label.
-  const choicePattern = /^(?:fresh passport|renewal|reissue|adult applicant|minor applicant|passport expired|passport still valid|applicant age \d+ to \d+|aadhaar available|no aadhaar)$/i;
+  const choicePattern = /^(?:fresh passport|renewal|reissue|adult applicant|minor applicant|passport expired|passport still valid|applicant age \d+ to \d+|aadhaar available|no aadhaar|passport)$/i;
+  const historyUsers = [...history].reverse().filter(item => item?.role === "user" && typeof item.content === "string");
+  const languageRequest = historyUsers.find(item => /(?:\btamil\b|\btamila\b|\btamizh\b).*(?:\bpesu\b|\bpesa\b|\bsollu\b)|(?:\bpesu\b|\bpesa\b).*(?:\btamil\b|\btamila\b|\btamizh\b)/i.test(item.content));
+  if (languageRequest && historyUsers.findIndex(item => item === languageRequest) < 5) {
+    return { mode: "tanglish", prompt: "PERSISTENT LANGUAGE PREFERENCE: The user explicitly asked to speak Tamil in Latin letters. Continue in natural Tanglish for short acknowledgements and English-labelled button choices too, until the user clearly changes language or asks for another language." };
+  }
   if (choicePattern.test(normalized)) {
-    const priorUser = [...history].reverse().find(item =>
-      item?.role === "user" && typeof item.content === "string" &&
-      !choicePattern.test(item.content.trim().toLowerCase())
-    );
-    if (priorUser) {
-      const prior = String(priorUser.content).trim();
-      if (/[\u0B80-\u0BFF]/.test(prior)) return { mode: "tamil", prompt: "CURRENT-TURN LANGUAGE OVERRIDE: The user selected a button after speaking Tamil. Reply naturally in Tamil script. Keep the same language and script as the conversation." };
-      if (/[\u0900-\u097F]/.test(prior)) return { mode: "hindi", prompt: "The user selected a button after speaking Hindi. Reply naturally in Hindi and preserve the conversation's script." };
+    for (const item of historyUsers) {
+      const prior = String(item.content).trim();
+      if (choicePattern.test(prior.toLowerCase()) || /^(?:ok|okay|sari|seri|boss|thanks|thank you)$/i.test(prior)) continue;
+      if (/[\u0B80-\u0BFF]/.test(prior)) return { mode: "tamil", prompt: "PERSISTENT LANGUAGE: The user is speaking Tamil. Keep replying in Tamil script across all button selections." };
+      if (/[\u0900-\u097F]/.test(prior)) return { mode: "hindi", prompt: "PERSISTENT LANGUAGE: The user is speaking Hindi. Keep replying in Hindi and preserve the user's script across button selections." };
       const priorMode = classifyLatinLanguage(prior, []);
-      if (priorMode === "tanglish") return { mode: "tanglish", prompt: "CURRENT-TURN LANGUAGE OVERRIDE: The user selected an English-labelled button after speaking Tamil in Latin letters (Tanglish). Reply ONLY in natural spoken Tamil written in Latin letters. Do not switch to English." };
-      if (priorMode === "hindi-latin") return { mode: "hindi", prompt: "The user selected an English-labelled button after speaking Hindi in Latin letters. Reply in Hindi using Latin letters." };
+      if (priorMode === "tanglish") return { mode: "tanglish", prompt: "PERSISTENT LANGUAGE: The user is speaking Tamil in Latin letters (Tanglish). Keep replying ONLY in natural Tanglish across all English-labelled button selections." };
+      if (priorMode === "hindi-latin") return { mode: "hindi", prompt: "PERSISTENT LANGUAGE: The user is speaking Hindi in Latin letters. Keep replying in Hindi using Latin letters across button selections." };
     }
   }
 
