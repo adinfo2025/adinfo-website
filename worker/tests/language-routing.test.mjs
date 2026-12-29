@@ -276,12 +276,13 @@ test("English-labelled Passport choices preserve the visitor's Tanglish language
   assert.equal(response.status, 200);
   assert.match(data.answer, /Sari boss!/);
   assert.match(data.answer, /Fresh Passport-ku/);
-  assert.doesNotMatch(data.answer, /[\\u0B80-\\u0BFF]/);
+  assert.doesNotMatch(data.answer, /[\u0B80-\u0BFF]/);
 });
 
 test("ADINFO AI receives the complete service catalogue and must answer only the requested service", async () => {
   const { capturedMessages } = await ask("VEETUKKU CAMERA PODANUM");
   const system = capturedMessages[0].content;
+  const catalogue = system.toLowerCase();
   for (const term of [
     "E-Sevai-related assistance", "Job and exam applications", "CCTV camera sales",
     "home/shop CCTV installation", "DVR/NVR setup", "Computer sales",
@@ -304,5 +305,5 @@ test("short button choice after Tamil-script input preserves Tamil script", asyn
   assert.equal(response.status, 200);
   assert.match(data.answer, /சரி Boss/);
   assert.match(data.answer, /புதிய Passport/);
-  assert.match(data.answer, /[\\u0B80-\\u0BFF]/);
+  assert.match(data.answer, /[\u0B80-\u0BFF]/);
 });
