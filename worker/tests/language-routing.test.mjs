@@ -75,7 +75,7 @@ test("Tamil-script input retains Tamil-script instruction", async () => {
 
 test("Worker replies use stable low-temperature generation and expose build version", async () => {
   const { response, runOptions } = await ask("Please explain how a computer works.");
-  assert.equal(response.headers.get("X-ADINFO-AI-Build"), "adinfo-ai-smart-concise-customer-flow-2026-12-29");
+  assert.equal(response.headers.get("X-ADINFO-AI-Build"), "adinfo-ai-tanglish-intent-repair-2026-12-29");
   assert.equal(runOptions[0].temperature, 0.1);
 });
 
@@ -182,6 +182,53 @@ test("passport requests get official India guidance and optional ADINFO contact 
   assert.match(data.answer, /Madurai Regional Passport Office/);
   assert.match(data.answer, /wa\.me\/919442546652/);
   assert.match(data.answer, /OTP\/password/);
+  assert.equal(calls, 0);
+});
+
+
+test("common phonetic Tanglish spelling of passport is understood as a passport request", async () => {
+  let calls = 0;
+  const message = "PAOPOERY VENUM";
+  const request = new Request("https://worker.example/api/ask", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Origin: "https://www.adinfo.in" },
+    body: JSON.stringify({ message, messages: [{ role: "user", content: message }] })
+  });
+  const response = await worker.fetch(request, { AI: { async run() { calls += 1; throw new Error("must not run"); } } });
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.match(data.answer, /passportindia\.gov\.in\/psp\/Apply/);
+  assert.match(data.answer, /wa\.me\/919442546652/);
+  assert.equal(calls, 0);
+});
+
+test("bare passport follow-up asks one useful clarification instead of misclassifying it", async () => {
+  let calls = 0;
+  const message = "PASSPORT";
+  const request = new Request("https://worker.example/api/ask", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Origin: "https://www.adinfo.in" },
+    body: JSON.stringify({ message, messages: [{ role: "user", content: message }] })
+  });
+  const response = await worker.fetch(request, { AI: { async run() { calls += 1; throw new Error("must not run"); } } });
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.match(data.answer, /Fresh Passport-aa, Renewal-aa/);
+  assert.equal(calls, 0);
+});
+
+test("user saying they are well gets a natural acknowledgement", async () => {
+  let calls = 0;
+  const message = "NALLA ERUKE BRO";
+  const request = new Request("https://worker.example/api/ask", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Origin: "https://www.adinfo.in" },
+    body: JSON.stringify({ message, messages: [{ role: "user", content: message }] })
+  });
+  const response = await worker.fetch(request, { AI: { async run() { calls += 1; throw new Error("must not run"); } } });
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.match(data.answer, /Super bro! Sandhosham/);
   assert.equal(calls, 0);
 });
 
