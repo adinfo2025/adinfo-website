@@ -28,6 +28,7 @@ export async function executePlan({
   plan,
   tools = {},
   approvals = {},
+  completedSteps = [],
   now = () => new Date().toISOString()
 }) {
   if (!clean(taskId, 100) || !clean(goal, 2000)) {
@@ -39,6 +40,7 @@ export async function executePlan({
 
   const completed = [];
   const audit = [];
+  const alreadyCompleted = new Set(completedSteps.map(item => item?.stepId).filter(Boolean));
 
   for (const [index, step] of plan.steps.entries()) {
     const normalized = {
@@ -50,6 +52,8 @@ export async function executePlan({
     if (!normalized.action || !normalized.title || !normalized.detail) {
       return { status: "failed", completed, audit, error: "Plan contains an incomplete step" };
     }
+
+    if (alreadyCompleted.has(normalized.id)) continue;
 
     const needsApproval = APPROVAL_ACTIONS.has(normalized.action);
     if (needsApproval && approvals[normalized.id] !== true) {
