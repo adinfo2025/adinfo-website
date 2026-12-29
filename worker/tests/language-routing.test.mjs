@@ -75,7 +75,7 @@ test("Tamil-script input retains Tamil-script instruction", async () => {
 
 test("Worker replies use stable low-temperature generation and expose build version", async () => {
   const { response, runOptions } = await ask("Please explain how a computer works.");
-  assert.equal(response.headers.get("X-ADINFO-AI-Build"), "adinfo-ai-clickable-passport-choice-2026-12-29");
+  assert.equal(response.headers.get("X-ADINFO-AI-Build"), "adinfo-ai-passport-choice-flow-fix-2026-12-29");
   assert.equal(runOptions[0].temperature, 0.1);
 });
 
@@ -213,6 +213,28 @@ test("bare passport follow-up asks one useful clarification instead of misclassi
   assert.match(data.answer, /first-time passport/i);
   assert.deepEqual(data.choices.map(x => x.value), ["Fresh Passport", "Renewal"]);
   assert.equal(calls, 0);
+});
+
+test("Fresh Passport button selection advances to the adult/minor question", async () => {
+  let calls = 0;
+  const message = "Fresh Passport";
+  const request = new Request("https://worker.example/api/ask", { method: "POST", headers: { "Content-Type": "application/json", Origin: "https://www.adinfo.in" }, body: JSON.stringify({ message, messages: [{ role: "user", content: "PAOPOERY VENUM" }, { role: "assistant", content: "Passport apply panna help panren boss." }, { role: "user", content: message }] }) });
+  const response = await worker.fetch(request, { AI: { async run() { calls += 1; throw new Error("must not run"); } } });
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.match(data.answer, /18 vayasu mudinjavaraa/);
+  assert.deepEqual(data.choices.map(x => x.value), ["Adult applicant", "Minor applicant"]);
+  assert.equal(calls, 0);
+});
+
+test("Renewal button selection advances to passport expiry question", async () => {
+  const message = "Renewal";
+  const request = new Request("https://worker.example/api/ask", { method: "POST", headers: { "Content-Type": "application/json", Origin: "https://www.adinfo.in" }, body: JSON.stringify({ message, messages: [{ role: "user", content: "Passport venum" }, { role: "assistant", content: "First passport-aa?" }, { role: "user", content: message }] }) });
+  const response = await worker.fetch(request, { AI: { async run() { throw new Error("must not run"); } } });
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.match(data.answer, /old passport expiry aayiduchaa/);
+  assert.deepEqual(data.choices.map(x => x.value), ["Passport expired", "Passport still valid"]);
 });
 
 test("user saying they are well gets a natural acknowledgement", async () => {
