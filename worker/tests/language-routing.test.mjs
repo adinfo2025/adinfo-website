@@ -59,7 +59,7 @@ test("Tamil-script input retains Tamil-script instruction", async () => {
 
 test("Worker replies use stable low-temperature generation and expose build version", async () => {
   const { response, runOptions } = await ask("Please explain how a computer works.");
-  assert.equal(response.headers.get("X-ADINFO-AI-Build"), "adinfo-ai-resilience-2026-12-29");
+  assert.equal(response.headers.get("X-ADINFO-AI-Build"), "adinfo-ai-tanglish-detection-2026-12-29");
   assert.equal(runOptions[0].temperature, 0.1);
 });
 
@@ -102,4 +102,19 @@ test("AI inference exceptions return a safe error without exposing internals", a
   assert.equal(response.status, 502);
   assert.equal(data.error, "AI service is temporarily unavailable");
   assert.doesNotMatch(JSON.stringify(data), /private provider diagnostic/);
+});
+
+
+test("explicit request to speak Tamil overrides Tanglish input and returns Tamil script", async () => {
+  const { response, capturedMessages } = await ask("Ye kitta tamila pesu");
+  assert.equal(response.status, 200);
+  assert.match(capturedMessages[0].content, /EXPLICIT LANGUAGE REQUEST: The user asked you to speak Tamil/);
+});
+
+test("complaint about replying in English gets a Tamil-script correction", async () => {
+  const { response } = await ask("Ethave english la solra");
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.match(data.answer, /[\\u0B80-\\u0BFF]/);
+  assert.match(data.answer, /மன்னிக்கவும்/);
 });
