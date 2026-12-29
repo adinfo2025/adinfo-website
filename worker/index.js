@@ -1,5 +1,6 @@
 // ADINFO ENTERPRISES — Cloudflare Workers AI backend
 // Keep this source in sync with the deployed Worker.
+// Passport guidance and its regression test are deployed together.
 // Required binding: AI (Workers AI)
 // Model: @cf/zai-org/glm-4.7-flash
 // Language routing safeguards: script-aware detection, deterministic greetings, and one correction pass.
