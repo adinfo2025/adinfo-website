@@ -307,3 +307,33 @@ test("short button choice after Tamil-script input preserves Tamil script", asyn
   assert.match(data.answer, /புதிய Passport/);
   assert.match(data.answer, /[\u0B80-\u0BFF]/);
 });
+
+
+test("Passport button choices preserve Tanglish across generic English service words", async () => {
+  const { response, capturedMessages } = await ask("Fresh Passport", [
+    { role: "user", content: "Vanakam" },
+    { role: "assistant", content: "Vanakkam boss!" },
+    { role: "user", content: "Passport" },
+    { role: "assistant", content: "Passport-ku help panren boss." }
+  ]);
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.match(data.answer, /Sari boss!/);
+  assert.doesNotMatch(data.answer, /Sure\./);
+});
+
+test("explicit Tanglish language request persists through later short acknowledgements", async () => {
+  const { capturedMessages } = await ask("Ok boss", [
+    { role: "user", content: "Na tamila pesure" },
+    { role: "assistant", content: "Sari boss. Inime unga kitta Tamil-la dhaan pesuven." }
+  ]);
+  assert.match(capturedMessages[0].content, /PERSISTENT LANGUAGE PREFERENCE/);
+  assert.match(capturedMessages[0].content, /natural Tanglish/);
+});
+
+test("passport chatbot instructions never request identity document photos over WhatsApp", async () => {
+  const { capturedMessages } = await ask("Passport apply panna help venum");
+  const system = capturedMessages[0].content;
+  assert.match(system, /Never invite a visitor to send Aadhaar, passport, or other identity-document photos through WhatsApp/);
+  assert.match(system, /Do not invent government form names or numbers/);
+});
