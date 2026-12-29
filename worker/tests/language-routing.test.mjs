@@ -4,10 +4,12 @@ import worker from "../index.js";
 
 async function ask(message, previousMessages = []) {
   let capturedMessages;
+  const runOptions = [];
   const env = {
     AI: {
       async run(_model, input) {
         capturedMessages = input.messages;
+        runOptions.push(input);
         return { response: "test response" };
       }
     }
@@ -19,7 +21,7 @@ async function ask(message, previousMessages = []) {
     body: JSON.stringify({ message, messages: conversation })
   });
   const response = await worker.fetch(request, env);
-  return { response, capturedMessages };
+  return { response, capturedMessages, runOptions };
 }
 
 test("romanized Tamil is classified as Tanglish, including colloquial wording", async () => {
@@ -53,4 +55,10 @@ test("plain English remains English", async () => {
 test("Tamil-script input retains Tamil-script instruction", async () => {
   const { capturedMessages } = await ask("தமிழில் இதை விளக்குங்கள்");
   assert.match(capturedMessages[0].content, /latest user message is in Tamil script/);
+});
+
+test("Worker replies use stable low-temperature generation and expose build version", async () => {
+  const { response, runOptions } = await ask("Please explain how a computer works.");
+  assert.equal(response.headers.get("X-ADINFO-AI-Build"), "adinfo-ai-language-stable-2026-12-29");
+  assert.equal(runOptions[0].temperature, 0.1);
 });
