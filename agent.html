@@ -4,76 +4,87 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#171717">
-<title>ADINFO Agent | Task Planner</title>
+<title>ADINFO Agent | Owner Workspace</title>
 <style>
 :root{color-scheme:dark;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;background:#111;color:#f5f5f5}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 80% 0,#35200e 0,transparent 34%),#111}
-main{width:min(760px,100%);margin:auto;padding:28px 18px 56px}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:42px}
+main{width:min(900px,100%);margin:auto;padding:24px 16px 56px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:34px}
 .brand{font-weight:800;letter-spacing:.08em}.brand span{color:#ff9b32}
 a{color:#ffb15e;text-decoration:none}.eyebrow{font-size:12px;letter-spacing:.18em;color:#ffb15e;font-weight:700}
-h1{font-size:clamp(30px,7vw,48px);line-height:1.08;margin:12px 0}
-.lead{color:#b9b9b9;line-height:1.65;max-width:600px}
-.panel{margin-top:28px;background:#1b1b1b;border:1px solid #39332d;border-radius:18px;padding:18px}
-label{display:block;font-size:13px;color:#ddd;margin-bottom:10px}
-textarea{width:100%;min-height:120px;resize:vertical;border:1px solid #49423a;border-radius:12px;background:#101010;color:#fff;padding:14px;font:inherit;line-height:1.5;outline:none}
-textarea:focus{border-color:#ff9b32}
-button{margin-top:12px;border:0;border-radius:999px;background:#ff9b32;color:#171717;font-weight:800;padding:13px 20px;font:inherit;cursor:pointer}
+h1{font-size:clamp(30px,7vw,46px);line-height:1.08;margin:12px 0}
+.lead{color:#b9b9b9;line-height:1.65;max-width:680px}
+.panel,.task{margin-top:18px;background:#1b1b1b;border:1px solid #39332d;border-radius:18px;padding:18px}
+label{display:block;font-size:13px;color:#ddd;margin:0 0 9px}
+input,textarea{width:100%;border:1px solid #49423a;border-radius:12px;background:#101010;color:#fff;padding:13px;font:inherit;line-height:1.5;outline:none;margin-bottom:14px}
+textarea{min-height:105px;resize:vertical}input:focus,textarea:focus{border-color:#ff9b32}
+button{border:0;border-radius:999px;background:#ff9b32;color:#171717;font-weight:800;padding:12px 18px;font:inherit;cursor:pointer}
+button.secondary{background:#302a24;color:#f6c18a;border:1px solid #59432d}
 button:disabled{opacity:.55;cursor:wait}
-.status{min-height:24px;color:#c9c9c9;font-size:13px;margin-top:12px}
-.result{display:none;margin-top:22px}.summary{font-size:17px;line-height:1.5;margin:0 0 14px}
-.step{padding:15px;border:1px solid #383838;border-radius:12px;margin:10px 0;background:#151515}
-.step h3{font-size:15px;margin:0 0 7px}.step p{color:#bdbdbd;font-size:14px;line-height:1.5;margin:0}
-.tag{display:inline-block;font-size:11px;border-radius:999px;padding:5px 9px;margin-top:10px;background:#243326;color:#9be0a5}
+.status{min-height:24px;color:#c9c9c9;font-size:13px;margin-top:12px;line-height:1.5}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.muted{color:#999;font-size:13px;line-height:1.5}
+.task h3{font-size:16px;margin:0 0 8px}.task p{color:#c4c4c4;font-size:14px;line-height:1.55}
+.step{padding:13px;border:1px solid #383838;border-radius:12px;margin:10px 0;background:#151515}
+.step h4{font-size:14px;margin:0 0 7px}.step p{margin:0 0 8px}
+.tag{display:inline-block;font-size:11px;border-radius:999px;padding:5px 9px;background:#243326;color:#9be0a5}
 .tag.approval{background:#3a2a18;color:#ffc17b}
-.note{font-size:12px;line-height:1.6;color:#8e8e8e;margin-top:20px}
+.section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:30px}
+.section-title h2{font-size:20px;margin:0}.empty{color:#999;padding:16px 0;font-size:14px}
 footer{margin-top:34px;color:#777;font-size:12px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}header{margin-bottom:28px}}
 </style>
 </head>
 <body>
 <main>
 <header><div class="brand">AD<span>!</span>NFO ENTERPRISES</div><a href="/">Main website ↗</a></header>
-<div class="eyebrow">INDEPENDENT AI WORKSPACE · FIRST RELEASE</div>
-<h1>Tell ADINFO Agent what you want done.</h1>
-<p class="lead">The Agent turns a goal into a clear sequence of work, identifies steps that need your approval, and shows what is planned. This first release prepares and checks plans; it does not yet run external actions.</p>
+<div class="eyebrow">OWNER WORKSPACE · AGENT FOUNDATION</div>
+<h1>Tell ADINFO Agent what needs to get done.</h1>
+<p class="lead">Create a task, review its plan, and keep a task history. The Agent will not send, publish, purchase, submit, book, or share anything without your explicit approval. Actual execution remains disabled until a verified tool is connected.</p>
 <section class="panel">
-<label for="goal">Your goal — Tamil, Tanglish or English</label>
-<textarea id="goal" maxlength="2000" placeholder="Example: Research demand for CCTV sales and service around Theni and prepare a practical business plan."></textarea>
-<button id="plan" type="button">Create task plan</button>
-<div class="status" id="status" role="status" aria-live="polite"></div>
+<div class="grid">
+<div><label for="token">Owner access token</label><input id="token" type="password" autocomplete="off" placeholder="Enter the private Worker token"></div>
+<div><label for="goal">Task goal — Tamil, Tanglish or English</label><textarea id="goal" maxlength="2000" placeholder="Example: Research demand for CCTV sales and service around Theni and prepare a business plan."></textarea></div>
+</div>
+<button id="create" type="button">Create and save task</button>
+<button id="refresh" class="secondary" type="button">Refresh task history</button>
+<div class="status" id="status" role="status" aria-live="polite">Your token stays only in this page's memory and is not saved in browser storage.</div>
 </section>
-<section class="result" id="result" aria-live="polite">
-<h2>Proposed workflow</h2>
-<p class="summary" id="summary"></p>
-<div id="steps"></div>
-<p class="note">Approval-required steps are only proposed here. Nothing is sent, purchased, booked, submitted, published, or shared by this page.</p>
-</section>
+<div class="section-title"><h2>Task history</h2><span class="muted" id="count"></span></div>
+<div id="tasks"><div class="empty">Enter your owner token and refresh to load saved tasks.</div></div>
 <footer>ADINFO ENTERPRISES · Andipatti, Theni, Tamil Nadu</footer>
 </main>
 <script>
-const endpoint='https://adinfo-ai-assistant.adinfo2025.workers.dev/api/agent/plan';
-const goal=document.getElementById('goal'),button=document.getElementById('plan'),status=document.getElementById('status'),result=document.getElementById('result'),summary=document.getElementById('summary'),steps=document.getElementById('steps');
-button.addEventListener('click',async()=>{
- const value=goal.value.trim();
- if(!value){status.textContent='Please describe the goal first.';goal.focus();return;}
- button.disabled=true;status.textContent='Understanding your goal and preparing a plan…';result.style.display='none';steps.replaceChildren();
- try{
-  const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify({goal:value})});
-  const data=await response.json();
-  if(!response.ok||!data.plan)throw new Error(data.error||'Plan unavailable');
-  summary.textContent=data.plan.summary;
-  for(const step of data.plan.steps){
-   const card=document.createElement('article');card.className='step';
-   const title=document.createElement('h3');title.textContent=step.title;
-   const detail=document.createElement('p');detail.textContent=step.detail;
-   const tag=document.createElement('span');tag.className=step.requiresApproval?'tag approval':'tag';
-   tag.textContent=step.requiresApproval?'Your approval required':'Planning / read-only';
-   card.append(title,detail,tag);steps.append(card);
+const endpoint='https://adinfo-ai-assistant.adinfo2025.workers.dev/api/agent/tasks';
+const tokenInput=document.getElementById('token'),goalInput=document.getElementById('goal');
+const statusBox=document.getElementById('status'),tasksBox=document.getElementById('tasks');
+const countBox=document.getElementById('count'),createButton=document.getElementById('create'),refreshButton=document.getElementById('refresh');
+function authHeaders(){const token=tokenInput.value.trim();if(!token)throw new Error('Owner token-ai enter pannunga.');return {'Authorization':'Bearer '+token,'Content-Type':'application/json'};}
+function el(tag,cls,text){const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;}
+async function api(url,options={}){const response=await fetch(url,{...options,headers:{...authHeaders(),...(options.headers||{})},cache:'no-store'});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Request failed ('+response.status+')');return data;}
+function renderTasks(items){
+ tasksBox.replaceChildren();countBox.textContent=items.length+' saved';
+ if(!items.length){tasksBox.append(el('div','empty','No saved tasks yet.'));return;}
+ for(const task of items){
+  const card=el('article','task');card.append(el('h3','',task.goal),el('p','muted','Status: '+task.status+' · Updated: '+new Date(task.updatedAt).toLocaleString()));
+  if(task.summary)card.append(el('p','',task.summary));
+  for(const step of (task.plan?.steps||[])){
+   const box=el('div','step');box.append(el('h4','',step.title),el('p','',step.detail));
+   const approved=task.approvals?.[step.id]===true;
+   const tag=el('span',step.requiresApproval?'tag approval':'tag',step.requiresApproval?(approved?'Owner approved':'Approval required'):'Planning / read-only');box.append(tag);
+   if(step.requiresApproval&&!approved){
+    const approve=el('button','secondary','Approve this step');approve.type='button';
+    approve.addEventListener('click',async()=>{approve.disabled=true;try{await api(endpoint+'/'+encodeURIComponent(task.id)+'/approve',{method:'POST',body:JSON.stringify({stepId:step.id})});statusBox.textContent='Approval recorded. Execution is still disabled until a real tool is connected.';await loadTasks();}catch(e){statusBox.textContent=e.message;approve.disabled=false;}});
+    box.append(document.createTextNode(' '),approve);
+   }
+   card.append(box);
   }
-  result.style.display='block';status.textContent='Plan prepared. No external action has been performed.';
- }catch(error){status.textContent=error.message==='Failed to fetch'?'Could not connect. Please try again shortly.':error.message;}
- finally{button.disabled=false;}
-});
+  if(task.error)card.append(el('p','muted','Note: '+task.error));
+  tasksBox.append(card);
+ }
+}
+async function loadTasks(){refreshButton.disabled=true;try{const data=await api(endpoint);renderTasks(data.tasks||[]);statusBox.textContent='Task history loaded.';}catch(e){statusBox.textContent=e.message;tasksBox.replaceChildren(el('div','empty',e.message));}finally{refreshButton.disabled=false;}}
+createButton.addEventListener('click',async()=>{const goal=goalInput.value.trim();if(!goal){statusBox.textContent='Task goal-ai enter pannunga.';goalInput.focus();return;}createButton.disabled=true;statusBox.textContent='Plan prepare panni save pannuren…';try{const data=await api(endpoint,{method:'POST',body:JSON.stringify({goal})});goalInput.value='';statusBox.textContent='Task saved. External action edhuvum execute pannala.';await loadTasks();}catch(e){statusBox.textContent=e.message;}finally{createButton.disabled=false;}});
+refreshButton.addEventListener('click',loadTasks);
 </script>
 </body>
 </html>
