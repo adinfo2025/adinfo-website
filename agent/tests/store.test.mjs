@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { approveStoredStep, createStoredTask, getStoredTask, listStoredTasks, safeTaskId } from "../src/store.mjs";
+import { approveStoredStep, createStoredTask, getStoredTask, listStoredTasks, safeTaskId, saveExecutionResult } from "../src/store.mjs";
 
 function makeDb() {
   const rows = new Map();
@@ -15,8 +15,8 @@ function makeDb() {
               const [id,goal,status,statusSummary,planJson,createdAt,updatedAt]=args;
               rows.set(id,{id,goal,status,summary:statusSummary,plan_json:planJson,approvals_json:"{}",completed_json:"[]",audit_json:"[]",error:"",created_at:createdAt,updated_at:updatedAt});
             } else if (sql.startsWith("UPDATE agent_tasks")) {
-              const [approvals,audit,status,updatedAt,id]=args; const row=rows.get(id);
-              Object.assign(row,{approvals_json:approvals,audit_json:audit,status,updated_at:updatedAt});
+              if (args.length===6) { const [status,completed,audit,error,updatedAt,id]=args; const row=rows.get(id); Object.assign(row,{status,completed_json:completed,audit_json:audit,error,updated_at:updatedAt}); }
+              else { const [approvals,audit,status,updatedAt,id]=args; const row=rows.get(id); Object.assign(row,{approvals_json:approvals,audit_json:audit,status,updated_at:updatedAt}); }
             } else if (sql.startsWith("INSERT INTO agent_audit_events")) events.push([args[0],"owner_approved",args[1],"Owner approved this exact step; execution remains disabled until a tool adapter is configured.",args[2]]);
             return { success:true };
           },
@@ -57,4 +57,18 @@ test("rejects unknown and non-approval steps",async()=>{
   await createStoredTask(db,{id:"task_12345678",goal:"Research",plan});
   assert.deepEqual(await approveStoredStep(db,"task_12345678","step-1"),{error:"invalid_step"});
   assert.deepEqual(await approveStoredStep(db,"task_12345678","step-2"),{error:"invalid_step"});
+});
+
+test("persists execution status, evidence and audit events",async()=>{
+  const db=makeDb();
+  const plan={summary:"Audit",steps:[{id:"step-1",requiresApproval:false,action:"website_audit"}]};
+  await createStoredTask(db,{id:"task_87654321",goal:"Audit ADINFO website",plan});
+  const saved=await saveExecutionResult(db,"task_87654321",{
+    status:"completed",
+    completed:[{stepId:"step-1",action:"website_audit",result:"Audit completed",evidence:{httpStatus:200},verification:"Fetched live page"}],
+    audit:[{type:"completed",stepId:"step-1",detail:"Audit completed",at:"2026-12-29T12:00:00Z"}]
+  },"2026-12-29T12:00:00Z");
+  assert.equal(saved.status,"completed");
+  assert.equal(saved.completed[0].evidence.httpStatus,200);
+  assert.equal(saved.audit[0].type,"completed");
 });
