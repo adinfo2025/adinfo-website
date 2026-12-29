@@ -9,6 +9,20 @@ import { approveStoredStep, createStoredTask, getStoredTask, isOwnerAuthorized, 
 // Model: @cf/zai-org/glm-4.7-flash
 // Language routing safeguards: script-aware detection, deterministic greetings, and one correction pass.
 
+async function customerRequestRateLimit(request, env) {
+  const ip = request.headers.get("CF-Connecting-IP");
+  const secret = env.AGENT_OWNER_TOKEN;
+  if (!ip || !secret || !env.DB) return { available: false };
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const signature = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(ip));
+  const ipHash = Array.from(new Uint8Array(signature), byte => byte.toString(16).padStart(2, "0")).join("");
+  const windowStart = Math.floor(Date.now() / 60000);
+  const row = await env.DB.prepare("INSERT INTO customer_request_rate_limits (ip_hash, window_start, request_count) VALUES (?, ?, 1) ON CONFLICT(ip_hash) DO UPDATE SET window_start = excluded.window_start, request_count = CASE WHEN customer_request_rate_limits.window_start = excluded.window_start THEN customer_request_rate_limits.request_count + 1 ELSE 1 END RETURNING request_count").bind(ipHash, windowStart).first();
+  const count = Number(row?.request_count || 0);
+  if (count === 1) await env.DB.prepare("DELETE FROM customer_request_rate_limits WHERE window_start < ?").bind(windowStart - 1440).run();
+  return { available: true, allowed: count > 0 && count <= 5, retryAfter: 60 - Math.floor((Date.now() / 1000) % 60) };
+}
+
 const MODEL = "@cf/zai-org/glm-4.7-flash";
 const WORKER_BUILD = "adinfo-ai-natural-tanglish-and-on-site-fallback-2026-12-29";
 const SYSTEM_PROMPT = `You are ADINFO AI, a helpful, general-purpose conversational assistant for visitors to ADINFO ENTERPRISES in Andipatti, Theni, Tamil Nadu, India.
@@ -511,6 +525,14 @@ export default {
       const contact = typeof intake.contact === "string" ? intake.contact.trim().slice(0, 120) : "";
       if (message.length < 10) return json({ error: "Please describe your enquiry (at least 10 characters)" }, 400, headers);
       if (contact && !/^[+0-9() .-]{7,25}$/.test(contact) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) return json({ error: "Please enter a valid phone number or email, or leave it blank" }, 400, headers);
+      let rate;
+      try { rate = await customerRequestRateLimit(request, env); }
+      catch (error) {
+        console.error("ADINFO_CUSTOMER_REQUEST_RATE_LIMIT_FAILED", { message: String(error?.message || error).slice(0, 160) });
+        return json({ error: "Enquiry service is temporarily unavailable. Please try again shortly." }, 503, headers);
+      }
+      if (!rate.available) return json({ error: "Enquiry protection is not configured yet." }, 503, headers);
+      if (!rate.allowed) return json({ error: "Too many enquiries. Please wait a minute before trying again." }, 429, { ...headers, "Retry-After": String(rate.retryAfter) });
       try {
         const id = crypto.randomUUID();
         const stamp = new Date().toISOString();
