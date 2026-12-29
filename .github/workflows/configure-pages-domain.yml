@@ -1,0 +1,24 @@
+name: Configure ADINFO Pages custom domain
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/configure-pages-domain.yml"
+
+permissions:
+  contents: read
+  pages: write
+
+jobs:
+  configure-domain:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set GitHub Pages custom domain
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api --method PUT repos/adinfo2025/adinfo-website/pages --field cname=www.adinfo.in
+          gh api repos/adinfo2025/adinfo-website/pages
