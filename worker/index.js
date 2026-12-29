@@ -255,7 +255,7 @@ function getDeterministicReply(message, mode) {
   }
 
   // Correct the awkward phrase from the earlier greeting instead of asking the model to interpret it.
-  if (/^(?:eppovum|eppavum|eppozhudhum) nalla irukku(?: enna| ennathu)?$/.test(value) || /^(?:eppovum|eppavum) nalla irukku ennathu$/.test(value)) {
+  if (/^(?:eppovum|eppavum|eppozhudhum) nalla irukku[?!. ,]*(?: enna| ennathu)?$/.test(value) || /^(?:eppovum|eppavum) nalla irukku[?!. ,]* ennathu$/.test(value)) {
     if (mode === "tanglish") return "Mannichidunga thambi. \"Eppovum nalla irukku\" nu naan sonnadhu sariyana vaakkiyam illa. Naan \"Eppadi irukkeenga?\" nu dhaan kekkanum. Adhu en thappu.";
     if (mode === "tamil") return "மன்னிக்கவும் தம்பி. “எப்போதும் நல்லா இருக்கு” என்று நான் சொன்னது சரியான வாக்கியம் இல்லை. “எப்படி இருக்கிறீர்கள்?” என்றுதான் கேட்க வேண்டும். அது என் தவறு.";
     return "Sorry, that was an awkward sentence. I should have asked, “How are you?”";
