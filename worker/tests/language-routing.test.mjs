@@ -208,7 +208,7 @@ test("bare passport follow-up asks one useful clarification instead of misclassi
   const request = new Request("https://worker.example/api/ask", {
     method: "POST",
     headers: { "Content-Type": "application/json", Origin: "https://www.adinfo.in" },
-    body: JSON.stringify({ message, messages: [{ role: "user", content: message }] })
+    body: JSON.stringify({ message, messages: [{ role: "user", content: "PAAOPOERY VENUM" }, { role: "assistant", content: "Passport apply panna help venuma?" }, { role: "user", content: message }] })
   });
   const response = await worker.fetch(request, { AI: { async run() { calls += 1; throw new Error("must not run"); } } });
   const data = await response.json();
