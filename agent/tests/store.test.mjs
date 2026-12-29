@@ -12,11 +12,11 @@ function makeDb() {
         return {
           async run() {
             if (sql.startsWith("INSERT INTO agent_tasks")) {
-              const [id,goal,statusSummary,planJson,createdAt,updatedAt]=args;
-              rows.set(id,{id,goal,status:"waiting_approval",summary:statusSummary,plan_json:planJson,approvals_json:"{}",completed_json:"[]",audit_json:"[]",error:"",created_at:createdAt,updated_at:updatedAt});
+              const [id,goal,status,statusSummary,planJson,createdAt,updatedAt]=args;
+              rows.set(id,{id,goal,status,summary:statusSummary,plan_json:planJson,approvals_json:"{}",completed_json:"[]",audit_json:"[]",error:"",created_at:createdAt,updated_at:updatedAt});
             } else if (sql.startsWith("UPDATE agent_tasks")) {
-              const [approvals,status,updatedAt,id]=args; const row=rows.get(id);
-              Object.assign(row,{approvals_json:approvals,status,updated_at:updatedAt});
+              const [approvals,audit,status,updatedAt,id]=args; const row=rows.get(id);
+              Object.assign(row,{approvals_json:approvals,audit_json:audit,status,updated_at:updatedAt});
             } else if (sql.startsWith("INSERT INTO agent_audit_events")) events.push(args);
             return { success:true };
           },
@@ -44,7 +44,9 @@ test("approves only an exact approval-required step and audits it",async()=>{
   await createStoredTask(db,{id:"task_12345678",goal:"Publish a post",plan});
   const result=await approveStoredStep(db,"task_12345678","step-1");
   assert.equal(result.approvals["step-1"],true);
-  assert.equal(result.status,"queued");
+  assert.equal(result.status,"approved_not_executed");
+  assert.equal(result.audit.length,1);
+  assert.equal(result.audit[0].type,"owner_approved");
   assert.equal(db.events.length,1);
 });
 test("rejects unknown and non-approval steps",async()=>{
