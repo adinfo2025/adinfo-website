@@ -38,7 +38,7 @@ test("mixed Tamil-English input preserves Tanglish writing style", async () => {
 });
 
 test("short follow-up preserves the previous Tanglish language", async () => {
-  const { capturedMessages } = await ask("sari", [
+  const { capturedMessages } = await ask("ok", [
     { role: "user", content: "innaiku enna plan pannalam?" },
     { role: "assistant", content: "Edhavadhu pudhusa start pannalama?" }
   ]);
