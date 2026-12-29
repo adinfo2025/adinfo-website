@@ -140,3 +140,29 @@ test("Agent task creation requires owner authentication before invoking AI", asy
   assert.equal(response.status, 401);
   assert.equal(calls, 0);
 });
+
+test("customer enquiry requires explicit consent and a valid description", async () => {
+  let inserts = 0;
+  const DB = { prepare(sql) { assert.match(sql, /INSERT INTO customer_requests/); return { bind(...values) { assert.equal(values[3], "I need CCTV service"); return { async run() { inserts++; return {}; } }; } }; } };
+  const noConsent = await worker.fetch(request("/api/customer/request", { body: { message: "I need CCTV service", consent: false, website: "" } }), { DB });
+  assert.equal(noConsent.status, 400);
+  assert.equal(inserts, 0);
+  const accepted = await worker.fetch(request("/api/customer/request", { body: { message: "I need CCTV service", name: "Test", contact: "", consent: true, website: "" } }), { DB });
+  assert.equal(accepted.status, 201);
+  assert.equal((await accepted.json()).accepted, true);
+  assert.equal(inserts, 1);
+});
+
+test("customer enquiry honeypot rejects automated form submissions", async () => {
+  let inserts = 0;
+  const DB = { prepare() { return { bind() { return { async run() { inserts++; } }; } }; } };
+  const response = await worker.fetch(request("/api/customer/request", { body: { message: "I need CCTV service", consent: true, website: "bot-filled" } }), { DB });
+  assert.equal(response.status, 400);
+  assert.equal(inserts, 0);
+});
+
+test("customer enquiries are private behind owner authentication", async () => {
+  const response = await worker.fetch(new Request("https://worker.example/api/agent/requests", { method: "GET", headers: { Origin: ORIGIN } }), {});
+  assert.equal(response.status, 401);
+  assert.deepEqual(await response.json(), { error: "Owner authentication required" });
+});
