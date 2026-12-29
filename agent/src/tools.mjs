@@ -8,11 +8,10 @@ function clean(value, max = 1200) {
 function decodeHtml(value) {
   return String(value || "").replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim();
 }
-function meta(html, key) {
-  const escaped = key.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+function metaDescription(html) {
   const patterns = [
-    new RegExp('<meta[^>]+name=["\\']'+escaped+'["\\'][^>]+content=["\\']([^"\\']*)',"i"),
-    new RegExp('<meta[^>]+content=["\\']([^"\\']*)["\\'][^>]+name=["\\']'+escaped+'["\\']',"i")
+    /<meta[^>]+name=["']description["'][^>]+content=["']([^"']*)/i,
+    /<meta[^>]+content=["']([^"']*)["'][^>]+name=["']description["']/i
   ];
   for (const pattern of patterns) { const match=html.match(pattern); if(match) return decodeHtml(match[1]); }
   return "";
@@ -26,7 +25,7 @@ async function websiteAudit(fetchImpl = fetch) {
   if (!type.toLowerCase().includes("text/html")) throw new Error("ADINFO website did not return HTML.");
   const html = (await response.text()).slice(0, 1_000_000);
   const title = decodeHtml((html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)||[])[1]||"");
-  const description = meta(html,"description");
+  const description = metaDescription(html);
   const canonical = (html.match(/<link[^>]+rel=["']canonical["'][^>]+href=["']([^"']+)/i)||[])[1] || "";
   const h1Count = (html.match(/<h1\b/gi)||[]).length;
   const images = [...html.matchAll(/<img\b[^>]*>/gi)];
