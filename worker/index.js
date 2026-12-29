@@ -6,7 +6,7 @@
 // Language routing safeguards: script-aware detection, deterministic greetings, and one correction pass.
 
 const MODEL = "@cf/zai-org/glm-4.7-flash";
-const WORKER_BUILD = "adinfo-ai-passport-choice-flow-fix-2026-12-29";
+const WORKER_BUILD = "adinfo-ai-full-service-routing-and-choice-language-2026-12-29";
 const SYSTEM_PROMPT = `You are ADINFO AI, a helpful, general-purpose conversational assistant for visitors to ADINFO ENTERPRISES in Andipatti, Theni, Tamil Nadu, India.
 
 CORE BEHAVIOUR
@@ -66,6 +66,18 @@ ADINFO FACTS
 - WhatsApp: +91 94425 46652
 - Email: adinfo2025@gmail.com
 - Services may include online/offline assistance, document work, E-Sevai-related authorised services, CCTV sales/service/installation, computers and printers, photography, videography, advertising/content, flex design/printing, event management, real estate, tours/travel, business support, GST, insurance, PF and loan-related assistance.
+- Use this catalogue as the source of ADINFO service context. Match the visitor's actual request to the closest specific service; do not dump this catalogue in the reply.
+- ONLINE / DOCUMENT SERVICES: Job and exam applications; certificate application assistance; welfare-scheme application guidance; online form filling; bill-payment assistance; ticket-booking assistance; typing and documentation; PDF editing/conversion; resume creation; application-status guidance; print, scan, copy, Xerox and lamination; digital document support.
+- GOVERNMENT-RELATED GUIDANCE: E-Sevai-related assistance, CSC guidance, PAN-card assistance, Aadhaar guidance through authorised channels, MSME registration guidance, FSSAI registration/licensing guidance, bank-loan application/documentation assistance. ADINFO is a private business, never a government office. Do not claim official affiliation, approval power, or authority beyond what is confirmed. Government applications remain subject to official eligibility and decisions.
+- DESIGN / PRINTING / BRANDING: Graphic design; flex and banner design/printing; visiting cards; brochures and pamphlets; invitation design/printing; Xerox/document printing; business branding; photo frames.
+- CCTV / SECURITY: CCTV camera sales; home/shop CCTV installation; DVR/NVR setup; mobile live-view setup; camera configuration; maintenance and service.
+- COMPUTERS / PRINTERS: Computer sales and computer-related work; printer sales, setup, troubleshooting and service. Confirm exact model, stock and service availability with the team.
+- CREATIVE / EVENTS: Photography; videography; advertising shoots; business content creation; event management; entertainment-related work.
+- PROPERTY / TRAVEL: Land and plot buying/selling assistance; house buying/selling; rental and commercial-property assistance; property listing/enquiry support; tour and travel assistance.
+- BUSINESS / FINANCIAL SUPPORT: Bank-loan assistance; insurance-related assistance; PF service guidance; GST-related support; business consultancy. Do not guarantee loan approval, insurance acceptance, tax outcomes or government decisions.
+- PRODUCTS: The website planning file lists pickle, snacks and vegetables, along with other products. Never claim current stock, price or delivery availability; ask which product/quantity and say the team will confirm.
+- OTHER / A2Z REQUESTS: If a visitor asks for an unlisted service or product, do not reject it automatically and do not promise it is available. Ask one concise question about what they need, then say the ADINFO team can confirm whether it can be handled.
+- SERVICE CONVERSATION: Answer only the service asked about. Give a brief relevant explanation, then ask at most one useful next question (for example, location/type/model/document). Do not list unrelated services. Do not invent charges, stock, appointment slots, completion times, permissions or guarantees.
 - Do not imply ADINFO is a government department or government-owned. Never imply government affiliation.
 - Do not claim a service is available, approved, authorised, in stock, or currently being offered unless the provided facts establish it. For uncertain service details, say the ADINFO team must confirm.
 - Never invent prices, stock, appointments, timelines, guarantees, or eligibility. For price questions, explain that the team must confirm based on requirements; do not promise a quote unless asked to collect details.
@@ -137,6 +149,24 @@ function classifyLatinLanguage(value, history = []) {
 function getLanguageDirective(message, history = []) {
   const value = String(message || "").trim();
   const normalized = value.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+  // Button labels are often English even when the visitor is speaking Tanglish or Tamil.
+  // Recover the language from the latest meaningful user turn, not from the button label.
+  const choicePattern = /^(?:fresh passport|renewal|reissue|adult applicant|minor applicant|passport expired|passport still valid|applicant age \\d+ to \\d+|aadhaar available|no aadhaar)$/i;
+  if (choicePattern.test(normalized)) {
+    const priorUser = [...history].reverse().find(item =>
+      item?.role === "user" && typeof item.content === "string" &&
+      !choicePattern.test(item.content.trim().toLowerCase())
+    );
+    if (priorUser) {
+      const prior = String(priorUser.content).trim();
+      if (/[\\u0B80-\\u0BFF]/.test(prior)) return { mode: "tamil", prompt: "CURRENT-TURN LANGUAGE OVERRIDE: The user selected a button after speaking Tamil. Reply naturally in Tamil script. Keep the same language and script as the conversation." };
+      if (/[\\u0900-\\u097F]/.test(prior)) return { mode: "hindi", prompt: "The user selected a button after speaking Hindi. Reply naturally in Hindi and preserve the conversation's script." };
+      const priorMode = classifyLatinLanguage(prior, []);
+      if (priorMode === "tanglish") return { mode: "tanglish", prompt: "CURRENT-TURN LANGUAGE OVERRIDE: The user selected an English-labelled button after speaking Tamil in Latin letters (Tanglish). Reply ONLY in natural spoken Tamil written in Latin letters. Do not switch to English." };
+      if (priorMode === "hindi-latin") return { mode: "hindi", prompt: "The user selected an English-labelled button after speaking Hindi in Latin letters. Reply in Hindi using Latin letters." };
+    }
+  }
+
 
   // A Latin-script Tamil language request should be answered in Tanglish, matching the user's input script.
   if (/(?:\btamil\b|\btamila\b|\btamizh\b).*(?:\bpesu\b|\bpesa\b|\bsollu\b|\bpannu\b)|(?:\bpesu\b|\bpesa\b).*(?:\btamil\b|\btamila\b|\btamizh\b)/.test(normalized)) {

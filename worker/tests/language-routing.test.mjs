@@ -265,3 +265,38 @@ test("capability questions get a direct Tanglish answer instead of a generic top
   assert.match(data.answer, /theriyadha vishayam-na guess pannaama/);
   assert.equal(capturedMessages, undefined, "the direct answer should not call the AI model");
 });
+
+
+test("English-labelled Passport choices preserve the visitor's Tanglish language", async () => {
+  const { capturedMessages } = await ask("Fresh Passport", [
+    { role: "user", content: "ENAKKU PASSPORT APPLY PANNANUM" },
+    { role: "assistant", content: "Passport apply panna help panren. Idhu first passport-aa?" }
+  ]);
+  assert.match(capturedMessages[0].content, /selected an English-labelled button after speaking Tamil in Latin letters/);
+  assert.match(capturedMessages[0].content, /Reply ONLY in natural spoken Tamil written in Latin letters/);
+});
+
+test("ADINFO AI receives the complete service catalogue and must answer only the requested service", async () => {
+  const { capturedMessages } = await ask("VEETUKKU CAMERA PODANUM");
+  const system = capturedMessages[0].content;
+  for (const term of [
+    "E-Sevai-related assistance", "Job and exam applications", "CCTV camera sales",
+    "home/shop CCTV installation", "DVR/NVR setup", "Computer sales",
+    "printer sales", "Photography", "Videography", "flex and banner design/printing",
+    "event management", "real estate", "tour and travel assistance",
+    "bank-loan assistance", "insurance-related assistance", "PF service guidance",
+    "GST-related support", "pickle, snacks and vegetables"
+  ]) assert.ok(system.includes(term), `missing service context: ${term}`);
+  assert.match(system, /do not dump this catalogue in the reply/);
+  assert.match(system, /Answer only the service asked about/);
+  assert.match(system, /do not promise it is available/);
+});
+
+test("short button choice after Tamil-script input preserves Tamil script", async () => {
+  const { capturedMessages } = await ask("Fresh Passport", [
+    { role: "user", content: "எனக்கு பாஸ்போர்ட் விண்ணப்பிக்க வேண்டும்" },
+    { role: "assistant", content: "இது முதல் பாஸ்போர்ட்டா?" }
+  ]);
+  assert.match(capturedMessages[0].content, /selected a button after speaking Tamil/);
+  assert.match(capturedMessages[0].content, /Reply naturally in Tamil script/);
+});
