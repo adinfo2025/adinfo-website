@@ -5,7 +5,7 @@
 // Language routing safeguards: script-aware detection, deterministic greetings, and one correction pass.
 
 const MODEL = "@cf/zai-org/glm-4.7-flash";
-const WORKER_BUILD = "adinfo-ai-resilience-2026-12-29";
+const WORKER_BUILD = "adinfo-ai-tanglish-detection-2026-12-29";
 const SYSTEM_PROMPT = `You are ADINFO AI, a helpful, general-purpose conversational assistant for visitors to ADINFO ENTERPRISES in Andipatti, Theni, Tamil Nadu, India.
 
 CORE BEHAVIOUR
@@ -71,7 +71,8 @@ SAFETY
 If you do not know something, say so plainly and offer a useful next step.`;
 
 const TAMIL_LATIN_WORDS = new Set((
-  "naan nan naanga naangal neenga neengal nee neenga enakku enaku unakku unkitta ennoda unoda " +
+  "naan nan naanga naangal neenga neengal nee neenga enakku enaku ankku enakku unakku unkitta ennoda unoda " +
+  "vanakkam vanakam neyeppadi neepadi eppadi yeppadi epdi uthavuvai udhavuvai uthavu udhavu " +
   "enna yenna ethukku edhukku eppadi yeppadi epdi enga engay yenga yaar yar " +
   "sollu sollunga sonna sona solra solren sonnen solliten sollitu sollittu " +
   "pannu pannunga panra panren panniten pannitu pannunga pannalam pannala pannalaam " +
