@@ -59,6 +59,47 @@ test("Tamil-script input retains Tamil-script instruction", async () => {
 
 test("Worker replies use stable low-temperature generation and expose build version", async () => {
   const { response, runOptions } = await ask("Please explain how a computer works.");
-  assert.equal(response.headers.get("X-ADINFO-AI-Build"), "adinfo-ai-language-stable-2026-12-29");
+  assert.equal(response.headers.get("X-ADINFO-AI-Build"), "adinfo-ai-resilience-2026-12-29");
   assert.equal(runOptions[0].temperature, 0.1);
+});
+
+test("thank-you messages receive a deterministic reply without calling AI", async () => {
+  let calls = 0;
+  const request = new Request("https://worker.example/api/ask", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Origin: "https://www.adinfo.in" },
+    body: JSON.stringify({ message: "thank you", messages: [{ role: "user", content: "thank you" }] })
+  });
+  const response = await worker.fetch(request, { AI: { async run() { calls += 1; throw new Error("must not run"); } } });
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(data.answer, "You're welcome! Happy to help.");
+  assert.equal(calls, 0);
+});
+
+test("GLM/OpenAI-compatible choice content is extracted", async () => {
+  const request = new Request("https://worker.example/api/ask", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Origin: "https://www.adinfo.in" },
+    body: JSON.stringify({ message: "Explain gravity", messages: [{ role: "user", content: "Explain gravity" }] })
+  });
+  const response = await worker.fetch(request, { AI: { async run() {
+    return { choices: [{ message: { content: "Gravity attracts objects with mass." } }] };
+  } } });
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(data.answer, "Gravity attracts objects with mass.");
+});
+
+test("AI inference exceptions return a safe error without exposing internals", async () => {
+  const request = new Request("https://worker.example/api/ask", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Origin: "https://www.adinfo.in" },
+    body: JSON.stringify({ message: "Explain gravity", messages: [{ role: "user", content: "Explain gravity" }] })
+  });
+  const response = await worker.fetch(request, { AI: { async run() { throw new Error("private provider diagnostic"); } } });
+  const data = await response.json();
+  assert.equal(response.status, 502);
+  assert.equal(data.error, "AI service is temporarily unavailable");
+  assert.doesNotMatch(JSON.stringify(data), /private provider diagnostic/);
 });
