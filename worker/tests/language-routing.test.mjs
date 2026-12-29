@@ -47,6 +47,20 @@ test("short follow-up preserves the previous Tanglish language", async () => {
   assert.match(capturedMessages[0].content, /user is speaking Tamil in Latin letters \(Tanglish\)/);
 });
 
+test("explicit Tanglish request to speak Tamil is honored in the same script", async () => {
+  const { response, capturedMessages } = await ask("Ye kitta tamila pesu");
+  assert.equal(response.status, 200);
+  assert.match(capturedMessages[0].content, /EXPLICIT LANGUAGE REQUEST/);
+  assert.match(capturedMessages[0].content, /Latin letters \(Tanglish\)/);
+});
+
+test("complaint about an English reply switches back to Tanglish", async () => {
+  const { response, capturedMessages } = await ask("Ethave english la solra");
+  assert.equal(response.status, 200);
+  assert.match(capturedMessages[0].content, /LANGUAGE CORRECTION/);
+  assert.match(capturedMessages[0].content, /Do not reply in English/);
+});
+
 test("plain English remains English", async () => {
   const { capturedMessages } = await ask("Please explain how a computer works.");
   assert.match(capturedMessages[0].content, /user's latest message is English/);
