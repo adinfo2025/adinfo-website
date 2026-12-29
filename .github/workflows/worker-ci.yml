@@ -1,0 +1,28 @@
+name: ADINFO AI Worker Tests
+# Regression checks for the ADINFO AI Worker
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "worker/**"
+      - "wrangler.toml"
+      - ".github/workflows/worker-ci.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate Worker syntax
+        run: node --check worker/index.js
+      - name: Run Worker regression tests
+        run: node --test worker/tests/*.test.mjs

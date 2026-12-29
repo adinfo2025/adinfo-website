@@ -533,7 +533,7 @@ aiForm.onsubmit=async e=>{
  try{
   if(ADINFO_AI_ENDPOINT.includes('YOUR-WORKER-NAME'))throw new Error('AI_NOT_CONNECTED');
   const conversation=aiHistory.slice(-24);
-  const res=await fetch(ADINFO_AI_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:v,messages:conversation})});
+  const res=await fetch(ADINFO_AI_ENDPOINT,{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({message:v,messages:conversation})});
   if(thisSession!==aiSession)return;
   if(!res.ok)throw new Error('AI_SERVICE_ERROR');
   const data=await res.json();if(thisSession!==aiSession)return;

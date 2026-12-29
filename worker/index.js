@@ -5,6 +5,7 @@
 // Language routing safeguards: script-aware detection, deterministic greetings, and one correction pass.
 
 const MODEL = "@cf/zai-org/glm-4.7-flash";
+const WORKER_BUILD = "adinfo-ai-language-stable-2026-12-29";
 const SYSTEM_PROMPT = `You are ADINFO AI, a helpful, general-purpose conversational assistant for visitors to ADINFO ENTERPRISES in Andipatti, Theni, Tamil Nadu, India.
 
 CORE BEHAVIOUR
@@ -69,15 +70,67 @@ SAFETY
 
 If you do not know something, say so plainly and offer a useful next step.`;
 
-function getLanguageDirective(message) {
+const TAMIL_LATIN_WORDS = new Set((
+  "naan nan naanga naangal neenga neengal nee neenga enakku enaku unakku unkitta ennoda unoda " +
+  "enna yenna ethukku edhukku eppadi yeppadi epdi enga engay yenga yaar yar " +
+  "sollu sollunga sonna sona solra solren sonnen solliten sollitu sollittu " +
+  "pannu pannunga panra panren panniten pannitu pannunga pannalam pannala pannalaam " +
+  "irukku irukka irukken irukinga irukkinga irundhu irunthu irunthen irundhen " +
+  "vandhu vanthu varen vanthen ponen poiten poganum pora poren " +
+  "theriyum theriyala puriyala puriyuthu puriyudhu purinjiduchu purinjuthu " +
+  "venum venam vendaam mudiyuma mudiyathu mudiyadhu aama ama illa illai sari seri " +
+  "boss machi machan akka anna appa amma paati thambi thangachi " +
+  "romba konjam nalla nala innum ippo ippove appuram apram munnaadi pinnadi " +
+  "thaan than dhaan mattum kooda kuda pola maari madhiri mathiri " +
+  "kitta kita vida vara varaikkum varaikum nalaiku naalaikku inniku innaiku " +
+  "kaalai maalai iravu nyt night thoongu thoongiten thoongitten ezhundhuten " +
+  "saaptiya saptiya saapten sapten kuduthen kudutha kuduthutu eduthen eduthute " +
+  "poyiten poiten paathen pathen paaru paarunga paartha paatha " +
+  "ungal unga ungalukku namma namaku namakku avanga avar ivanga " +
+  "inga anga inga irukku athu adhu idhu ithu appadi ippadi " +
+  "aagum aachu aachaa aagiduchu aagattum venumna ketta ketkuren ketten " +
+  "kalyanam ponnu paiyan velai vela panam kaasu veedu kadai " +
+  "ennaikume eppavum eppadiyum yennaala unmaiya nijama correct ah " +
+  "pannidu panniruka pannirukken pannirukom pannirukanga"
+).split(/\s+/));
+
+const HINDI_LATIN_WORDS = new Set((
+  "hai hain ho kya kaise kyu kyun mujhe tum aap main mera meri mere " +
+  "nahi nahin haan acha achha theek shukriya namaste batao bolo chahiye " +
+  "karo karna karte kar raha raha hun hoon"
+).split(/\s+/));
+
+function classifyLatinLanguage(value, history = []) {
+  const words = value.toLowerCase().replace(/[^a-z0-9\s']/g, " ").split(/\s+/).filter(Boolean);
+  if (!words.length) return "auto";
+  let tamil = 0;
+  let hindi = 0;
+  for (const word of words) {
+    if (TAMIL_LATIN_WORDS.has(word)) tamil += 2;
+    else if (HINDI_LATIN_WORDS.has(word)) hindi += 2;
+    else if (/^(?:pann|soll|irukk|theriy|puriy|var|por|vandh|pon|eduth|kuduth|saapt|thoong|ket|paath|paar|venum|illa|aama)/.test(word)) tamil += 1;
+  }
+
+  // A clear Tamil phrase normally contains multiple Tamil function/content words.
+  if (tamil >= 2 && tamil > hindi) return "tanglish";
+  if (hindi >= 2 && hindi > tamil) return "hindi-latin";
+
+  // Preserve the user's established romanized language for short follow-ups.
+  const previousUser = [...history].reverse().find(item => item?.role === "user" && typeof item.content === "string");
+  if (words.length <= 3 && previousUser) {
+    const previous = previousUser.content;
+    if (/[a-z]/i.test(previous) && classifyLatinLanguage(previous, []) === "tanglish") return "tanglish";
+  }
+  return "english";
+}
+
+function getLanguageDirective(message, history = []) {
   const value = String(message || "").trim();
 
-  // Explicit scripts are reliable signals. Latin script is NOT proof of English:
-  // it may be Tanglish, romanized Hindi, another language, or mixed-language text.
   if (/[\u0B80-\u0BFF]/.test(value)) {
     return {
       mode: "tamil",
-      prompt: "CURRENT-TURN LANGUAGE OVERRIDE: The user's latest message is in Tamil script. Reply naturally in Tamil script, matching the user's tone. Do not switch to Hindi."
+      prompt: "CURRENT-TURN LANGUAGE OVERRIDE: The user's latest message is in Tamil script. Reply naturally in Tamil script, matching the user's tone. Do not switch to Hindi or English except for necessary technical terms."
     };
   }
 
@@ -88,12 +141,24 @@ function getLanguageDirective(message) {
     };
   }
 
+  const mode = classifyLatinLanguage(value, history);
+  if (mode === "tanglish") {
+    return {
+      mode,
+      prompt: "CURRENT-TURN LANGUAGE OVERRIDE: The user is speaking Tamil in Latin letters (Tanglish), not English. Reply in natural spoken Tamil written ONLY in Latin letters, matching their casual regional style. Do not answer in English. Understand spelling variation, omitted vowels, colloquial grammar, district slang and typos from context. Do not force formal textbook Tamil."
+    };
+  }
+  if (mode === "hindi-latin") {
+    return {
+      mode: "hindi",
+      prompt: "The user is writing Hindi in Latin letters. Reply in natural Hindi using Latin letters, matching their style."
+    };
+  }
   return {
-    mode: "auto",
-    prompt: "CURRENT-TURN LANGUAGE AND WRITING-STYLE INSTRUCTION: Identify the actual language(s) of the latest user message from meaning, grammar, word patterns, regional usage, slang, spelling variation, and conversation context. Do NOT assume Latin/English letters mean the user is speaking English. If the user writes Tamil using Latin letters (Tanglish), reply in natural spoken Tamil using Latin letters. If the user writes English, reply in English. If the user mixes languages, reply in the dominant language and preserve their writing style. Understand unfamiliar regional words and typos from context; if meaning is genuinely unclear, ask one short clarification in the user's style. Do not switch to Hindi unless the user is using Hindi or explicitly requests it. Keep the entire reply in the matching style."
+    mode: "english",
+    prompt: "The user's latest message is English. Reply in clear, natural English. If the message contains another language, follow the dominant language and the user's writing style."
   };
 }
-
 function getDeterministicReply(message, mode) {
   const value = String(message || "").trim().toLowerCase().replace(/[!?.,]+$/g, "").trim();
 
@@ -105,7 +170,7 @@ function getDeterministicReply(message, mode) {
     return "தெரியும் Boss! மன்னிக்கவும். இனிமேல் உங்களிடம் தமிழிலேயே பேசுகிறேன்.";
   }
 
-  if (mode === "tanglish" || mode === "auto") {
+  if (mode === "tanglish") {
     if (/^(vanakkam|vanakam|vanakkam boss|vanakam boss)$/.test(value)) return "Vanakkam boss! Eppadi irukkeenga?";
     if (/^(boss|bossu)$/.test(value)) return "Sollunga boss!";
     if (value.includes("tamil") && value.includes("english") &&
@@ -127,8 +192,14 @@ function hasLanguageMismatch(answer, mode) {
   if (!answer) return true;
   const hasTamilScript = /[\u0B80-\u0BFF]/.test(answer);
   const hasDevanagari = /[\u0900-\u097F]/.test(answer);
-  if (mode === "tanglish") return hasTamilScript || hasDevanagari;
-  if (mode === "auto") return hasDevanagari;
+  if (mode === "tanglish") {
+    if (hasTamilScript || hasDevanagari) return true;
+    const words = answer.toLowerCase().replace(/[^a-z\s']/g, " ").split(/\s+/).filter(Boolean);
+    const englishMarkers = words.filter(w => ["the","and","you","your","are","is","was","were","this","that","what","how","can","will","with","for","from","have","has","hello","good","morning","thank","thanks","please"].includes(w)).length;
+    const tamilMarkers = words.filter(w => TAMIL_LATIN_WORDS.has(w) || /^(pann|soll|irukk|theriy|puriy|var|por|vandh|pon|eduth|kuduth|saapt|thoong|ket|paath|paar)/.test(w)).length;
+    return englishMarkers >= 2 && tamilMarkers === 0;
+  }
+  if (mode === "english") return hasDevanagari;
   if (mode === "tamil") return !hasTamilScript || hasDevanagari;
   if (mode === "hindi") return hasDevanagari ? false : true;
   return hasDevanagari;
@@ -152,7 +223,7 @@ function corsHeaders(origin, allowedOrigins) {
 function json(data, status, headers) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { ...headers, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
+    headers: { ...headers, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-ADINFO-AI-Build": WORKER_BUILD }
   });
 }
 
@@ -214,7 +285,7 @@ export default {
     }
 
     const history = cleanMessages(body.messages, message);
-    const language = getLanguageDirective(message);
+    const language = getLanguageDirective(message, history.slice(0, -1));
     const deterministicReply = getDeterministicReply(message, language.mode);
     if (deterministicReply) {
       return json({ answer: deterministicReply }, 200, headers);
@@ -227,7 +298,7 @@ export default {
       let result = await env.AI.run(MODEL, {
         messages,
         max_tokens: 900,
-        temperature: 0.35
+        temperature: 0.1
       });
 
       let answer = typeof result?.response === "string"
@@ -245,7 +316,7 @@ export default {
             { role: "user", content: "LANGUAGE FORMAT ERROR. Rewrite your immediately previous answer with the same meaning, but obey this exact required language and script: " + language.prompt + " Return only the corrected answer." }
           ],
           max_tokens: 900,
-          temperature: 0.15
+          temperature: 0.1
         });
         answer = typeof result?.response === "string"
           ? result.response.trim()
