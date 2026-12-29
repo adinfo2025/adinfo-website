@@ -6,7 +6,7 @@
 // Language routing safeguards: script-aware detection, deterministic greetings, and one correction pass.
 
 const MODEL = "@cf/zai-org/glm-4.7-flash";
-const WORKER_BUILD = "adinfo-ai-tanglish-intent-repair-2026-12-29";
+const WORKER_BUILD = "adinfo-ai-clickable-passport-choice-2026-12-29";
 const SYSTEM_PROMPT = `You are ADINFO AI, a helpful, general-purpose conversational assistant for visitors to ADINFO ENTERPRISES in Andipatti, Theni, Tamil Nadu, India.
 
 CORE BEHAVIOUR
@@ -217,16 +217,16 @@ function getDeterministicReply(message, mode) {
 
   // A bare service name should be understood as an enquiry, not misclassified as a product.
   if (passportMention && !/(?:apply|application|pannanum|venum|vaanganum|edukka|edukkanum|renew|reissue|fresh)/.test(value)) {
-    if (mode === "tanglish") return "Passport pathi help venuma boss? **Fresh Passport-aa, Renewal-aa?** ADINFO-la guidance venumna WhatsApp: https://wa.me/919442546652";
-    if (mode === "tamil") return "Passport உதவி வேண்டுமா Boss? **புதிய Passport-ஆ, Renewal-ஆ?** ADINFO வழிகாட்டுதலுக்கு WhatsApp: https://wa.me/919442546652";
-    return "Do you need help with a passport? Is it a fresh passport or a renewal? For optional ADINFO guidance: https://wa.me/919442546652";
+    if (mode === "tanglish") return { answer: "Passport-ku help panren boss. Idhu first-time passport-aa, illa already passport irukkaa?", choices: [{ label: "Pudhu Passport", value: "Fresh Passport" }, { label: "Renewal", value: "Renewal" }] };
+    if (mode === "tamil") return { answer: "Passport விண்ணப்பிக்க உதவுகிறேன் Boss. இது முதல் Passport-ஆ, ஏற்கனவே Passport உள்ளதா?", choices: [{ label: "புதிய Passport", value: "Fresh Passport" }, { label: "Renewal", value: "Renewal" }] };
+    return { answer: "I can help with the passport process. Is this your first passport or a renewal?", choices: [{ label: "Fresh Passport", value: "Fresh Passport" }, { label: "Renewal", value: "Renewal" }] };
   }
 
-  // Compact passport guidance: official route first, then optional ADINFO assistance.
+  // Keep passport intake conversational: show tappable choices instead of dumping links and instructions.
   if (passportMention && /(?:apply|application|pannanum|venum|vaanganum|edukka|edukkanum|renew|reissue|fresh)/.test(value)) {
-    if (mode === "tanglish") return "Sari boss! India-la passport apply panna official portal:\nhttps://www.passportindia.gov.in/psp/Apply\n\n**Apply steps:**\n1. Register / Login panni Fresh Passport or Re-issue select pannunga.\n2. Form submit panni fee pay pannunga.\n3. PSK/POPSK appointment book panni original documents-oda neengale attend pannunga.\n\n**Documents:** DOB proof + current address proof. Exact list age/application type-ai poruthu maarum. Details: https://www.passportindia.gov.in/psp/GettingStarted\n\nTheni, Madurai Regional Passport Office jurisdiction-la varudhu. ADINFO form/appointment guidance venumna WhatsApp: https://wa.me/919442546652 (availability & charges team confirm pannum). OTP/password share pannaadheenga.\n\nIdhu first-time passport-aa, renewal-aa?";
-    if (mode === "tamil") return "சரி Boss! இந்திய Passport விண்ணப்பிக்க அதிகாரப்பூர்வ தளம்:\nhttps://www.passportindia.gov.in/psp/Apply\n\n**விண்ணப்பிக்கும் முறை:**\n1. Register/Login செய்து Fresh Passport அல்லது Re-issue தேர்வு செய்யவும்.\n2. படிவத்தைச் சமர்ப்பித்து கட்டணம் செலுத்தவும்.\n3. PSK/POPSK நேரத்தை முன்பதிவு செய்து அசல் ஆவணங்களுடன் நேரில் செல்லவும்.\n\n**ஆவணங்கள்:** பிறந்த தேதி மற்றும் தற்போதைய முகவரிச் சான்று. வயது/விண்ணப்ப வகையைப் பொறுத்து பட்டியல் மாறும். விவரம்: https://www.passportindia.gov.in/psp/GettingStarted\n\nதேனி, மதுரை Regional Passport Office வரம்பில் வருகிறது. ADINFO வழிகாட்டுதல் வேண்டுமெனில் WhatsApp: https://wa.me/919442546652 (சேவை/கட்டணத்தை குழு உறுதிப்படுத்தும்). OTP/கடவுச்சொல்லைப் பகிர வேண்டாம்.\n\nஇது முதல் Passport-ஆ, Renewal-ஆ?";
-    return "To apply for an Indian passport, use the official portal:\nhttps://www.passportindia.gov.in/psp/Apply\n\n**Steps:**\n1. Register/login and choose Fresh Passport or Re-issue.\n2. Submit the form and pay the fee.\n3. Book a PSK/POPSK appointment and attend in person with original documents.\n\n**Documents:** date-of-birth and current-address proof. The exact list depends on age and application type: https://www.passportindia.gov.in/psp/GettingStarted\n\nTheni falls under the Madurai Regional Passport Office. For optional ADINFO form/appointment guidance: https://wa.me/919442546652 (confirm availability and charges with the team). Never share OTPs or passwords.\n\nIs this your first passport or a renewal?";
+    if (mode === "tanglish") return { answer: "Sari boss! Passport apply panna help panren. Idhu unga first passport-aa, illa already passport irukkaa?", choices: [{ label: "Pudhu Passport", value: "Fresh Passport" }, { label: "Renewal", value: "Renewal" }] };
+    if (mode === "tamil") return { answer: "சரி Boss! Passport விண்ணப்பிக்க உதவுகிறேன். இது உங்களுடைய முதல் Passport-ஆ, அல்லது ஏற்கனவே Passport உள்ளதா?", choices: [{ label: "புதிய Passport", value: "Fresh Passport" }, { label: "Renewal", value: "Renewal" }] };
+    return { answer: "I can help you apply for a passport. Is this your first passport or a renewal?", choices: [{ label: "Fresh Passport", value: "Fresh Passport" }, { label: "Renewal", value: "Renewal" }] };
   }
 
   // Answer capability questions directly instead of falling back to a generic topic menu.
@@ -406,7 +406,7 @@ export default {
     const language = getLanguageDirective(message, history.slice(0, -1));
     const deterministicReply = getDeterministicReply(message, language.mode);
     if (deterministicReply) {
-      return json({ answer: deterministicReply }, 200, headers);
+      return json(typeof deterministicReply === "string" ? { answer: deterministicReply } : deterministicReply, 200, headers);
     }
     try {
       const messages = [
