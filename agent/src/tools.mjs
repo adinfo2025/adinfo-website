@@ -17,9 +17,9 @@ function meta(html, key) {
   for (const pattern of patterns) { const match=html.match(pattern); if(match) return decodeHtml(match[1]); }
   return "";
 }
-async function websiteAudit() {
+async function websiteAudit(fetchImpl = fetch) {
   const started = Date.now();
-  const response = await fetch(SITE_URL, { redirect:"manual", headers:{"User-Agent":"ADINFO-Agent-Site-Audit/1.0"} });
+  const response = await fetchImpl(SITE_URL, { redirect:"manual", headers:{"User-Agent":"ADINFO-Agent-Site-Audit/1.0"} });
   if (response.status >= 300 && response.status < 400) throw new Error("Website redirected; audit stopped rather than following an unverified destination.");
   if (!response.ok) throw new Error("ADINFO website returned HTTP " + response.status);
   const type = response.headers.get("content-type") || "";
@@ -56,9 +56,7 @@ async function draftContent(env, {goal,step}) {
 export function createAgentTools(env, fetchImpl = fetch) {
   return Object.freeze({
     website_audit: async () => {
-      const original = globalThis.fetch;
-      try { globalThis.fetch = fetchImpl; return await websiteAudit(); }
-      finally { globalThis.fetch = original; }
+      return await websiteAudit(fetchImpl);
     },
     draft_content: async ({goal,step}) => draftContent(env,{goal,step})
   });
