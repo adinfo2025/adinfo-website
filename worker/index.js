@@ -1,5 +1,7 @@
 import { planGoal } from "../agent/src/planner.mjs";
-import { approveStoredStep, createStoredTask, getStoredTask, isOwnerAuthorized, listStoredTasks, safeTaskId } from "../agent/src/store.mjs";
+import { executePlan } from "../agent/src/runner.mjs";
+import { createAgentTools } from "../agent/src/tools.mjs";
+import { approveStoredStep, createStoredTask, getStoredTask, isOwnerAuthorized, listStoredTasks, safeTaskId, saveExecutionResult } from "../agent/src/store.mjs";
 // ADINFO ENTERPRISES — Cloudflare Workers AI backend
 // Keep this source in sync with the deployed Worker.
 // Passport guidance and its regression test are deployed together.
@@ -472,7 +474,7 @@ export default {
     }
 
     const url = new URL(request.url);
-    const taskRoute = url.pathname.match(/^\/api\/agent\/tasks(?:\/([a-zA-Z0-9_-]{8,80})(?:\/approve)?)?$/);
+    const taskRoute = url.pathname.match(/^\/api\/agent\/tasks(?:\/([a-zA-Z0-9_-]{8,80})(?:\/(approve|run))?)?$/);
     const isTaskApi = url.pathname === "/api/agent/tasks" || Boolean(taskRoute);
     if (url.pathname !== "/api/ask" && url.pathname !== "/api/agent/plan" && !isTaskApi) {
       return json({ error: "Not found" }, 404, headers);
@@ -494,6 +496,20 @@ export default {
       if (taskRoute?.[1] && request.method === "GET" && !url.pathname.endsWith("/approve")) {
         const task = await getStoredTask(env.DB, safeTaskId(taskRoute[1]));
         return task ? json({ task }, 200, headers) : json({ error: "Task not found" }, 404, headers);
+      }
+      if (taskRoute?.[1] && taskRoute[2] === "run" && request.method === "POST") {
+        const task = await getStoredTask(env.DB, safeTaskId(taskRoute[1]));
+        if (!task) return json({ error: "Task not found" }, 404, headers);
+        if (["completed","cancelled"].includes(task.status)) return json({ error: "This task is already closed", task }, 409, headers);
+        if (!env.AI || typeof env.AI.run !== "function") return json({ error: "AI binding is not configured" }, 503, headers);
+        try {
+          const result = await executePlan({ taskId: task.id, goal: task.goal, plan: task.plan, approvals: task.approvals || {}, tools: createAgentTools(env) });
+          const saved = await saveExecutionResult(env.DB, task.id, result);
+          return json({ task: saved, execution: result.status, result }, 200, headers);
+        } catch (error) {
+          console.error("ADINFO_AGENT_EXECUTION_FAILED", { message: String(error?.message || error).slice(0, 240) });
+          return json({ error: "The task could not be executed safely." }, 500, headers);
+        }
       }
       if (taskRoute?.[1] && url.pathname.endsWith("/approve") && request.method === "POST") {
         let approvalBody;
