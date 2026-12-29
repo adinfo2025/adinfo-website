@@ -1,90 +1,22 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#171717">
-<title>ADINFO Agent | Owner Workspace</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171717"><title>ADINFO Agent | Owner Workspace</title>
 <style>
-:root{color-scheme:dark;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;background:#111;color:#f5f5f5}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 80% 0,#35200e 0,transparent 34%),#111}
-main{width:min(900px,100%);margin:auto;padding:24px 16px 56px}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:34px}
-.brand{font-weight:800;letter-spacing:.08em}.brand span{color:#ff9b32}
-a{color:#ffb15e;text-decoration:none}.eyebrow{font-size:12px;letter-spacing:.18em;color:#ffb15e;font-weight:700}
-h1{font-size:clamp(30px,7vw,46px);line-height:1.08;margin:12px 0}
-.lead{color:#b9b9b9;line-height:1.65;max-width:680px}
-.panel,.task{margin-top:18px;background:#1b1b1b;border:1px solid #39332d;border-radius:18px;padding:18px}
-label{display:block;font-size:13px;color:#ddd;margin:0 0 9px}
-input,textarea{width:100%;border:1px solid #49423a;border-radius:12px;background:#101010;color:#fff;padding:13px;font:inherit;line-height:1.5;outline:none;margin-bottom:14px}
-textarea{min-height:105px;resize:vertical}input:focus,textarea:focus{border-color:#ff9b32}
-button{border:0;border-radius:999px;background:#ff9b32;color:#171717;font-weight:800;padding:12px 18px;font:inherit;cursor:pointer}
-button.secondary{background:#302a24;color:#f6c18a;border:1px solid #59432d}
-button:disabled{opacity:.55;cursor:wait}
-.status{min-height:24px;color:#c9c9c9;font-size:13px;margin-top:12px;line-height:1.5}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.muted{color:#999;font-size:13px;line-height:1.5}
-.task h3{font-size:16px;margin:0 0 8px}.task p{color:#c4c4c4;font-size:14px;line-height:1.55}
-.step{padding:13px;border:1px solid #383838;border-radius:12px;margin:10px 0;background:#151515}
-.step h4{font-size:14px;margin:0 0 7px}.step p{margin:0 0 8px}
-.tag{display:inline-block;font-size:11px;border-radius:999px;padding:5px 9px;background:#243326;color:#9be0a5}
-.tag.approval{background:#3a2a18;color:#ffc17b}
-.section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:30px}
-.section-title h2{font-size:20px;margin:0}.empty{color:#999;padding:16px 0;font-size:14px}
-footer{margin-top:34px;color:#777;font-size:12px}
-@media(max-width:600px){.grid{grid-template-columns:1fr}header{margin-bottom:28px}}
-</style>
-</head>
-<body>
-<main>
-<header><div class="brand">AD<span>!</span>NFO ENTERPRISES</div><a href="/">Main website ↗</a></header>
-<div class="eyebrow">OWNER WORKSPACE · AGENT FOUNDATION</div>
-<h1>Tell ADINFO Agent what needs to get done.</h1>
-<p class="lead">Create a task, review its plan, and keep a task history. The Agent will not send, publish, purchase, submit, book, or share anything without your explicit approval. Actual execution remains disabled until a verified tool is connected.</p>
-<section class="panel">
-<div class="grid">
-<div><label for="token">Owner access token</label><input id="token" type="password" autocomplete="off" placeholder="Enter the private Worker token"></div>
-<div><label for="goal">Task goal — Tamil, Tanglish or English</label><textarea id="goal" maxlength="2000" placeholder="Example: Research demand for CCTV sales and service around Theni and prepare a business plan."></textarea></div>
-</div>
-<button id="create" type="button">Create and save task</button>
-<button id="refresh" class="secondary" type="button">Refresh task history</button>
-<div class="status" id="status" role="status" aria-live="polite">Your token stays only in this page's memory and is not saved in browser storage.</div>
-</section>
-<div class="section-title"><h2>Task history</h2><span class="muted" id="count"></span></div>
-<div id="tasks"><div class="empty">Enter your owner token and refresh to load saved tasks.</div></div>
-<footer>ADINFO ENTERPRISES · Andipatti, Theni, Tamil Nadu</footer>
-</main>
+:root{color-scheme:dark;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;background:#111;color:#f5f5f5}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 85% 0,#35200e 0,transparent 34%),#111}main{width:min(900px,100%);margin:auto;padding:24px 16px 56px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:34px}.brand{font-weight:800;letter-spacing:.08em}.brand span,.eyebrow{color:#ff9b32}a{color:#ffb15e;text-decoration:none}.eyebrow{font-size:11px;letter-spacing:.16em;font-weight:800}h1{font-size:clamp(30px,7vw,46px);line-height:1.1;margin:10px 0}.lead{color:#bbb;line-height:1.6;max-width:680px}.panel{margin-top:22px;background:#1b1b1b;border:1px solid #39332d;border-radius:16px;padding:16px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}label{display:block;font-size:13px;color:#ddd;margin-bottom:9px}input,textarea{width:100%;border:1px solid #49423a;border-radius:10px;background:#101010;color:#fff;padding:13px;font:inherit;outline:none}textarea{min-height:112px;resize:vertical;line-height:1.5}input:focus,textarea:focus{border-color:#ff9b32}.field{flex:1;min-width:220px}button{border:0;border-radius:999px;background:#ff9b32;color:#171717;font-weight:800;padding:12px 18px;font:inherit;cursor:pointer}button.secondary{background:#34302b;color:#eee;border:1px solid #554b40}button:disabled{opacity:.55;cursor:wait}.status{min-height:22px;color:#ccc;font-size:13px;margin-top:10px}.muted{color:#999;font-size:12px;line-height:1.55}.result{margin-top:16px}.task{border:1px solid #383838;border-radius:12px;padding:14px;margin:10px 0;background:#151515}.task h3{font-size:15px;margin:0 0 7px}.task p{font-size:13px;color:#bbb;line-height:1.5;margin:6px 0}.tag{display:inline-block;font-size:11px;border-radius:999px;padding:5px 9px;background:#243326;color:#9be0a5;margin-top:8px}.tag.warn{background:#3a2a18;color:#ffc17b}.hidden{display:none}.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:12px}.sectionhead h2{font-size:19px}footer{margin-top:30px;color:#777;font-size:12px}
+</style></head><body><main>
+<header><div class="brand">AD<span>!</span>NFO ENTERPRISES</div><a href="/">Main website ↗</a></header><div class="eyebrow">OWNER WORKSPACE · ADINFO AGENT</div><h1>Give the work. Track the progress.</h1>
+<p class="lead">Create a task in Tamil, Tanglish or English. The Agent prepares an ordered plan. Owner task history and approvals are available when secure storage is configured. External actions remain disabled until a verified tool is connected.</p>
+<section class="panel"><label for="goal">What should ADINFO Agent work on?</label><textarea id="goal" maxlength="2000" placeholder="Example: Research demand for CCTV sales and service around Theni and prepare a business growth plan."></textarea><div class="row"><button id="create">Create task</button><button class="secondary" id="planOnly">Preview plan only</button></div><div class="status" id="status" role="status" aria-live="polite"></div><div class="result hidden" id="preview"><h2 id="summary"></h2><div id="steps"></div><p class="muted">A plan is not proof of execution. No message, purchase, booking, submission, publication or external change is made here.</p></div></section>
+<section class="panel"><div class="sectionhead"><h2>Owner access</h2><span class="muted">Token stays only in this open page</span></div><label for="token">Owner access token</label><div class="row"><div class="field"><input id="token" type="password" autocomplete="off" placeholder="Enter AGENT_OWNER_TOKEN"></div><button class="secondary" id="load">Load task history</button></div><p class="muted">Do not share this token. It is not saved in browser storage. If you have not configured it in Cloudflare, owner APIs will reject access.</p><div id="historyStatus" class="status"></div><div id="history"></div></section>
+<footer>ADINFO ENTERPRISES · Andipatti, Theni, Tamil Nadu</footer></main>
 <script>
-const endpoint='https://adinfo-ai-assistant.adinfo2025.workers.dev/api/agent/tasks';
-const tokenInput=document.getElementById('token'),goalInput=document.getElementById('goal');
-const statusBox=document.getElementById('status'),tasksBox=document.getElementById('tasks');
-const countBox=document.getElementById('count'),createButton=document.getElementById('create'),refreshButton=document.getElementById('refresh');
-function authHeaders(){const token=tokenInput.value.trim();if(!token)throw new Error('Owner token-ai enter pannunga.');return {'Authorization':'Bearer '+token,'Content-Type':'application/json'};}
-function el(tag,cls,text){const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;}
-async function api(url,options={}){const response=await fetch(url,{...options,headers:{...authHeaders(),...(options.headers||{})},cache:'no-store'});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Request failed ('+response.status+')');return data;}
-function renderTasks(items){
- tasksBox.replaceChildren();countBox.textContent=items.length+' saved';
- if(!items.length){tasksBox.append(el('div','empty','No saved tasks yet.'));return;}
- for(const task of items){
-  const card=el('article','task');card.append(el('h3','',task.goal),el('p','muted','Status: '+task.status+' · Updated: '+new Date(task.updatedAt).toLocaleString()));
-  if(task.summary)card.append(el('p','',task.summary));
-  for(const step of (task.plan?.steps||[])){
-   const box=el('div','step');box.append(el('h4','',step.title),el('p','',step.detail));
-   const approved=task.approvals?.[step.id]===true;
-   const tag=el('span',step.requiresApproval?'tag approval':'tag',step.requiresApproval?(approved?'Owner approved':'Approval required'):'Planning / read-only');box.append(tag);
-   if(step.requiresApproval&&!approved){
-    const approve=el('button','secondary','Approve this step');approve.type='button';
-    approve.addEventListener('click',async()=>{approve.disabled=true;try{await api(endpoint+'/'+encodeURIComponent(task.id)+'/approve',{method:'POST',body:JSON.stringify({stepId:step.id})});statusBox.textContent='Approval recorded. Execution is still disabled until a real tool is connected.';await loadTasks();}catch(e){statusBox.textContent=e.message;approve.disabled=false;}});
-    box.append(document.createTextNode(' '),approve);
-   }
-   card.append(box);
-  }
-  if(task.error)card.append(el('p','muted','Note: '+task.error));
-  tasksBox.append(card);
- }
-}
-async function loadTasks(){refreshButton.disabled=true;try{const data=await api(endpoint);renderTasks(data.tasks||[]);statusBox.textContent='Task history loaded.';}catch(e){statusBox.textContent=e.message;tasksBox.replaceChildren(el('div','empty',e.message));}finally{refreshButton.disabled=false;}}
-createButton.addEventListener('click',async()=>{const goal=goalInput.value.trim();if(!goal){statusBox.textContent='Task goal-ai enter pannunga.';goalInput.focus();return;}createButton.disabled=true;statusBox.textContent='Plan prepare panni save pannuren…';try{const data=await api(endpoint,{method:'POST',body:JSON.stringify({goal})});goalInput.value='';statusBox.textContent='Task saved. External action edhuvum execute pannala.';await loadTasks();}catch(e){statusBox.textContent=e.message;}finally{createButton.disabled=false;}});
-refreshButton.addEventListener('click',loadTasks);
-</script>
-</body>
-</html>
+const API='https://adinfo-ai-assistant.adinfo2025.workers.dev/api/agent';const $=id=>document.getElementById(id);
+function auth(){return {'Content-Type':'application/json','Authorization':'Bearer '+$('token').value.trim()}}
+async function request(path,options={}){const res=await fetch(API+path,{...options,cache:'no-store'});const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||'Request failed ('+res.status+')');return data}
+function showPlan(plan){$('summary').textContent=plan.summary;$('steps').replaceChildren();for(const step of plan.steps){const card=document.createElement('article');card.className='task';const h=document.createElement('h3');h.textContent=step.title;const p=document.createElement('p');p.textContent=step.detail;const tag=document.createElement('span');tag.className=step.requiresApproval?'tag warn':'tag';tag.textContent=step.requiresApproval?'Owner approval required':'Read-only / planning';card.append(h,p,tag);$('steps').append(card)}$('preview').classList.remove('hidden')}
+async function prepare(){const goal=$('goal').value.trim();if(!goal)throw new Error('First, describe the work.');$('status').textContent='Preparing the task plan…';const data=await request('/plan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({goal})});showPlan(data.plan);return goal}
+$('planOnly').onclick=async()=>{try{await prepare();$('status').textContent='Preview ready. Not saved or executed.'}catch(e){$('status').textContent=e.message}};
+$('create').onclick=async()=>{try{const goal=await prepare();$('status').textContent='Saving task to owner history…';const data=await request('/tasks',{method:'POST',headers:auth(),body:JSON.stringify({goal})});$('status').textContent='Task saved. ID: '+data.task.id+' · Execution: not started.';await loadHistory()}catch(e){$('status').textContent=e.message}};
+async function loadHistory(){if(!$('token').value.trim()){$('historyStatus').textContent='Enter the owner token first.';return}$('historyStatus').textContent='Loading…';try{const data=await request('/tasks',{headers:auth()});renderTasks(data.tasks||[]);$('historyStatus').textContent=(data.tasks||[]).length+' saved task(s).'}catch(e){$('historyStatus').textContent=e.message}}
+function renderTasks(tasks){$('history').replaceChildren();for(const task of tasks){const card=document.createElement('article');card.className='task';const h=document.createElement('h3');h.textContent=task.goal;const meta=document.createElement('p');meta.textContent='Status: '+task.status+' · Updated: '+task.updatedAt;const id=document.createElement('p');id.className='muted';id.textContent='Task ID: '+task.id;card.append(h,meta,id);for(const step of (task.plan.steps||[])){const row=document.createElement('p');row.textContent=step.title+' — '+(task.approvals?.[step.id]?'Approved':step.requiresApproval?'Approval pending':'Plan only');card.append(row);if(step.requiresApproval&&!task.approvals?.[step.id]){const b=document.createElement('button');b.className='secondary';b.textContent='Approve this step';b.onclick=async()=>{b.disabled=true;try{await request('/tasks/'+encodeURIComponent(task.id)+'/approve',{method:'POST',headers:auth(),body:JSON.stringify({stepId:step.id})});$('historyStatus').textContent='Approval recorded. Execution is still disabled; no external action was taken.';await loadHistory()}catch(e){$('historyStatus').textContent=e.message;b.disabled=false}};card.append(b)}}$('history').append(card)}}
+$('load').onclick=loadHistory;
+</script></body></html>
