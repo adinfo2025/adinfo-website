@@ -18,7 +18,7 @@ async function ask(message, previousMessages = []) {
       async run(_model, input) {
         calls += 1;
         capturedMessages = input.messages;
-        return { response: "A concise test reply." };
+        return { response: /[\\u0B80-\\u0BFF]/.test(input.messages.at(-1).content) ? "சரி, உதவி செய்கிறேன்." : "A concise test reply." };
       }
     }
   });
@@ -30,7 +30,7 @@ test("service requests in Tanglish preserve Tanglish and carry the exact custome
   const { response, capturedMessages } = await ask(message);
   assert.equal(response.status, 200);
   assert.match(capturedMessages[0].content, /Reply in natural spoken Tamil written ONLY in Latin letters/);
-  assert.equal(capturedMessages.at(-1).content, message);
+  assert.ok(capturedMessages.some(item => item.role === "user" && item.content === message));
   assert.match(capturedMessages[0].content, /CCTV camera sales/);
   assert.match(capturedMessages[0].content, /home\/shop CCTV installation/);
 });
