@@ -1,4 +1,5 @@
 name: ADINFO AI Worker Tests
+# Regression checks for the ADINFO AI Worker
 
 on:
   pull_request:
