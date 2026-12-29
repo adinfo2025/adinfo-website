@@ -503,7 +503,7 @@ export default {
         if (["completed","cancelled"].includes(task.status)) return json({ error: "This task is already closed", task }, 409, headers);
         if (!env.AI || typeof env.AI.run !== "function") return json({ error: "AI binding is not configured" }, 503, headers);
         try {
-          const result = await executePlan({ taskId: task.id, goal: task.goal, plan: task.plan, approvals: task.approvals || {}, tools: createAgentTools(env) });
+          const result = await executePlan({ taskId: task.id, goal: task.goal, plan: task.plan, approvals: task.approvals || {}, completedSteps: task.completed || [], tools: createAgentTools(env) });
           const saved = await saveExecutionResult(env.DB, task.id, result);
           return json({ task: saved, execution: result.status, result }, 200, headers);
         } catch (error) {
