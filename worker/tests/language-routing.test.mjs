@@ -54,7 +54,7 @@ test("plain English remains English", async () => {
 
 test("Tamil-script input retains Tamil-script instruction", async () => {
   const { capturedMessages } = await ask("தமிழில் இதை விளக்குங்கள்");
-  assert.match(capturedMessages[0].content, /latest user message is in Tamil script/);
+  assert.match(capturedMessages[0].content, /user's latest message is in Tamil script/);
 });
 
 test("Worker replies use stable low-temperature generation and expose build version", async () => {
