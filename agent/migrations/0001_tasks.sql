@@ -3,7 +3,7 @@ PRAGMA foreign_keys = ON;
 CREATE TABLE IF NOT EXISTS agent_tasks (
   id TEXT PRIMARY KEY,
   goal TEXT NOT NULL CHECK(length(goal) <= 2000),
-  status TEXT NOT NULL CHECK(status IN ('queued','planning','waiting_approval','running','completed','failed','cancelled')),
+  status TEXT NOT NULL CHECK(status IN ('queued','planned','planning','waiting_approval','approved_not_executed','running','completed','failed','cancelled')),
   summary TEXT NOT NULL DEFAULT '',
   plan_json TEXT NOT NULL DEFAULT '{}',
   approvals_json TEXT NOT NULL DEFAULT '{}',
