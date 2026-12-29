@@ -42,3 +42,39 @@ Build an owner-grade assistant that can understand a goal, plan work, use approv
 ## Deployment gate
 
 Do not bind new production resources or change the existing chatbot deployment until D1/Queues/owner authentication choices and Cloudflare account capabilities are verified. The old website chatbot remains isolated while this agent foundation is tested.
+
+## Implemented execution milestone
+
+The owner workspace now has a real execution endpoint: `POST /api/agent/tasks/:id/run`.
+
+Registered tools in `src/tools.mjs`:
+- `website_audit`: read-only fetch of the fixed ADINFO homepage. It reports HTTP status, title, description, canonical URL, H1 count, image alt coverage, internal-link count and response time. Redirects are not followed.
+- `draft_content`: uses Workers AI to prepare an unpublished draft. The result is stored with an explicit note that it has not been sent or published.
+
+The runner only calls registered tools. Unsupported research actions are blocked and recorded; they are not represented as completed. Consequential actions still require approval and remain blocked until a real, permission-scoped executor is connected. Retries skip steps already recorded as completed.
+
+## Cloudflare owner setup required
+
+The repository intentionally does not contain a database ID or owner secret. To enable persistent task history and the owner dashboard:
+
+1. Create a D1 database from the repository environment:
+   `npx wrangler d1 create adinfo-agent-db`
+2. Add the returned database ID to `wrangler.toml`:
+   ```toml
+   [[d1_databases]]
+   binding = "DB"
+   database_name = "adinfo-agent-db"
+   database_id = "PASTE_THE_ID_RETURNED_BY_WRANGLER"
+   migrations_dir = "agent/migrations"
+   ```
+3. Apply the schema:
+   `npx wrangler d1 migrations apply adinfo-agent-db --remote`
+4. Create a long random owner token and set it as a Worker secret:
+   `npx wrangler secret put AGENT_OWNER_TOKEN`
+5. Ensure GitHub Actions has `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets with Worker deployment permission, then deploy.
+
+Never put the owner token or database credentials in Git, website HTML, or browser storage. The Agent UI accepts the owner token only in the open page session.
+
+## Current capability boundary
+
+This is a functioning first execution milestone, not yet a full Muse-class agent. Live general web search, external app/browser control, email/message sending, scheduling and background jobs are not connected. Add those only through explicit provider/tool adapters, with least-privilege credentials and approval gates. A market-demand task that needs live search must remain blocked until a search provider is configured; Workers AI drafting is not a substitute for live research.
