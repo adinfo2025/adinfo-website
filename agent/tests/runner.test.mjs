@@ -73,3 +73,19 @@ test("invalid plans are rejected before any tool can run", async () => {
   }), /valid plan/);
   assert.equal(calls, 0);
 });
+
+test("task retries skip previously completed steps",async()=>{
+  let calls=0;
+  const result=await executePlan({
+    taskId:"task-retry",goal:"Create a draft",plan:{steps:[
+      {id:"step-1",title:"Audit",detail:"Audit site",action:"website_audit"},
+      {id:"step-2",title:"Draft",detail:"Draft report",action:"draft_content"}
+    ]},
+    completedSteps:[{stepId:"step-1",action:"website_audit",result:"Already done"}],
+    tools:{website_audit:async()=>{calls++;return "duplicate";},draft_content:async()=>{calls++;return "draft ready";}},
+    now:fixedNow
+  });
+  assert.equal(result.status,"completed");
+  assert.equal(calls,1);
+  assert.equal(result.completed[0].stepId,"step-2");
+});
