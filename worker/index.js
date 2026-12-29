@@ -263,6 +263,37 @@ function getDeterministicReply(message, mode) {
     return { answer: minor ? "What is the minor applicant's age?" : "Does the adult applicant have Aadhaar?", choices: minor ? [{ label: "0–4 years", value: "Applicant age 0 to 4" }, { label: "5–17 years", value: "Applicant age 5 to 17" }] : [{ label: "Aadhaar available", value: "Aadhaar available" }, { label: "No Aadhaar", value: "No Aadhaar" }] };
   }
 
+  // Continue every Passport intake choice with a clear next question; never request document numbers in chat.
+  if (/^applicant age (?:0 to 4|5 to 17)$/.test(value)) {
+    const age = value.endsWith("0 to 4") ? "0–4" : "5–17";
+    if (mode === "tanglish") return `Sari boss. Applicant age group ${age}. Parent/guardian passport irukka? Passport number, Aadhaar number, OTP edhuvum inga share panna vendam.`;
+    if (mode === "tamil") return `சரி Boss. விண்ணப்பிப்பவரின் வயது ${age}. பெற்றோர்/பாதுகாவலரிடம் Passport உள்ளதா? Passport எண், Aadhaar எண், OTP எதையும் இங்கே பகிர வேண்டாம்.`;
+    return `Thanks. The applicant is in the ${age} age group. Does a parent or legal guardian hold a passport? Please do not share passport or Aadhaar numbers, or any OTP here.`;
+  }
+
+  if (/^(?:aadhaar available|no aadhaar)$/.test(value)) {
+    if (value === "aadhaar available") {
+      if (mode === "tanglish") return "Sari boss. Aadhaar number inga anuppa vendam. Aadhaar-la irukkura name, date of birth details unga other records-oda match aagudha?";
+      if (mode === "tamil") return "சரி Boss. Aadhaar எண்ணை இங்கே அனுப்ப வேண்டாம். Aadhaar-ல் உள்ள பெயர், பிறந்த தேதி மற்ற ஆவணங்களுடன் பொருந்துகிறதா?";
+      return "Thanks. Please do not send your Aadhaar number here. Do the name and date-of-birth details on it match your other records?";
+    }
+    if (mode === "tanglish") return "Parava illa boss. Aadhaar illadhadhu mattum vechu eligibility decide panna mudiyadhu. Passport Seva official document list-la unga situation-ku accepted proof irukka-nu check pannalaam. Vera accepted photo ID/address proof irukka?";
+    if (mode === "tamil") return "பரவாயில்லை Boss. Aadhaar இல்லை என்பதைக் கொண்டு மட்டும் தகுதியை முடிவு செய்ய முடியாது. Passport Seva அதிகாரப்பூர்வ ஆவணப் பட்டியலில் உங்கள் நிலைக்கு ஏற்ற சான்று உள்ளதா என்று பார்க்கலாம். வேறு ஏற்றுக்கொள்ளப்படும் புகைப்பட அடையாளம்/முகவரிச் சான்று உள்ளதா?";
+    return "That's okay. Aadhaar alone does not determine eligibility. We should check the official Passport Seva document list for your situation. Do you have another accepted photo ID or address proof?";
+  }
+
+  if (/^passport expired$/.test(value)) {
+    if (mode === "tanglish") return "Sari boss. Old passport eppo expire aachu? Month and year mattum sollunga; passport number/photo inga share panna vendam.";
+    if (mode === "tamil") return "சரி Boss. பழைய Passport எப்போது காலாவதியானது? மாதம், ஆண்டு மட்டும் சொல்லுங்கள்; Passport எண் அல்லது புகைப்படத்தை இங்கே பகிர வேண்டாம்.";
+    return "When did the old passport expire? Please share only the month and year, not the passport number or a document photo.";
+  }
+
+  if (/^passport still valid$/.test(value)) {
+    if (mode === "tanglish") return "Sari boss. Reissue yen thevai? Passport pages mudinjiducha, personal details change pannanuma, illa passport damage aayiducha?";
+    if (mode === "tamil") return "சரி Boss. மீண்டும் Passport பெறுவதற்கான காரணம் என்ன? பக்கங்கள் முடிந்துவிட்டதா, தனிப்பட்ட விவரங்களை மாற்ற வேண்டுமா, அல்லது Passport சேதமடைந்ததா?";
+    return "What is the reason for reissue: pages exhausted, a change to personal details, or a damaged passport?";
+  }
+
   // A bare service name should be understood as an enquiry, not misclassified as a product.
   if (passportMention && !/(?:apply|application|pannanum|venum|vaanganum|edukka|edukkanum|renew|reissue|fresh)/.test(value)) {
     if (mode === "tanglish") return { answer: "Passport-ku help panren boss. Idhu first-time passport-aa, illa already passport irukkaa?", choices: [{ label: "Pudhu Passport", value: "Fresh Passport" }, { label: "Renewal", value: "Renewal" }] };
