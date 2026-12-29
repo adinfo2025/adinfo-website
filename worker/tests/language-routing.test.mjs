@@ -48,17 +48,19 @@ test("short follow-up preserves the previous Tanglish language", async () => {
 });
 
 test("explicit Tanglish request to speak Tamil is honored in the same script", async () => {
-  const { response, capturedMessages } = await ask("Ye kitta tamila pesu");
+  const { response } = await ask("Ye kitta tamila pesu");
+  const data = await response.json();
   assert.equal(response.status, 200);
-  assert.match(capturedMessages[0].content, /EXPLICIT LANGUAGE REQUEST/);
-  assert.match(capturedMessages[0].content, /Latin letters \(Tanglish\)/);
+  assert.match(data.answer, /Inime unga kitta Tamil-la dhaan pesuven/);
+  assert.match(data.answer, /Tanglish-layum/);
 });
 
 test("complaint about an English reply switches back to Tanglish", async () => {
-  const { response, capturedMessages } = await ask("Ethave english la solra");
+  const { response } = await ask("Ethave english la solra");
+  const data = await response.json();
   assert.equal(response.status, 200);
-  assert.match(capturedMessages[0].content, /LANGUAGE CORRECTION/);
-  assert.match(capturedMessages[0].content, /Do not reply in English/);
+  assert.match(data.answer, /Mannichidunga boss/);
+  assert.match(data.answer, /Ini neenga pesura style-laye Tamil-la reply panren/);
 });
 
 test("plain English remains English", async () => {
@@ -118,17 +120,3 @@ test("AI inference exceptions return a safe error without exposing internals", a
   assert.doesNotMatch(JSON.stringify(data), /private provider diagnostic/);
 });
 
-
-test("explicit request to speak Tamil overrides Tanglish input and returns Tamil script", async () => {
-  const { response, capturedMessages } = await ask("Ye kitta tamila pesu");
-  assert.equal(response.status, 200);
-  assert.match(capturedMessages[0].content, /EXPLICIT LANGUAGE REQUEST: The user asked you to speak Tamil/);
-});
-
-test("complaint about replying in English gets a Tamil-script correction", async () => {
-  const { response } = await ask("Ethave english la solra");
-  const data = await response.json();
-  assert.equal(response.status, 200);
-  assert.match(data.answer, /[\\u0B80-\\u0BFF]/);
-  assert.match(data.answer, /மன்னிக்கவும்/);
-});
