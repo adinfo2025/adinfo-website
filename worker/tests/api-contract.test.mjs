@@ -36,7 +36,8 @@ test("unknown API paths return a structured 404", async () => {
 });
 
 test("GET requests to the chat endpoint are rejected", async () => {
-  const response = await worker.fetch(request("/api/ask", { method: "GET", body: undefined }), { AI });
+  const getRequest = new Request("https://worker.example/api/ask", { method: "GET", headers: { Origin: ORIGIN } });
+  const response = await worker.fetch(getRequest, { AI });
   assert.equal(response.status, 405);
   assert.deepEqual(await response.json(), { error: "Method not allowed" });
 });
