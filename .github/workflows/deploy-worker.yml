@@ -37,6 +37,8 @@ jobs:
         run: node --check agent/src/runner.mjs
       - name: Validate ADINFO Agent store
         run: node --check agent/src/store.mjs
+      - name: Validate ADINFO Agent tools
+        run: node --check agent/src/tools.mjs
 
       - name: Run Worker and Agent regression tests
         run: node --test worker/tests/*.test.mjs agent/tests/*.test.mjs
