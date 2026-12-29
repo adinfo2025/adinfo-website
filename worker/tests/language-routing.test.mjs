@@ -75,7 +75,7 @@ test("Tamil-script input retains Tamil-script instruction", async () => {
 
 test("Worker replies use stable low-temperature generation and expose build version", async () => {
   const { response, runOptions } = await ask("Please explain how a computer works.");
-  assert.equal(response.headers.get("X-ADINFO-AI-Build"), "adinfo-ai-persistent-language-and-document-safety-2026-12-29");
+  assert.equal(response.headers.get("X-ADINFO-AI-Build"), "adinfo-ai-natural-tanglish-and-on-site-fallback-2026-12-29");
   assert.equal(runOptions[0].temperature, 0.1);
 });
 
@@ -93,6 +93,42 @@ test("thank-you messages receive a deterministic reply without calling AI", asyn
   assert.equal(calls, 0);
 });
 
+
+test("THAMBI greeting gets a natural Tanglish response without AI inference", async () => {
+  let calls = 0;
+  const message = "THAMBI";
+  const request = new Request("https://worker.example/api/ask", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Origin: "https://www.adinfo.in" },
+    body: JSON.stringify({ message, messages: [{ role: "user", content: message }] })
+  });
+  const response = await worker.fetch(request, { AI: { async run() { calls += 1; throw new Error("must not run"); } } });
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(data.answer, "Sollunga thambi! Enna vishayam pesalaam?");
+  assert.equal(calls, 0);
+});
+
+test("awkward Eppovum greeting correction is explained naturally in Tanglish", async () => {
+  let calls = 0;
+  const message = "Eppovum nalla irukku? ENNATHU";
+  const request = new Request("https://worker.example/api/ask", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Origin: "https://www.adinfo.in" },
+    body: JSON.stringify({ message, messages: [
+      { role: "user", content: "THAMBI" },
+      { role: "assistant", content: "Sollunga thambi! Enna vishayam pesalaam?" },
+      { role: "user", content: message }
+    ] })
+  });
+  const response = await worker.fetch(request, { AI: { async run() { calls += 1; throw new Error("must not run"); } } });
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.match(data.answer, /sariyana vaakkiyam illa/);
+  assert.match(data.answer, /Eppadi irukkeenga/);
+  assert.equal(calls, 0);
+});
+
 test("GLM/OpenAI-compatible choice content is extracted", async () => {
   const request = new Request("https://worker.example/api/ask", {
     method: "POST",
@@ -107,7 +143,7 @@ test("GLM/OpenAI-compatible choice content is extracted", async () => {
   assert.equal(data.answer, "Gravity attracts objects with mass.");
 });
 
-test("AI inference exceptions return a safe error without exposing internals", async () => {
+test("AI inference exceptions keep the visitor in chat with a language-matched fallback", async () => {
   const request = new Request("https://worker.example/api/ask", {
     method: "POST",
     headers: { "Content-Type": "application/json", Origin: "https://www.adinfo.in" },
@@ -115,8 +151,9 @@ test("AI inference exceptions return a safe error without exposing internals", a
   });
   const response = await worker.fetch(request, { AI: { async run() { throw new Error("private provider diagnostic"); } } });
   const data = await response.json();
-  assert.equal(response.status, 502);
-  assert.equal(data.error, "AI service is temporarily unavailable");
+  assert.equal(response.status, 200);
+  assert.equal(data.temporary, true);
+  assert.match(data.answer, /temporarily unavailable/);
   assert.doesNotMatch(JSON.stringify(data), /private provider diagnostic/);
 });
 
