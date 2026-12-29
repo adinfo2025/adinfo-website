@@ -7,6 +7,7 @@ on:
     paths:
       - "worker/**"
       - "worker/tests/**"
+      - "agent/**"
       - "wrangler.toml"
       - ".github/workflows/deploy-worker.yml"
   workflow_dispatch:
@@ -28,8 +29,11 @@ jobs:
       - name: Validate Worker source syntax
         run: node --check worker/index.js
 
-      - name: Run free Worker regression tests
-        run: node --test worker/tests/*.test.mjs
+      - name: Validate ADINFO Agent core
+        run: node --check agent/src/core.mjs
+
+      - name: Run Worker and Agent regression tests
+        run: node --test worker/tests/*.test.mjs agent/tests/*.test.mjs
 
       - name: Deploy Cloudflare Worker
         uses: cloudflare/wrangler-action@v4
