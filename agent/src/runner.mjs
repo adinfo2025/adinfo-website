@@ -81,7 +81,7 @@ export async function executePlan({
         step: Object.freeze(normalized)
       }));
       const result = clean(typeof output === "string" ? output : output?.summary, 500);
-      completed.push({ stepId: normalized.id, action: normalized.action, result });
+      completed.push({ stepId: normalized.id, action: normalized.action, result, evidence: output?.evidence || null, verification: clean(output?.verification, 500) });
       audit.push(auditEntry("completed", normalized, now(), result));
     } catch (error) {
       const message = clean(error?.message || "Tool execution failed", 240);
