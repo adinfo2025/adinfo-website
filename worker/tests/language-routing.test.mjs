@@ -75,7 +75,7 @@ test("Tamil-script input retains Tamil-script instruction", async () => {
 
 test("Worker replies use stable low-temperature generation and expose build version", async () => {
   const { response, runOptions } = await ask("Please explain how a computer works.");
-  assert.equal(response.headers.get("X-ADINFO-AI-Build"), "adinfo-ai-tanglish-detection-2026-12-29");
+  assert.equal(response.headers.get("X-ADINFO-AI-Build"), "adinfo-ai-passport-guidance-2026-12-29");
   assert.equal(runOptions[0].temperature, 0.1);
 });
 
@@ -161,6 +161,25 @@ test("Tamil Nadu income certificate requests get useful guidance without model i
   assert.match(data.answer, /TN e-Sevai/);
   assert.match(data.answer, /documents/);
   assert.match(data.answer, /online-la apply panna steps venuma/);
+  assert.equal(calls, 0);
+});
+
+test("passport requests get official India guidance and optional ADINFO contact without model inference", async () => {
+  let calls = 0;
+  const message = "ENAKKU PASSPORT APPLY PANNANUM";
+  const request = new Request("https://worker.example/api/ask", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Origin: "https://www.adinfo.in" },
+    body: JSON.stringify({ message, messages: [{ role: "user", content: message }] })
+  });
+  const response = await worker.fetch(request, { AI: { async run() { calls += 1; throw new Error("must not run"); } } });
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.match(data.answer, /passportindia\.gov\.in\/psp\/Apply/);
+  assert.match(data.answer, /DOB proof/);
+  assert.match(data.answer, /Madurai Regional Passport Office/);
+  assert.match(data.answer, /wa\.me\/919442546652/);
+  assert.match(data.answer, /OTP\/password/);
   assert.equal(calls, 0);
 });
 
