@@ -120,3 +120,17 @@ test("AI inference exceptions return a safe error without exposing internals", a
   assert.doesNotMatch(JSON.stringify(data), /private provider diagnostic/);
 });
 
+
+test("capability questions get a direct Tanglish answer instead of a generic topic prompt", async () => {
+  const { response, capturedMessages } = await ask("Unakku enna theriyum?", [
+    { role: "user", content: "Ye kitta tamila pesu" },
+    { role: "assistant", content: "Sari boss. Inime unga kitta Tamil-la dhaan pesuven." },
+    { role: "user", content: "Ethave english la solra" },
+    { role: "assistant", content: "Mannichidunga boss. Ini Tanglish-la pesuren." }
+  ]);
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.match(data.answer, /Enakku neraya vishayangal theriyum boss/);
+  assert.match(data.answer, /theriyadha vishayam-na guess pannaama/);
+  assert.equal(capturedMessages, undefined, "the direct answer should not call the AI model");
+});
