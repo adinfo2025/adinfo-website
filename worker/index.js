@@ -8,7 +8,7 @@ import { approveStoredStep, createStoredTask, getStoredTask, isOwnerAuthorized, 
 // Language routing safeguards: script-aware detection, deterministic greetings, and one correction pass.
 
 const MODEL = "@cf/zai-org/glm-4.7-flash";
-const WORKER_BUILD = "adinfo-ai-persistent-language-and-document-safety-2026-12-29";
+const WORKER_BUILD = "adinfo-ai-natural-tanglish-and-on-site-fallback-2026-12-29";
 const SYSTEM_PROMPT = `You are ADINFO AI, a helpful, general-purpose conversational assistant for visitors to ADINFO ENTERPRISES in Andipatti, Theni, Tamil Nadu, India.
 
 CORE BEHAVIOUR
@@ -244,6 +244,20 @@ function getDeterministicReply(message, mode) {
 
   // Recognize common spoken/phonetic misspellings of "passport" in Tanglish.
   const passportMention = /\b(?:passport|passp[o]?rt|pa[o]?s?po(?:r|re|ery|rt)|pa[o]?po(?:r|re|ery|rt))\b/.test(value);
+
+  // Natural response when the visitor addresses ADINFO as "thambi".
+  if (/^(?:thambi|thamb[iy]|thambi boss|thambi da)$/.test(value)) {
+    if (mode === "tanglish") return "Sollunga thambi! Enna vishayam pesalaam?";
+    if (mode === "tamil") return "சொல்லுங்கள் தம்பி! என்ன விஷயம் பேசலாம்?";
+    return "Sure, thambi! What would you like to talk about?";
+  }
+
+  // Correct the awkward phrase from the earlier greeting instead of asking the model to interpret it.
+  if (/^(?:eppovum|eppavum|eppozhudhum) nalla irukku(?: enna| ennathu)?$/.test(value) || /^(?:eppovum|eppavum) nalla irukku ennathu$/.test(value)) {
+    if (mode === "tanglish") return "Mannichidunga thambi. \"Eppovum nalla irukku\" nu naan sonnadhu sariyana vaakkiyam illa. Naan \"Eppadi irukkeenga?\" nu dhaan kekkanum. Adhu en thappu.";
+    if (mode === "tamil") return "மன்னிக்கவும் தம்பி. “எப்போதும் நல்லா இருக்கு” என்று நான் சொன்னது சரியான வாக்கியம் இல்லை. “எப்படி இருக்கிறீர்கள்?” என்றுதான் கேட்க வேண்டும். அது என் தவறு.";
+    return "Sorry, that was an awkward sentence. I should have asked, “How are you?”";
+  }
 
   // Natural acknowledgement when the user says they are doing well.
   if (/^(?:nalla|nala|nalama) (?:irukken|iruken|iruke|irukku|erukken|eruke|erukku)(?: bro| boss| da)?$/.test(value)) {
@@ -588,7 +602,15 @@ export default {
         name: error?.name || "Error",
         message: String(error?.message || error).slice(0, 500)
       });
-      return json({ error: "AI service is temporarily unavailable" }, 502, headers);
+      // Keep the conversation on-site during a temporary model outage; do not force a WhatsApp handoff.
+      const fallback = language.mode === "tanglish"
+        ? "Mannichidunga thambi, ippo AI service-la siru thadai irukku. Unga kelviyai marubadiyum anuppunga; inga thodarndhu pesalaam."
+        : language.mode === "tamil"
+          ? "மன்னிக்கவும் தம்பி, இப்போது AI சேவையில் சிறிய தடை உள்ளது. உங்கள் கேள்வியை மீண்டும் அனுப்புங்கள்; இங்கேயே தொடர்ந்து பேசலாம்."
+          : language.mode === "hindi"
+            ? "क्षमा कीजिए, AI सेवा अभी थोड़ी देर के लिए उपलब्ध नहीं है। कृपया अपना सवाल फिर से भेजें।"
+            : "Sorry, the AI service is temporarily unavailable. Please try sending your question again here.";
+      return json({ answer: fallback, temporary: true }, 200, headers);
     }
   }
 };
