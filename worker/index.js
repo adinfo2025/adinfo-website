@@ -5,7 +5,7 @@
 // Language routing safeguards: script-aware detection, deterministic greetings, and one correction pass.
 
 const MODEL = "@cf/zai-org/glm-4.7-flash";
-const WORKER_BUILD = "adinfo-ai-language-stable-2026-12-29";
+const WORKER_BUILD = "adinfo-ai-resilience-2026-12-29";
 const SYSTEM_PROMPT = `You are ADINFO AI, a helpful, general-purpose conversational assistant for visitors to ADINFO ENTERPRISES in Andipatti, Theni, Tamil Nadu, India.
 
 CORE BEHAVIOUR
@@ -162,6 +162,20 @@ function getLanguageDirective(message, history = []) {
 function getDeterministicReply(message, mode) {
   const value = String(message || "").trim().toLowerCase().replace(/[!?.,]+$/g, "").trim();
 
+  // Keep common conversational acknowledgements available even during model outages.
+  if (/^(thank you|thanks|thank u|thx|ty|thanks boss|thank you boss)$/.test(value)) {
+    if (mode === "tanglish") return "Parava illa boss! Vera edhavadhu venumna sollunga.";
+    if (mode === "tamil") return "பரவாயில்லை Boss! வேறு ஏதாவது உதவி வேண்டுமென்றால் சொல்லுங்கள்.";
+    if (mode === "hindi") return "कोई बात नहीं! और किसी मदद की ज़रूरत हो तो बताइए।";
+    return "You're welcome! Happy to help.";
+  }
+  if (/^(hello|hi|hey|good morning|good afternoon|good evening)$/.test(value)) {
+    if (mode === "tanglish") return "Vanakkam boss! Eppadi irukkeenga?";
+    if (mode === "tamil") return "வணக்கம் Boss! எப்படி இருக்கிறீர்கள்?";
+    if (mode === "hindi") return "नमस्ते! आप कैसे हैं?";
+    return "Hello! Good to hear from you.";
+  }
+
   // Explicit language requests override the script used to type the request.
   if (/^(tamil|speak tamil|speak in tamil|tamila sollu|tamil la sollu|tamil pesu)$/.test(value)) {
     return "சரி Boss! இனிமேல் தமிழிலேயே பேசுகிறேன். என்ன பேசலாம்?";
@@ -203,6 +217,28 @@ function hasLanguageMismatch(answer, mode) {
   if (mode === "tamil") return !hasTamilScript || hasDevanagari;
   if (mode === "hindi") return hasDevanagari ? false : true;
   return hasDevanagari;
+}
+
+function extractAssistantText(result) {
+  const candidates = [
+    result?.response,
+    result?.output_text,
+    result?.choices?.[0]?.message?.content,
+    result?.result?.response,
+    result?.result?.output_text
+  ];
+  for (const candidate of candidates) {
+    if (typeof candidate === "string" && candidate.trim()) return candidate.trim();
+    if (Array.isArray(candidate)) {
+      const text = candidate
+        .filter(part => part && (part.type === "text" || typeof part.text === "string"))
+        .map(part => typeof part === "string" ? part : part.text)
+        .filter(Boolean)
+        .join("");
+      if (text.trim()) return text.trim();
+    }
+  }
+  return "";
 }
 
 function getAllowedOrigins(env) {
@@ -301,11 +337,7 @@ export default {
         temperature: 0.1
       });
 
-      let answer = typeof result?.response === "string"
-        ? result.response.trim()
-        : typeof result?.output_text === "string"
-          ? result.output_text.trim()
-          : "";
+      let answer = extractAssistantText(result);
 
       // One corrective pass catches script drift (especially Tanglish becoming Tamil/Hindi).
       if (answer && hasLanguageMismatch(answer, language.mode)) {
@@ -318,19 +350,22 @@ export default {
           max_tokens: 900,
           temperature: 0.1
         });
-        answer = typeof result?.response === "string"
-          ? result.response.trim()
-          : typeof result?.output_text === "string"
-            ? result.output_text.trim()
-            : "";
+        answer = extractAssistantText(result);
       }
 
       if (!answer) {
+        console.warn("ADINFO_AI_EMPTY_RESPONSE", { build: WORKER_BUILD, model: MODEL });
         return json({ error: "The AI returned an empty response" }, 502, headers);
       }
       return json({ answer }, 200, headers);
     } catch (error) {
-      // Do not expose internal exception details to website visitors.
+      // Keep diagnostic details in Worker logs, never in the public response.
+      console.error("ADINFO_AI_INFERENCE_FAILED", {
+        build: WORKER_BUILD,
+        model: MODEL,
+        name: error?.name || "Error",
+        message: String(error?.message || error).slice(0, 500)
+      });
       return json({ error: "AI service is temporarily unavailable" }, 502, headers);
     }
   }
