@@ -56,6 +56,7 @@ footer{background:#071728;color:#b9c7d6;padding:54px 0;line-height:1.9}footer .f
 .leader{display:flex;gap:16px;align-items:center;padding:24px 0;border-top:1px solid var(--line)}.avatar{width:52px;height:52px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800}
 .contact-tile{padding:28px 4px;font-size:19px;font-weight:700;color:var(--navy)}.contact-tile small{display:block;font-size:11px;letter-spacing:2.5px;color:var(--acc);margin-bottom:9px}
 .note{color:var(--mut);line-height:1.8;margin-top:34px}
+.ai-enquiry{padding:10px 14px;border-top:1px solid #ddd;font-size:13px}.ai-enquiry summary{cursor:pointer;font-weight:700}.ai-enquiry form{display:grid;gap:8px;padding-top:12px}.ai-enquiry input:not([type=checkbox]),.ai-enquiry textarea{width:100%;padding:10px;border:1px solid #aaa;border-radius:8px;font:inherit}.ai-enquiry textarea{min-height:75px}.ai-enquiry .ai-consent{display:flex;align-items:flex-start;gap:8px;line-height:1.45}.ai-enquiry .ai-consent input{margin-top:3px}.ai-enquiry small,#aiEnquiryStatus{font-size:11px;line-height:1.45}
 .ai-box{display:none;position:fixed;inset:0;z-index:200;background:rgba(7,18,30,.62);backdrop-filter:blur(3px);padding:18px;place-items:center}
 .ai-box.open{display:grid}.ai-dialog{width:min(680px,calc(100vw - 36px));height:min(680px,84dvh);min-height:360px;display:flex;flex-direction:column;overflow:hidden;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 28px 90px rgba(0,0,0,.32)}
 .ai-head{flex:0 0 auto;background:var(--navy);color:#fff;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:18px}.ai-head button{color:#fff;font-size:22px;padding:2px 6px}
@@ -431,6 +432,22 @@ main{display:grid;grid-template-rows:minmax(0,1.25fr) auto minmax(0,1fr)}
   <div class="ai-head"><span>AD!NFO AI</span><button id="aiClose" type="button" aria-label="Close">✕</button></div>
   <div id="aiMsgs"><p><b>AD!NFO:</b> வணக்கம்! நான் ADINFO AI. உங்களுக்கு என்ன உதவி வேண்டும்? எந்தக் கேள்வியையும் கேளுங்கள்.</p></div>
   <form class="ai-form" id="aiForm"><input id="aiQ" placeholder="என்ன வேணும்?" autocomplete="off"><button type="submit">Send</button></form>
+  <details class="ai-enquiry" id="aiEnquiry">
+   <summary>ADINFO-க்கு Enquiry அனுப்புங்கள் · விருப்பத்தேர்வு</summary>
+   <form id="aiEnquiryForm">
+    <label for="aiEnquiryMessage">உங்களுக்கு என்ன உதவி வேண்டும்? *</label>
+    <textarea id="aiEnquiryMessage" maxlength="1500" minlength="10" required placeholder="உங்கள் தேவையைச் சுருக்கமாக எழுதுங்கள் (குறைந்தது 10 எழுத்துகள்)."></textarea>
+    <label for="aiEnquiryName">பெயர் (விருப்பத்தேர்வு)</label>
+    <input id="aiEnquiryName" maxlength="80" autocomplete="name" placeholder="பெயர்">
+    <label for="aiEnquiryContact">தொடர்பு எண் அல்லது Email (விருப்பத்தேர்வு)</label>
+    <input id="aiEnquiryContact" maxlength="120" autocomplete="email" placeholder="தொடர்பு கொள்ள விரும்பினால் மட்டும்">
+    <input id="aiEnquiryWebsite" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px">
+    <label class="ai-consent"><input id="aiEnquiryConsent" type="checkbox" required> இந்த Enquiry மற்றும் நான் கொடுத்த தகவல்களை ADINFO ENTERPRISES குழுவுடன் பகிர ஒப்புக்கொள்கிறேன். *</label>
+    <button type="submit" id="aiEnquirySend">Enquiry அனுப்பு</button>
+    <p id="aiEnquiryStatus" role="status" aria-live="polite"></p>
+    <small>OTP, password, bank PIN அல்லது அடையாள அட்டை எண்களை அனுப்ப வேண்டாம். தொடர்பு விவரம் தருவது விருப்பத்தேர்வு.</small>
+   </form>
+  </details>
  </div>
 </div>
 
@@ -512,6 +529,29 @@ document.getElementById('voiceBtn').onclick=()=>{
 };
 /* ADINFO multilingual AI chat. Set the deployed Worker URL in ADINFO_AI_ENDPOINT. */
 const ADINFO_AI_ENDPOINT = 'https://adinfo-ai-assistant.adinfo2025.workers.dev/api/ask';
+const ADINFO_REQUEST_ENDPOINT = 'https://adinfo-ai-assistant.adinfo2025.workers.dev/api/customer/request';
+const aiEnquiryForm=document.getElementById('aiEnquiryForm');
+aiEnquiryForm.addEventListener('submit',async event=>{
+ event.preventDefault();
+ const status=document.getElementById('aiEnquiryStatus');
+ const send=document.getElementById('aiEnquirySend');
+ if(!document.getElementById('aiEnquiryConsent').checked){status.textContent='தகவலை அனுப்ப உங்கள் ஒப்புதல் தேவை.';return;}
+ send.disabled=true;status.textContent='Enquiry அனுப்பப்படுகிறது…';
+ try{
+  const response=await fetch(ADINFO_REQUEST_ENDPOINT,{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({
+   message:document.getElementById('aiEnquiryMessage').value.trim(),
+   name:document.getElementById('aiEnquiryName').value.trim(),
+   contact:document.getElementById('aiEnquiryContact').value.trim(),
+   consent:document.getElementById('aiEnquiryConsent').checked,
+   website:document.getElementById('aiEnquiryWebsite').value
+  })});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(result.error||'Enquiry அனுப்ப முடியவில்லை.');
+  status.textContent='நன்றி! உங்கள் Enquiry ADINFO குழுவுக்கு அனுப்பப்பட்டது. Reference: '+result.reference;
+  aiEnquiryForm.reset();
+ }catch(error){status.textContent=error.message+' WhatsApp: +91 94425 46652';}
+ finally{send.disabled=false;}
+});
 const aiBox=document.getElementById('aiBox');
 const aiMsgs=document.getElementById('aiMsgs');
 const aiInput=document.getElementById('aiQ');

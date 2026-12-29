@@ -38,3 +38,11 @@ test("stale replies from a closed or reopened chat session are ignored", () => {
   assert.match(chat, /if\(thisSession!==aiSession\)return/g);
   assert.match(chat, /function closeAIChat\(\)\{aiSession\+\+/);
 });
+
+test("customer enquiry form requires consent and sends only explicitly entered fields", () => {
+  assert.match(html, /id="aiEnquiryForm"/);
+  assert.match(html, /id="aiEnquiryConsent" type="checkbox" required/);
+  assert.match(chat, /api\/customer\/request/);
+  assert.match(chat, /consent:document\.getElementById\('aiEnquiryConsent'\)\.checked/);
+  assert.match(chat, /website:document\.getElementById\('aiEnquiryWebsite'\)\.value/);
+});

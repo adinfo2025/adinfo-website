@@ -140,3 +140,56 @@ test("Agent task creation requires owner authentication before invoking AI", asy
   assert.equal(response.status, 401);
   assert.equal(calls, 0);
 });
+
+test("customer enquiry requires explicit consent and a valid description", async () => {
+  let inserts = 0;
+  const DB = { prepare(sql) {
+    if (sql.includes("customer_request_rate_limits")) return { bind() { return { async first() { return { request_count: 1 }; }, async run() { return {}; } }; } };
+    if (sql.startsWith("DELETE FROM customer_request_rate_limits")) return { bind() { return { async run() { return {}; } }; } };
+    assert.match(sql, /INSERT INTO customer_requests/);
+    return { bind(...values) { assert.equal(values[3], "I need CCTV service"); return { async run() { inserts++; return {}; } }; } };
+  } };
+  const noConsent = await worker.fetch(request("/api/customer/request", { body: { message: "I need CCTV service", consent: false, website: "" } }), { DB });
+  assert.equal(noConsent.status, 400);
+  assert.equal(inserts, 0);
+  const accepted = await worker.fetch(new Request("https://worker.example/api/customer/request", { method: "POST", headers: { Origin: ORIGIN, "Content-Type": "application/json", "CF-Connecting-IP": "192.0.2.10" }, body: JSON.stringify({ message: "I need CCTV service", name: "Test", contact: "", consent: true, website: "" }) }), { DB, AGENT_OWNER_TOKEN: "test-owner-secret" });
+  assert.equal(accepted.status, 201);
+  assert.equal((await accepted.json()).accepted, true);
+  assert.equal(inserts, 1);
+});
+
+test("customer enquiry honeypot rejects automated form submissions", async () => {
+  let inserts = 0;
+  const DB = { prepare(sql) {
+    if (sql.includes("customer_request_rate_limits")) return { bind() { return { async first() { return { request_count: 1 }; }, async run() { return {}; } }; } };
+    if (sql.startsWith("DELETE FROM customer_request_rate_limits")) return { bind() { return { async run() { return {}; } }; } };
+    return { bind() { return { async run() { inserts++; return {}; } }; } };
+  } };
+  const response = await worker.fetch(request("/api/customer/request", { body: { message: "I need CCTV service", consent: true, website: "bot-filled" } }), { DB });
+  assert.equal(response.status, 400);
+  assert.equal(inserts, 0);
+});
+
+
+test("customer enquiry rate limit blocks the sixth request in one minute", async () => {
+  let saved = 0;
+  const DB = { prepare(sql) {
+    if (sql.includes("INSERT INTO customer_request_rate_limits")) return { bind() { return { async first() { return { request_count: 6 }; } }; } };
+    if (sql.startsWith("DELETE FROM customer_request_rate_limits")) return { bind() { return { async run() { return {}; } }; } };
+    return { bind() { return { async run() { saved++; return {}; } }; } };
+  } };
+  const response = await worker.fetch(new Request("https://worker.example/api/customer/request", {
+    method: "POST",
+    headers: { Origin: ORIGIN, "Content-Type": "application/json", "CF-Connecting-IP": "192.0.2.11" },
+    body: JSON.stringify({ message: "I need CCTV service", consent: true, website: "" })
+  }), { DB, AGENT_OWNER_TOKEN: "test-owner-secret" });
+  assert.equal(response.status, 429);
+  assert.equal(response.headers.get("Retry-After") !== null, true);
+  assert.equal(saved, 0);
+});
+
+test("customer enquiries are private behind owner authentication", async () => {
+  const response = await worker.fetch(new Request("https://worker.example/api/agent/requests", { method: "GET", headers: { Origin: ORIGIN } }), {});
+  assert.equal(response.status, 401);
+  assert.deepEqual(await response.json(), { error: "Owner authentication required" });
+});
