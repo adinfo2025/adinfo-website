@@ -17,7 +17,7 @@ function makeDb() {
             } else if (sql.startsWith("UPDATE agent_tasks")) {
               if (args.length===6) { const [status,completed,audit,error,updatedAt,id]=args; const row=rows.get(id); Object.assign(row,{status,completed_json:completed,audit_json:audit,error,updated_at:updatedAt}); }
               else { const [approvals,audit,status,updatedAt,id]=args; const row=rows.get(id); Object.assign(row,{approvals_json:approvals,audit_json:audit,status,updated_at:updatedAt}); }
-            } else if (sql.startsWith("INSERT INTO agent_audit_events")) events.push([args[0],"owner_approved",args[1],"Owner approved this exact step; execution remains disabled until a tool adapter is configured.",args[2]]);
+            } else if (sql.startsWith("INSERT INTO agent_audit_events")) events.push(args);
             return { success:true };
           },
           async first() { return rows.get(args[0]) || null; },
