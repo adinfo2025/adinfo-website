@@ -121,6 +121,32 @@ test("AI inference exceptions return a safe error without exposing internals", a
 });
 
 
+test("Tanglish request to remember a detail is acknowledged without model inference", async () => {
+  let calls = 0;
+  const message = "Enakku orange colour romba pidikkum. Idha indha conversation-la nyabagam vechuko.";
+  const request = new Request("https://worker.example/api/ask", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Origin: "https://www.adinfo.in" },
+    body: JSON.stringify({ message, messages: [{ role: "user", content: message }] })
+  });
+  const response = await worker.fetch(request, { AI: { async run() { calls += 1; throw new Error("must not run"); } } });
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.match(data.answer, /indha conversation-la/);
+  assert.match(data.answer, /nyabagam vechukiren/);
+  assert.equal(calls, 0);
+});
+
+test("follow-up question receives earlier conversation details in model history", async () => {
+  const { capturedMessages } = await ask("Enakku enna colour pidikkum?", [
+    { role: "user", content: "Enakku orange colour romba pidikkum. Idha indha conversation-la nyabagam vechuko." },
+    { role: "assistant", content: "Sari boss, indha conversation-la neenga sonna vishayathai nyabagam vechukiren." }
+  ]);
+  assert.ok(capturedMessages.some(item => item.role === "user" && item.content.includes("orange colour")));
+  assert.ok(capturedMessages.some(item => item.role === "assistant" && item.content.includes("nyabagam vechukiren")));
+  assert.match(capturedMessages[0].content, /Use the conversation history/);
+});
+
 test("capability questions get a direct Tanglish answer instead of a generic topic prompt", async () => {
   const { response, capturedMessages } = await ask("Unakku enna theriyum?", [
     { role: "user", content: "Ye kitta tamila pesu" },
