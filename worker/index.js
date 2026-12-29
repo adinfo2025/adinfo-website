@@ -151,7 +151,7 @@ function getLanguageDirective(message, history = []) {
   const normalized = value.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
   // Button labels are often English even when the visitor is speaking Tanglish or Tamil.
   // Recover the language from the latest meaningful user turn, not from the button label.
-  const choicePattern = /^(?:fresh passport|renewal|reissue|adult applicant|minor applicant|passport expired|passport still valid|applicant age \d+ to \\d+|aadhaar available|no aadhaar)$/i;
+  const choicePattern = /^(?:fresh passport|renewal|reissue|adult applicant|minor applicant|passport expired|passport still valid|applicant age \d+ to \d+|aadhaar available|no aadhaar)$/i;
   if (choicePattern.test(normalized)) {
     const priorUser = [...history].reverse().find(item =>
       item?.role === "user" && typeof item.content === "string" &&

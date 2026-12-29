@@ -75,7 +75,7 @@ test("Tamil-script input retains Tamil-script instruction", async () => {
 
 test("Worker replies use stable low-temperature generation and expose build version", async () => {
   const { response, runOptions } = await ask("Please explain how a computer works.");
-  assert.equal(response.headers.get("X-ADINFO-AI-Build"), "adinfo-ai-passport-choice-flow-fix-2026-12-29");
+  assert.equal(response.headers.get("X-ADINFO-AI-Build"), "adinfo-ai-full-service-routing-and-choice-language-2026-12-29");
   assert.equal(runOptions[0].temperature, 0.1);
 });
 
@@ -268,12 +268,15 @@ test("capability questions get a direct Tanglish answer instead of a generic top
 
 
 test("English-labelled Passport choices preserve the visitor's Tanglish language", async () => {
-  const { capturedMessages } = await ask("Fresh Passport", [
+  const { response } = await ask("Fresh Passport", [
     { role: "user", content: "ENAKKU PASSPORT APPLY PANNANUM" },
     { role: "assistant", content: "Passport apply panna help panren. Idhu first passport-aa?" }
   ]);
-  assert.match(capturedMessages[0].content, /selected an English-labelled button after speaking Tamil in Latin letters/);
-  assert.match(capturedMessages[0].content, /Reply ONLY in natural spoken Tamil written in Latin letters/);
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.match(data.answer, /Sari boss!/);
+  assert.match(data.answer, /Fresh Passport-ku/);
+  assert.doesNotMatch(data.answer, /[\\u0B80-\\u0BFF]/);
 });
 
 test("ADINFO AI receives the complete service catalogue and must answer only the requested service", async () => {
@@ -286,17 +289,20 @@ test("ADINFO AI receives the complete service catalogue and must answer only the
     "event management", "real estate", "tour and travel assistance",
     "bank-loan assistance", "insurance-related assistance", "PF service guidance",
     "GST-related support", "pickle, snacks and vegetables"
-  ]) assert.ok(system.includes(term), `missing service context: ${term}`);
+  ]) assert.ok(catalogue.includes(term.toLowerCase()), `missing service context: ${term}`);
   assert.match(system, /do not dump this catalogue in the reply/);
   assert.match(system, /Answer only the service asked about/);
   assert.match(system, /do not promise it is available/);
 });
 
 test("short button choice after Tamil-script input preserves Tamil script", async () => {
-  const { capturedMessages } = await ask("Fresh Passport", [
+  const { response } = await ask("Fresh Passport", [
     { role: "user", content: "எனக்கு பாஸ்போர்ட் விண்ணப்பிக்க வேண்டும்" },
     { role: "assistant", content: "இது முதல் பாஸ்போர்ட்டா?" }
   ]);
-  assert.match(capturedMessages[0].content, /selected a button after speaking Tamil/);
-  assert.match(capturedMessages[0].content, /Reply naturally in Tamil script/);
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.match(data.answer, /சரி Boss/);
+  assert.match(data.answer, /புதிய Passport/);
+  assert.match(data.answer, /[\\u0B80-\\u0BFF]/);
 });
