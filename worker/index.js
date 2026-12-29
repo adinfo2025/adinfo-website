@@ -6,7 +6,7 @@
 // Language routing safeguards: script-aware detection, deterministic greetings, and one correction pass.
 
 const MODEL = "@cf/zai-org/glm-4.7-flash";
-const WORKER_BUILD = "adinfo-ai-smart-concise-customer-flow-2026-12-29";
+const WORKER_BUILD = "adinfo-ai-tanglish-intent-repair-2026-12-29";
 const SYSTEM_PROMPT = `You are ADINFO AI, a helpful, general-purpose conversational assistant for visitors to ADINFO ENTERPRISES in Andipatti, Theni, Tamil Nadu, India.
 
 CORE BEHAVIOUR
@@ -206,8 +206,24 @@ function getDeterministicReply(message, mode) {
     return "You can apply for a Tamil Nadu Income Certificate through TN e-Sevai or an e-Sevai centre.\n\n**Official portal:** https://www.tnesevai.tn.gov.in/Citizen/\n\n**Common documents may include:** photo, address proof, ration card and self-declaration; salary or business details may apply. The exact checklist depends on your situation.\n\nWould you like the application steps? For optional ADINFO assistance: https://wa.me/919442546652 (the team will confirm availability and charges).";
   }
 
+  // Recognize common spoken/phonetic misspellings of "passport" in Tanglish.
+  const passportMention = /\b(?:passport|passp[o]?rt|pa[o]?s?po(?:r|re|ery|rt)|pa[o]?po(?:r|re|ery|rt))\b/.test(value);
+
+  // Natural acknowledgement when the user says they are doing well.
+  if (/^(?:nalla|nala|nalama) (?:irukken|iruken|iruke|irukku|erukken|eruke|erukku)(?: bro| boss| da)?$/.test(value)) {
+    if (mode === "tanglish") return "Super bro! Sandhosham 😊 Innaiku enna pesalam?";
+    if (mode === "tamil") return "அருமை! மகிழ்ச்சி 😊 இன்று என்ன பேசலாம்?";
+  }
+
+  // A bare service name should be understood as an enquiry, not misclassified as a product.
+  if (passportMention && !/(?:apply|application|pannanum|venum|vaanganum|edukka|edukkanum|renew|reissue|fresh)/.test(value)) {
+    if (mode === "tanglish") return "Passport pathi help venuma boss? **Fresh Passport-aa, Renewal-aa?** ADINFO-la guidance venumna WhatsApp: https://wa.me/919442546652";
+    if (mode === "tamil") return "Passport உதவி வேண்டுமா Boss? **புதிய Passport-ஆ, Renewal-ஆ?** ADINFO வழிகாட்டுதலுக்கு WhatsApp: https://wa.me/919442546652";
+    return "Do you need help with a passport? Is it a fresh passport or a renewal? For optional ADINFO guidance: https://wa.me/919442546652";
+  }
+
   // Compact passport guidance: official route first, then optional ADINFO assistance.
-  if (/\bpassport\b/.test(value) && /(?:apply|application|pannanum|venum|vaanganum|edukka|edukkanum|renew|reissue|fresh)/.test(value)) {
+  if (passportMention && /(?:apply|application|pannanum|venum|vaanganum|edukka|edukkanum|renew|reissue|fresh)/.test(value)) {
     if (mode === "tanglish") return "Sari boss! India-la passport apply panna official portal:\nhttps://www.passportindia.gov.in/psp/Apply\n\n**Apply steps:**\n1. Register / Login panni Fresh Passport or Re-issue select pannunga.\n2. Form submit panni fee pay pannunga.\n3. PSK/POPSK appointment book panni original documents-oda neengale attend pannunga.\n\n**Documents:** DOB proof + current address proof. Exact list age/application type-ai poruthu maarum. Details: https://www.passportindia.gov.in/psp/GettingStarted\n\nTheni, Madurai Regional Passport Office jurisdiction-la varudhu. ADINFO form/appointment guidance venumna WhatsApp: https://wa.me/919442546652 (availability & charges team confirm pannum). OTP/password share pannaadheenga.\n\nIdhu first-time passport-aa, renewal-aa?";
     if (mode === "tamil") return "சரி Boss! இந்திய Passport விண்ணப்பிக்க அதிகாரப்பூர்வ தளம்:\nhttps://www.passportindia.gov.in/psp/Apply\n\n**விண்ணப்பிக்கும் முறை:**\n1. Register/Login செய்து Fresh Passport அல்லது Re-issue தேர்வு செய்யவும்.\n2. படிவத்தைச் சமர்ப்பித்து கட்டணம் செலுத்தவும்.\n3. PSK/POPSK நேரத்தை முன்பதிவு செய்து அசல் ஆவணங்களுடன் நேரில் செல்லவும்.\n\n**ஆவணங்கள்:** பிறந்த தேதி மற்றும் தற்போதைய முகவரிச் சான்று. வயது/விண்ணப்ப வகையைப் பொறுத்து பட்டியல் மாறும். விவரம்: https://www.passportindia.gov.in/psp/GettingStarted\n\nதேனி, மதுரை Regional Passport Office வரம்பில் வருகிறது. ADINFO வழிகாட்டுதல் வேண்டுமெனில் WhatsApp: https://wa.me/919442546652 (சேவை/கட்டணத்தை குழு உறுதிப்படுத்தும்). OTP/கடவுச்சொல்லைப் பகிர வேண்டாம்.\n\nஇது முதல் Passport-ஆ, Renewal-ஆ?";
     return "To apply for an Indian passport, use the official portal:\nhttps://www.passportindia.gov.in/psp/Apply\n\n**Steps:**\n1. Register/login and choose Fresh Passport or Re-issue.\n2. Submit the form and pay the fee.\n3. Book a PSK/POPSK appointment and attend in person with original documents.\n\n**Documents:** date-of-birth and current-address proof. The exact list depends on age and application type: https://www.passportindia.gov.in/psp/GettingStarted\n\nTheni falls under the Madurai Regional Passport Office. For optional ADINFO form/appointment guidance: https://wa.me/919442546652 (confirm availability and charges with the team). Never share OTPs or passwords.\n\nIs this your first passport or a renewal?";
