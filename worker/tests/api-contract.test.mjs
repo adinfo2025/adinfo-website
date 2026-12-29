@@ -170,6 +170,24 @@ test("customer enquiry honeypot rejects automated form submissions", async () =>
   assert.equal(inserts, 0);
 });
 
+
+test("customer enquiry rate limit blocks the sixth request in one minute", async () => {
+  let saved = 0;
+  const DB = { prepare(sql) {
+    if (sql.includes("INSERT INTO customer_request_rate_limits")) return { bind() { return { async first() { return { request_count: 6 }; } }; } };
+    if (sql.startsWith("DELETE FROM customer_request_rate_limits")) return { bind() { return { async run() { return {}; } }; } };
+    return { bind() { return { async run() { saved++; return {}; } }; } };
+  } };
+  const response = await worker.fetch(new Request("https://worker.example/api/customer/request", {
+    method: "POST",
+    headers: { Origin: ORIGIN, "Content-Type": "application/json", "CF-Connecting-IP": "192.0.2.11" },
+    body: JSON.stringify({ message: "I need CCTV service", consent: true, website: "" })
+  }), { DB, AGENT_OWNER_TOKEN: "test-owner-secret" });
+  assert.equal(response.status, 429);
+  assert.equal(response.headers.get("Retry-After") !== null, true);
+  assert.equal(saved, 0);
+});
+
 test("customer enquiries are private behind owner authentication", async () => {
   const response = await worker.fetch(new Request("https://worker.example/api/agent/requests", { method: "GET", headers: { Origin: ORIGIN } }), {});
   assert.equal(response.status, 401);
