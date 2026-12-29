@@ -1,4 +1,4 @@
-const MODEL = "@cf/meta/llama-3.1-8b-instruct";
+const MODEL = "@cf/google/gemma-4-26b-a4b-it";
 
 const READ_ONLY_TOOLS = new Set(["website_audit", "draft_content"]);
 
@@ -60,7 +60,6 @@ export async function planGoal(env, goal, language = "match the user's language"
     ],
     max_tokens: 700,
     temperature: 0.1,
-    response_format: { type: "json_object" }
   });
   // Workers AI JSON mode may return a parsed object in response; compatible
   // chat-completion responses may return JSON as message text.
