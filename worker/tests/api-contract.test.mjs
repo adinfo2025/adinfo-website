@@ -84,3 +84,33 @@ test("AI returning no usable text produces a safe 502 response", async () => {
   assert.equal(response.status, 502);
   assert.deepEqual(await response.json(), { error: "The AI returned an empty response" });
 });
+
+test("ADINFO Agent planning endpoint returns a structured plan without executing actions", async () => {
+  let calls = 0;
+  const response = await worker.fetch(request("/api/agent/plan", { body: { goal: "Research CCTV demand in Theni" } }), {
+    AI: { async run(_model, input) {
+      calls++;
+      assert.match(input.messages[1].content, /Research CCTV demand in Theni/);
+      return { response: JSON.stringify({ summary: "Research first", steps: [
+        { title: "Review demand", detail: "Collect public market signals", action: "research" },
+        { title: "Prepare outreach", detail: "Draft an enquiry for owner review", action: "send_message" }
+      ] }) };
+    } }
+  });
+  assert.equal(response.status, 200);
+  const data = await response.json();
+  assert.equal(data.plan.execution, "not_started");
+  assert.equal(data.plan.steps[0].requiresApproval, false);
+  assert.equal(data.plan.steps[1].requiresApproval, true);
+  assert.equal(calls, 1);
+});
+
+test("ADINFO Agent planning endpoint rejects empty goals without invoking AI", async () => {
+  let calls = 0;
+  const response = await worker.fetch(request("/api/agent/plan", { body: { goal: "  " } }), {
+    AI: { async run() { calls++; return { response: "{}" }; } }
+  });
+  assert.equal(response.status, 400);
+  assert.deepEqual(await response.json(), { error: "Please describe the task you want planned" });
+  assert.equal(calls, 0);
+});
