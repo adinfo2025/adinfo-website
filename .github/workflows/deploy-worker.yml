@@ -43,6 +43,13 @@ jobs:
       - name: Run Worker and Agent regression tests
         run: node --test worker/tests/*.test.mjs agent/tests/*.test.mjs
 
+      - name: Apply ADINFO Agent D1 migrations
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: d1 migrations apply adinfo-agent-db --remote
+
       - name: Deploy Cloudflare Worker
         uses: cloudflare/wrangler-action@v4
         with:
