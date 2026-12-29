@@ -75,7 +75,7 @@ test("Tamil-script input retains Tamil-script instruction", async () => {
 
 test("Worker replies use stable low-temperature generation and expose build version", async () => {
   const { response, runOptions } = await ask("Please explain how a computer works.");
-  assert.equal(response.headers.get("X-ADINFO-AI-Build"), "adinfo-ai-passport-guidance-2026-12-29");
+  assert.equal(response.headers.get("X-ADINFO-AI-Build"), "adinfo-ai-smart-concise-customer-flow-2026-12-29");
   assert.equal(runOptions[0].temperature, 0.1);
 });
 
@@ -159,8 +159,8 @@ test("Tamil Nadu income certificate requests get useful guidance without model i
   const data = await response.json();
   assert.equal(response.status, 200);
   assert.match(data.answer, /TN e-Sevai/);
-  assert.match(data.answer, /documents/);
-  assert.match(data.answer, /online-la apply panna steps venuma/);
+  assert.match(data.answer, /photo, address proof, ration card/);
+  assert.match(data.answer, /Apply panna steps venuma/);\n  assert.match(data.answer, /wa.me\\/919442546652/);\n  assert.ok(data.answer.length < 700, "income-certificate guidance should stay concise");
   assert.equal(calls, 0);
 });
 
