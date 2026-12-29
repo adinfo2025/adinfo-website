@@ -151,7 +151,7 @@ function getLanguageDirective(message, history = []) {
   const normalized = value.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
   // Button labels are often English even when the visitor is speaking Tanglish or Tamil.
   // Recover the language from the latest meaningful user turn, not from the button label.
-  const choicePattern = /^(?:fresh passport|renewal|reissue|adult applicant|minor applicant|passport expired|passport still valid|applicant age \\d+ to \\d+|aadhaar available|no aadhaar)$/i;
+  const choicePattern = /^(?:fresh passport|renewal|reissue|adult applicant|minor applicant|passport expired|passport still valid|applicant age \d+ to \\d+|aadhaar available|no aadhaar)$/i;
   if (choicePattern.test(normalized)) {
     const priorUser = [...history].reverse().find(item =>
       item?.role === "user" && typeof item.content === "string" &&
@@ -159,8 +159,8 @@ function getLanguageDirective(message, history = []) {
     );
     if (priorUser) {
       const prior = String(priorUser.content).trim();
-      if (/[\\u0B80-\\u0BFF]/.test(prior)) return { mode: "tamil", prompt: "CURRENT-TURN LANGUAGE OVERRIDE: The user selected a button after speaking Tamil. Reply naturally in Tamil script. Keep the same language and script as the conversation." };
-      if (/[\\u0900-\\u097F]/.test(prior)) return { mode: "hindi", prompt: "The user selected a button after speaking Hindi. Reply naturally in Hindi and preserve the conversation's script." };
+      if (/[\u0B80-\u0BFF]/.test(prior)) return { mode: "tamil", prompt: "CURRENT-TURN LANGUAGE OVERRIDE: The user selected a button after speaking Tamil. Reply naturally in Tamil script. Keep the same language and script as the conversation." };
+      if (/[\u0900-\u097F]/.test(prior)) return { mode: "hindi", prompt: "The user selected a button after speaking Hindi. Reply naturally in Hindi and preserve the conversation's script." };
       const priorMode = classifyLatinLanguage(prior, []);
       if (priorMode === "tanglish") return { mode: "tanglish", prompt: "CURRENT-TURN LANGUAGE OVERRIDE: The user selected an English-labelled button after speaking Tamil in Latin letters (Tanglish). Reply ONLY in natural spoken Tamil written in Latin letters. Do not switch to English." };
       if (priorMode === "hindi-latin") return { mode: "hindi", prompt: "The user selected an English-labelled button after speaking Hindi in Latin letters. Reply in Hindi using Latin letters." };
