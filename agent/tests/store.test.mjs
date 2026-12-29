@@ -21,7 +21,10 @@ function makeDb() {
             return { success:true };
           },
           async first() { return rows.get(args[0]) || null; },
-          async all() { return {results:[...rows.values()]}; }
+          async all() {
+            if (sql.startsWith("SELECT event_type")) return {results:events.filter(item=>item[0]===args[0]).map(item=>({event_type:item[1],step_id:item[2],detail:item[3],created_at:item[4]}))};
+            return {results:[...rows.values()]};
+          }
         };
       }};
     }
