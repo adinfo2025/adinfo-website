@@ -129,11 +129,21 @@ function getLanguageDirective(message, history = []) {
   const value = String(message || "").trim();
   const normalized = value.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
 
-  // An explicit request to speak Tamil overrides the script used to type the request.
-  if (/(?:\btamil\b|\btamila\b).*(?:\bpesu\b|\bpesa\b|\bsollu\b|\bpannu\b)|(?:\bpesu\b|\bpesa\b).*(?:\btamil\b|\btamila\b)/.test(normalized)) {
+  // A Latin-script Tamil language request should be answered in Tanglish, matching the user's input script.
+  if (/(?:\btamil\b|\btamila\b|\btamizh\b).*(?:\bpesu\b|\bpesa\b|\bsollu\b|\bpannu\b)|(?:\bpesu\b|\bpesa\b).*(?:\btamil\b|\btamila\b|\btamizh\b)/.test(normalized)) {
     return {
-      mode: "tamil",
-      prompt: "EXPLICIT LANGUAGE REQUEST: The user asked you to speak Tamil. Reply ONLY in natural Tamil script. Do not use English or Tanglish, except necessary technical terms."
+      mode: "tanglish",
+      prompt: "EXPLICIT LANGUAGE REQUEST: The user asked you to speak Tamil using Latin letters. Reply ONLY in natural spoken Tamil written in Latin letters (Tanglish), matching their style. Do not reply in English or Tamil script."
+    };
+  }
+
+  // A correction complaining about an English reply is an explicit request to switch back to Tamil.
+  if (/(?:english|inglish)/.test(normalized) &&
+      /(?:solra|solre|sollura|pesura|pesure|pesu|pesunga)/.test(normalized) &&
+      /(?:ethave|ethuku|edhuku|ithave|idha|itha|ippo|nee|ne|boss)/.test(normalized)) {
+    return {
+      mode: "tanglish",
+      prompt: "LANGUAGE CORRECTION: The user is correcting you for replying in English. Apologize briefly in Tanglish and continue in natural spoken Tamil written in Latin letters. Do not reply in English."
     };
   }
 
@@ -186,9 +196,14 @@ function getDeterministicReply(message, mode) {
     return "Hello! Good to hear from you.";
   }
 
-  // Explicit language requests override the script used to type the request.
-  if (/^(tamil|speak tamil|speak in tamil|tamila sollu|tamil la sollu|tamil pesu|tamila pesu|ye kitta tamila pesu|en kitta tamil la pesu)$/.test(value)) {
-    return "சரி Boss! இனிமேல் தமிழிலேயே பேசுகிறேன். என்ன பேசலாம்?";
+  // Language requests and corrections are handled deterministically, before model inference.
+  if (/(?:\btamil\b|\btamila\b|\btamizh\b).*(?:\bpesu\b|\bpesa\b|\bsollu\b)|(?:\bpesu\b|\bpesa\b).*(?:\btamil\b|\btamila\b|\btamizh\b)/.test(value)) {
+    return "Sari boss. Inime unga kitta Tamil-la dhaan pesuven. Neenga Tanglish-la type pannina Tanglish-layum, Tamil script-la type pannina Tamil script-layum reply panren.";
+  }
+  if (/(?:english|inglish)/.test(value) &&
+      /(?:solra|solre|sollura|pesura|pesure|pesu|pesunga)/.test(value) &&
+      /(?:ethave|ethuku|edhuku|ithave|idha|itha|ippo|nee|ne|boss)/.test(value)) {
+    return "Mannichidunga boss. Neenga Tamil-la pesa sonneenga; naan English-la reply pannitten. Ini neenga pesura style-laye Tamil-la reply panren.";
   }
   if (/^(tamil theriyatha|tamil theriyadha|unakku tamil theriyatha|unakku tamil theriyadha)$/.test(value)) {
     return "தெரியும் Boss! மன்னிக்கவும். இனிமேல் உங்களிடம் தமிழிலேயே பேசுகிறேன்.";
