@@ -59,7 +59,7 @@ test("Tamil-script input retains Tamil-script instruction", async () => {
 
 test("Worker replies use stable low-temperature generation and expose build version", async () => {
   const { response, runOptions } = await ask("Please explain how a computer works.");
-  assert.equal(response.headers.get("X-ADINFO-AI-Build"), "adinfo-ai-language-stable-2026-12-29");
+  assert.equal(response.headers.get("X-ADINFO-AI-Build"), "adinfo-ai-resilience-2026-12-29");
   assert.equal(runOptions[0].temperature, 0.1);
 });
 
