@@ -6,7 +6,7 @@
 // Language routing safeguards: script-aware detection, deterministic greetings, and one correction pass.
 
 const MODEL = "@cf/zai-org/glm-4.7-flash";
-const WORKER_BUILD = "adinfo-ai-clickable-passport-choice-2026-12-29";
+const WORKER_BUILD = "adinfo-ai-passport-choice-flow-fix-2026-12-29";
 const SYSTEM_PROMPT = `You are ADINFO AI, a helpful, general-purpose conversational assistant for visitors to ADINFO ENTERPRISES in Andipatti, Theni, Tamil Nadu, India.
 
 CORE BEHAVIOUR
@@ -213,6 +213,24 @@ function getDeterministicReply(message, mode) {
   if (/^(?:nalla|nala|nalama) (?:irukken|iruken|iruke|irukku|erukken|eruke|erukku)(?: bro| boss| da)?$/.test(value)) {
     if (mode === "tanglish") return "Super bro! Sandhosham 😊 Innaiku enna pesalam?";
     if (mode === "tamil") return "அருமை! மகிழ்ச்சி 😊 இன்று என்ன பேசலாம்?";
+  }
+
+  // Handle the actual values sent by the clickable passport buttons as the next conversation step.
+  if (/^(?:fresh passport|pudhu passport|new passport)$/.test(value)) {
+    if (mode === "tanglish") return { answer: "Sari boss! Fresh Passport-ku oru detail sollunga. Applicant 18 vayasu mudinjavaraa?", choices: [{ label: "18+ Adult", value: "Adult applicant" }, { label: "18-kku keezha", value: "Minor applicant" }] };
+    if (mode === "tamil") return { answer: "சரி Boss! புதிய Passport-க்கு ஒரு விவரம் சொல்லுங்கள். விண்ணப்பிப்பவருக்கு 18 வயது முடிந்துவிட்டதா?", choices: [{ label: "18+ Adult", value: "Adult applicant" }, { label: "18 வயதுக்குக் கீழ்", value: "Minor applicant" }] };
+    return { answer: "Sure. Is the applicant 18 or older?", choices: [{ label: "18+ Adult", value: "Adult applicant" }, { label: "Under 18", value: "Minor applicant" }] };
+  }
+  if (/^(?:renewal|reissue|renew passport)$/.test(value)) {
+    if (mode === "tanglish") return { answer: "Sari boss! Renewal-ku unga old passport expiry aayiduchaa?", choices: [{ label: "Expired", value: "Passport expired" }, { label: "Innum valid", value: "Passport still valid" }] };
+    if (mode === "tamil") return { answer: "சரி Boss! Passport Renewal-க்கு பழைய Passport காலாவதியாகிவிட்டதா?", choices: [{ label: "காலாவதியாகிவிட்டது", value: "Passport expired" }, { label: "இன்னும் Valid-ஆக உள்ளது", value: "Passport still valid" }] };
+    return { answer: "Is your existing passport expired?", choices: [{ label: "Expired", value: "Passport expired" }, { label: "Still valid", value: "Passport still valid" }] };
+  }
+  if (/^(?:adult applicant|minor applicant)$/.test(value)) {
+    const minor = value === "minor applicant";
+    if (mode === "tanglish") return { answer: minor ? "Sari boss. Minor applicant-ku parent/guardian details-um thevai. Applicant-oda age evvalavu?" : "Sari boss. Adult Fresh Passport-ku application details ready pannalaam. Applicant-kitta Aadhaar irukkaa?", choices: minor ? [{ label: "0–4 years", value: "Applicant age 0 to 4" }, { label: "5–17 years", value: "Applicant age 5 to 17" }] : [{ label: "Aadhaar irukku", value: "Aadhaar available" }, { label: "Aadhaar illai", value: "No Aadhaar" }] };
+    if (mode === "tamil") return { answer: minor ? "சரி Boss. Minor விண்ணப்பத்திற்கு பெற்றோர்/பாதுகாவலர் விவரங்களும் தேவை. விண்ணப்பிப்பவரின் வயது என்ன?" : "சரி Boss. Adult Fresh Passport விண்ணப்ப விவரங்களைத் தயார் செய்யலாம். விண்ணப்பிப்பவரிடம் Aadhaar உள்ளதா?", choices: minor ? [{ label: "0–4 வயது", value: "Applicant age 0 to 4" }, { label: "5–17 வயது", value: "Applicant age 5 to 17" }] : [{ label: "Aadhaar உள்ளது", value: "Aadhaar available" }, { label: "Aadhaar இல்லை", value: "No Aadhaar" }] };
+    return { answer: minor ? "What is the minor applicant's age?" : "Does the adult applicant have Aadhaar?", choices: minor ? [{ label: "0–4 years", value: "Applicant age 0 to 4" }, { label: "5–17 years", value: "Applicant age 5 to 17" }] : [{ label: "Aadhaar available", value: "Aadhaar available" }, { label: "No Aadhaar", value: "No Aadhaar" }] };
   }
 
   // A bare service name should be understood as an enquiry, not misclassified as a product.
