@@ -10,6 +10,5 @@ binding = "DB"
 database_name = "adinfo-agent-db"
 database_id = "fda8c212-1d08-4772-99f4-4954b5970ba1"
 migrations_dir = "agent/migrations"
-
 [vars]
 ALLOWED_ORIGIN = "https://www.adinfo.in,https://adinfo.in"
