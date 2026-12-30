@@ -138,6 +138,7 @@ footer .fin{flex-wrap:wrap;align-items:flex-start}
     <h2 id="daily-kural-title" style="margin:0 0 14px;font-size:clamp(22px,4vw,32px);" lang="ta">அகர முதல எழுத்தெல்லாம் ஆதி<br>பகவன் முதற்றே உலகு.</h2>
     <p id="daily-kural-number" style="margin:0;color:#e0e2e4;font-size:14px;">திருவள்ளுவர் · குறள் 1 · கடவுள் வாழ்த்து</p>
     <p id="daily-kural-meaning" lang="ta" style="margin:12px auto 0;max-width:760px;color:#e0e2e4;font-size:14px;line-height:1.8;">எழுத்துக்கள் எல்லாம் அகரத்தில் தொடங்குவது போல, உலகம் இறைவனை அடிப்படையாகக் கொண்டுள்ளது.</p>
+    <p style="margin:10px 0 0;color:#bfc5cc;font-size:11px;">திருக்குறள் தரவு மூலம்: <a href="https://github.com/tk120404/thirukkural" target="_blank" rel="noopener" style="color:#ffbd91;">Thirukkural JSON · Apache-2.0</a></p>
   </div>
 </section>
 <footer><div class="fin"><div><b>AD!NFO ENTERPRISES</b><br>STEP TO NEXT<br>INNOVATE • CREATE • GROW</div><div>No.5, Vaigai Dam Road, MedPlus Opposite<br>Andipatti, Theni - 625512</div><div><a href="tel:+919442546652">+91 94425 46652</a><br><a href="mailto:adinfo2025@gmail.com">adinfo2025@gmail.com</a></div></div></footer>
@@ -239,8 +240,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePanels();}});<
   var now = new Date();
   var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   var start = new Date(2027, 0, 1);
-  var dayNumber = Math.floor((today.getTime() - start.getTime()) / 86400000);
-  var kuralNumber = ((dayNumber % 1330) + 1330) % 1330 + 1;
+  var dayNumber = Math.max(0, Math.floor((today.getTime() - start.getTime()) / 86400000));
+  var kuralNumber = (dayNumber % 1330) + 1;
 
   var fallback = {
     1: ["அகர முதல எழுத்தெல்லாம் ஆதி", "பகவன் முதற்றே உலகு.", "எழுத்துக்கள் எல்லாம் அகரத்தில் தொடங்குவது போல, உலகம் இறைவனை அடிப்படையாகக் கொண்டுள்ளது."],
