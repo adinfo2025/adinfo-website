@@ -135,8 +135,9 @@ footer .fin{flex-wrap:wrap;align-items:flex-start}
 <section id="daily-thirukkural" aria-labelledby="daily-kural-title" style="padding:34px 16px;background:linear-gradient(120deg,#202328,#41464d);color:#fff;text-align:center;">
   <div style="max-width:920px;margin:0 auto;">
     <p style="margin:0 0 10px;color:#ffad70;font-weight:800;letter-spacing:1.5px;font-size:12px;">இன்றைய திருக்குறள் · DAILY THIRUKKURAL</p>
-    <h2 id="daily-kural-title" style="margin:0 0 14px;font-size:clamp(22px,4vw,32px);">அகர முதல எழுத்தெல்லாம் ஆதி<br>பகவன் முதற்றே உலகு.</h2>
-    <p style="margin:0;color:#e0e2e4;font-size:14px;">திருவள்ளுவர் · குறள் 1 · கடவுள் வாழ்த்து</p>
+    <h2 id="daily-kural-title" style="margin:0 0 14px;font-size:clamp(22px,4vw,32px);" lang="ta">அகர முதல எழுத்தெல்லாம் ஆதி<br>பகவன் முதற்றே உலகு.</h2>
+    <p id="daily-kural-number" style="margin:0;color:#e0e2e4;font-size:14px;">திருவள்ளுவர் · குறள் 1 · கடவுள் வாழ்த்து</p>
+    <p id="daily-kural-meaning" lang="ta" style="margin:12px auto 0;max-width:760px;color:#e0e2e4;font-size:14px;line-height:1.8;">எழுத்துக்கள் எல்லாம் அகரத்தில் தொடங்குவது போல, உலகம் இறைவனை அடிப்படையாகக் கொண்டுள்ளது.</p>
   </div>
 </section>
 <footer><div class="fin"><div><b>AD!NFO ENTERPRISES</b><br>STEP TO NEXT<br>INNOVATE • CREATE • GROW</div><div>No.5, Vaigai Dam Road, MedPlus Opposite<br>Andipatti, Theni - 625512</div><div><a href="tel:+919442546652">+91 94425 46652</a><br><a href="mailto:adinfo2025@gmail.com">adinfo2025@gmail.com</a></div></div></footer>
@@ -226,4 +227,58 @@ document.getElementById('voiceBtn').onclick=()=>{
 };
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePanels();}});</script>
 <script>(function(){var I=[];var D={"2027-01-01": [0, "🎉 Happy New Year 2027 — AD!NFO ENTERPRISES", "AD!NFO ENTERPRISES — Happy New Year 2027"], "1-14": [1, "🌾 இனிய பொங்கல் வாழ்த்துகள்", "AD!NFO ENTERPRISES — Pongal"], "1-15": [1, "🌾 இனிய பொங்கல் வாழ்த்துகள்", "AD!NFO ENTERPRISES — Pongal"], "1-16": [1, "🌾 இனிய பொங்கல் வாழ்த்துகள்", "AD!NFO ENTERPRISES — Pongal"], "2027-10-28": [2, "🪔 இனிய தீபாவளி வாழ்த்துகள் — AD!NFO ENTERPRISES", "AD!NFO ENTERPRISES — Diwali"], "2027-10-29": [2, "🪔 இனிய தீபாவளி வாழ்த்துகள் — AD!NFO ENTERPRISES", "AD!NFO ENTERPRISES — Diwali"], "12-25": [3, "🎄 Merry Christmas — AD!NFO ENTERPRISES", "AD!NFO ENTERPRISES — Christmas"], "8-15": [4, "🇮🇳 Happy Independence Day — AD!NFO ENTERPRISES", "AD!NFO ENTERPRISES — Independence Day"]};var G={"1-26": "🇮🇳 Happy Republic Day — AD!NFO ENTERPRISES", "4-14": "🌸 இனிய தமிழ் புத்தாண்டு வாழ்த்துகள் — AD!NFO ENTERPRISES", "10-2": "🙏 Gandhi Jayanthi — AD!NFO ENTERPRISES"};var CRICKET_DATES=['2027-01-03','2027-01-06','2027-01-09','2027-01-21','2027-01-29','2027-02-11','2027-02-19','2027-02-27'];var q=new URLSearchParams(location.search).get('doodle');var d=q?new Date(q+'T12:00:00'):new Date();var iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');var k=(d.getMonth()+1)+'-'+d.getDate();var item=D[iso]||D[k];var img=document.getElementById('mainDoodleLogo');var gr=document.getElementById('doodleGreeting');var msg='';if(item){msg=item[1];if(img&&I[item[0]]){img.src=I[item[0]];img.alt=item[2];}}else if(G[k]){msg=G[k];}else if(CRICKET_DATES.indexOf(iso)>-1){msg='🏏 Cricket Match Day — All the Best India! — AD!NFO ENTERPRISES';}if(msg&&gr){gr.textContent=msg;gr.style.display='block';}})();</script>
+<script>
+(function () {
+  "use strict";
+  var title = document.getElementById("daily-kural-title");
+  var number = document.getElementById("daily-kural-number");
+  var meaning = document.getElementById("daily-kural-meaning");
+  if (!title || !number) return;
+
+  // Kural 1 begins on 1 January 2027; one couplet advances each local calendar day.
+  var now = new Date();
+  var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  var start = new Date(2027, 0, 1);
+  var dayNumber = Math.floor((today.getTime() - start.getTime()) / 86400000);
+  var kuralNumber = ((dayNumber % 1330) + 1330) % 1330 + 1;
+
+  var fallback = {
+    1: ["அகர முதல எழுத்தெல்லாம் ஆதி", "பகவன் முதற்றே உலகு.", "எழுத்துக்கள் எல்லாம் அகரத்தில் தொடங்குவது போல, உலகம் இறைவனை அடிப்படையாகக் கொண்டுள்ளது."],
+    2: ["கற்றதனால் ஆய பயனென்கொல் வாலறிவன்", "நற்றாள் தொழாஅர் எனின்.", "தூய அறிவுடைய இறைவனின் திருவடிகளை வணங்காதவர் கற்ற கல்வியால் என்ன பயன்?"],
+    3: ["மலர்மிசை ஏகினான் மாணடி சேர்ந்தார்", "நிலமிசை நீடுவாழ் வார்.", "இறைவனின் சிறந்த திருவடிகளை நினைப்பவர்கள் உலகில் நீடித்த புகழுடன் வாழ்வர்."],
+    4: ["வேண்டுதல் வேண்டாமை இலானடி சேர்ந்தார்க்கு", "யாண்டும் இடும்பை இல.", "விருப்பு வெறுப்பு அற்ற இறைவனின் திருவடிகளைச் சேர்ந்தவர்க்குத் துன்பம் இல்லை."],
+    5: ["இருள்சேர் இருவினையும் சேரா இறைவன்", "பொருள்சேர் புகழ்புரிந்தார் மாட்டு.", "இறைவனின் உண்மைப் புகழை விரும்புவோரிடம் நல்வினை, தீவினை இரண்டும் சேராது."]
+  };
+
+  function showKural(item, n) {
+    if (!item) return;
+    var line1 = item.Line1 || item.line1 || "";
+    var line2 = item.Line2 || item.line2 || "";
+    if (line1 && line2) title.innerHTML = "";
+    if (line1 && line2) {
+      title.appendChild(document.createTextNode(line1));
+      title.appendChild(document.createElement("br"));
+      title.appendChild(document.createTextNode(line2));
+    } else if (item[0] && item[1]) {
+      title.textContent = item[0] + " " + item[1];
+    }
+    number.textContent = "திருவள்ளுவர் · குறள் " + n;
+    var tamilMeaning = item.sp || item.mv || item.mk || item.meaning || item[2] || "";
+    if (meaning) meaning.textContent = tamilMeaning;
+  }
+
+  showKural(fallback[kuralNumber] || fallback[1], kuralNumber);
+  fetch("https://raw.githubusercontent.com/tk120404/thirukkural/master/thirukkural.json", { cache: "force-cache" })
+    .then(function (response) { if (!response.ok) throw new Error("Kural dataset unavailable"); return response.json(); })
+    .then(function (data) {
+      var list = data && (data.kural || data.Kural || data);
+      if (!Array.isArray(list) || !list.length) throw new Error("Invalid Kural dataset");
+      var item = list.find(function (entry) { return Number(entry.Number || entry.number) === kuralNumber; }) || list[kuralNumber - 1];
+      showKural(item, kuralNumber);
+    })
+    .catch(function () {
+      // Keep the built-in Tamil fallback visible if the remote dataset is unavailable.
+    });
+})();
+</script>
 </body></html>
