@@ -617,6 +617,7 @@ export default {
     }
 
     if (url.pathname === "/api/agent/plan") {
+      if (!(await isOwnerAuthorized(request, env))) return json({ error: "Owner authentication required" }, 401, headers);
       const goal = typeof body.goal === "string" ? body.goal.trim().slice(0, 2000) : "";
       if (!goal) return json({ error: "Please describe the task you want planned" }, 400, headers);
       try {
