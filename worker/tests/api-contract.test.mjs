@@ -96,8 +96,9 @@ test("ADINFO Agent planning endpoint returns a structured plan without executing
         { title: "Review demand", detail: "Collect public market signals", action: "research" },
         { title: "Prepare outreach", detail: "Draft an enquiry for owner review", action: "send_message" }
       ] }) };
-    } }
-  }, AGENT_OWNER_TOKEN: "test-owner-secret" });
+    } },
+    AGENT_OWNER_TOKEN: "test-owner-secret"
+  });
   assert.equal(response.status, 200);
   const data = await response.json();
   assert.equal(data.plan.execution, "not_started");
@@ -109,8 +110,9 @@ test("ADINFO Agent planning endpoint returns a structured plan without executing
 test("ADINFO Agent planning endpoint rejects empty goals without invoking AI", async () => {
   let calls = 0;
   const response = await worker.fetch(request("/api/agent/plan", { body: { goal: "  " }, authorization: "Bearer test-owner-secret" }), {
-    AI: { async run() { calls++; return { response: "{}" }; } }
-  }, AGENT_OWNER_TOKEN: "test-owner-secret" });
+    AI: { async run() { calls++; return { response: "{}" }; } },
+    AGENT_OWNER_TOKEN: "test-owner-secret"
+  });
   assert.equal(response.status, 400);
   assert.deepEqual(await response.json(), { error: "Please describe the task you want planned" });
   assert.equal(calls, 0);
