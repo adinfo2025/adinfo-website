@@ -135,7 +135,7 @@ footer .fin{flex-wrap:wrap;align-items:flex-start}
 <section id="daily-thirukkural" aria-labelledby="daily-kural-title" style="padding:34px 16px;background:linear-gradient(120deg,#202328,#41464d);color:#fff;text-align:center;">
   <div style="max-width:920px;margin:0 auto;">
     <p style="margin:0 0 10px;color:#ffad70;font-weight:800;letter-spacing:1.5px;font-size:12px;">இன்றைய திருக்குறள் · DAILY THIRUKKURAL</p>
-    <h2 id="daily-kural-title" style="display:block;white-space:normal;overflow-wrap:normal;word-break:normal;line-height:1.65;margin:0 0 14px;font-size:clamp(22px,4vw,32px);" lang="ta"><span class="kural-line">அகர முதல எழுத்தெல்லாம் ஆதி</span><br><span class="kural-line">பகவன் முதற்றே உலகு.</span></h2>
+    <h2 id="daily-kural-title" style="display:block;width:100%;padding:0 2px;white-space:normal;overflow-wrap:normal;word-break:normal;line-height:1.7;margin:0 0 14px;font-size:clamp(15px,4.3vw,28px);" lang="ta"><span class="kural-line">அகர முதல எழுத்தெல்லாம் ஆதி</span><br><span class="kural-line">பகவன் முதற்றே உலகு.</span></h2>
     <p id="daily-kural-number" style="margin:0;color:#e0e2e4;font-size:14px;">திருவள்ளுவர் · குறள் 1 · கடவுள் வாழ்த்து</p>
     <p id="daily-kural-meaning" lang="ta" style="margin:12px auto 0;max-width:760px;color:#e0e2e4;font-size:14px;line-height:1.8;">எழுத்துக்கள் எல்லாம் அகரத்தில் தொடங்குவது போல, உலகம் இறைவனை அடிப்படையாகக் கொண்டுள்ளது.</p>
     <p style="margin:10px 0 0;color:#bfc5cc;font-size:11px;">திருக்குறள் தரவு மூலம்: <a href="https://github.com/tk120404/thirukkural" target="_blank" rel="noopener" style="color:#ffbd91;">Thirukkural JSON · Apache-2.0</a></p>
@@ -259,9 +259,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePanels();}});<
     if (line1 && line2) {
       var first = document.createElement("span");
       first.className = "kural-line";
+      first.style.cssText = "display:block;white-space:nowrap;";
       first.textContent = line1;
       var second = document.createElement("span");
       second.className = "kural-line";
+      second.style.cssText = "display:block;white-space:nowrap;";
       second.textContent = line2;
       title.appendChild(first);
       title.appendChild(document.createElement("br"));
