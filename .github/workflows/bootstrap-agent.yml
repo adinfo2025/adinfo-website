@@ -92,3 +92,9 @@ jobs:
         if: ${{ env.AGENT_OWNER_TOKEN == '' }}
         run: |
           echo "::warning::D1 is configured, but AGENT_OWNER_TOKEN is not set. Add it under GitHub Settings > Secrets and variables > Actions, then rerun this workflow."
+
+      - name: Confirm owner-token configuration without exposing it
+        env:
+          AGENT_OWNER_TOKEN: ${{ secrets.AGENT_OWNER_TOKEN }}
+        if: ${{ env.AGENT_OWNER_TOKEN != '' }}
+        run: echo "::notice::AGENT_OWNER_TOKEN repository secret is present; Worker secret configuration was attempted."
