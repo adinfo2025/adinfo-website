@@ -5,9 +5,10 @@ import worker from "../index.js";
 const ORIGIN = "https://www.adinfo.in";
 const AI = { async run() { return { response: "A clear test answer." }; } };
 
-function request(path = "/api/ask", { method = "POST", origin = ORIGIN, body = { message: "Explain gravity" }, rawBody } = {}) {
+function request(path = "/api/ask", { method = "POST", origin = ORIGIN, body = { message: "Explain gravity" }, rawBody, authorization } = {}) {
   const headers = {};
   if (origin !== null) headers.Origin = origin;
+  if (authorization) headers.Authorization = authorization;
   if (rawBody === undefined && body !== undefined) headers["Content-Type"] = "application/json";
   return new Request("https://worker.example" + path, {
     method,
@@ -87,7 +88,7 @@ test("AI returning no usable text produces a safe 502 response", async () => {
 
 test("ADINFO Agent planning endpoint returns a structured plan without executing actions", async () => {
   let calls = 0;
-  const response = await worker.fetch(request("/api/agent/plan", { body: { goal: "Research CCTV demand in Theni" } }), {
+  const response = await worker.fetch(request("/api/agent/plan", { body: { goal: "Research CCTV demand in Theni" }, authorization: "Bearer test-owner-secret" }), {
     AI: { async run(_model, input) {
       calls++;
       assert.match(input.messages[1].content, /Research CCTV demand in Theni/);
@@ -95,7 +96,8 @@ test("ADINFO Agent planning endpoint returns a structured plan without executing
         { title: "Review demand", detail: "Collect public market signals", action: "research" },
         { title: "Prepare outreach", detail: "Draft an enquiry for owner review", action: "send_message" }
       ] }) };
-    } }
+    } },
+    AGENT_OWNER_TOKEN: "test-owner-secret"
   });
   assert.equal(response.status, 200);
   const data = await response.json();
@@ -107,8 +109,9 @@ test("ADINFO Agent planning endpoint returns a structured plan without executing
 
 test("ADINFO Agent planning endpoint rejects empty goals without invoking AI", async () => {
   let calls = 0;
-  const response = await worker.fetch(request("/api/agent/plan", { body: { goal: "  " } }), {
-    AI: { async run() { calls++; return { response: "{}" }; } }
+  const response = await worker.fetch(request("/api/agent/plan", { body: { goal: "  " }, authorization: "Bearer test-owner-secret" }), {
+    AI: { async run() { calls++; return { response: "{}" }; } },
+    AGENT_OWNER_TOKEN: "test-owner-secret"
   });
   assert.equal(response.status, 400);
   assert.deepEqual(await response.json(), { error: "Please describe the task you want planned" });
