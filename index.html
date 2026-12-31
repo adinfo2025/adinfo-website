@@ -888,4 +888,66 @@ function render(){
 render();
 })();</script>
 
+
+<style>
+/* ADINFO DAILY WISH PANEL — isolated addition inside the existing Kural card */
+.kural-box{position:relative!important}
+.adinfo-wish-panel{order:3!important;flex:0 0 clamp(176px,22%,260px)!important;width:clamp(176px,22%,260px)!important;min-width:0!important;min-height:142px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;padding:10px 8px!important;text-align:center!important;border-left:1px solid rgba(201,162,39,.35)!important;color:#f8f3e8!important}
+.adinfo-wish-panel .aw-spark{font-size:29px;line-height:1.15;animation:awFloat 3.2s ease-in-out infinite}
+.adinfo-wish-panel .aw-kicker{font:800 8px/1.3 Arial,sans-serif;letter-spacing:2.2px;color:#c9a227}
+.adinfo-wish-panel .aw-main{font:700 clamp(16px,1.45vw,21px)/1.25 Georgia,"Noto Serif Tamil",serif;color:#fff}
+.adinfo-wish-panel .aw-tamil{font:600 12px/1.4 "Noto Sans Tamil",Arial,sans-serif;color:#e8d9b2}
+.adinfo-wish-panel .aw-brand{font:800 7px/1.3 Arial,sans-serif;letter-spacing:2px;color:#c9a227;margin-top:3px}
+.adinfo-wish-panel .fest-doodle{width:100%!important}
+.adinfo-wish-panel .fest-doodle.on{align-items:center!important;margin:0!important}
+.adinfo-wish-panel .fest-doodle .fd-stage{width:min(100%,220px)!important}
+.adinfo-wish-panel .fest-doodle .fd-msgrow{justify-content:center!important;text-align:center!important}
+.adinfo-wish-panel .fest-doodle .fd-msg{color:#fff!important;font-size:13px!important}
+.adinfo-wish-panel .fest-doodle .fd-sub{font-size:7px!important}
+@keyframes awFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@media(max-width:820px){
+ .adinfo-wish-panel{order:3!important;flex:1 1 100%!important;width:100%!important;min-height:0!important;flex-direction:row!important;justify-content:center!important;gap:9px!important;padding:5px 4px!important;border-left:0!important;border-top:1px solid rgba(201,162,39,.28)!important}
+ .adinfo-wish-panel .aw-spark{font-size:20px}
+ .adinfo-wish-panel .aw-copy{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:1px}
+ .adinfo-wish-panel .aw-kicker{font-size:7px}
+ .adinfo-wish-panel .aw-main{font-size:14px}
+ .adinfo-wish-panel .aw-tamil{font-size:10px}
+ .adinfo-wish-panel .aw-brand{display:none}
+ .adinfo-wish-panel .fest-doodle.on{align-items:center!important}
+ .adinfo-wish-panel .fest-doodle .fd-stage{width:min(100%,140px)!important}
+ .adinfo-wish-panel .fest-doodle .fd-msgrow{display:none!important}
+}
+</style>
+<script>
+/* ADINFO DAILY WISH PANEL */
+(function(){
+ var box=document.querySelector('.kural-box');
+ var old=document.getElementById('festDoodle');
+ if(!box||!old)return;
+ var panel=document.createElement('div');
+ panel.className='adinfo-wish-panel';
+ panel.setAttribute('aria-label','ADINFO daily wishes');
+ panel.innerHTML='<div class="aw-daily"><div class="aw-spark" aria-hidden="true">☀️</div><div class="aw-copy"><div class="aw-kicker">A LITTLE GOODWILL</div><div class="aw-main"></div><div class="aw-tamil"></div><div class="aw-brand">AD!NFO • DAILY WISH</div></div></div>';
+ box.appendChild(panel);
+ panel.appendChild(old);
+ var daily=panel.querySelector('.aw-daily');
+ function update(){
+  var h=new Date().getHours(),en,ta,icon;
+  if(h>=5&&h<12){en='Good Morning';ta='இனிய காலை வணக்கம்';icon='🌅';}
+  else if(h>=12&&h<16){en='Good Afternoon';ta='இனிய மதிய வணக்கம்';icon='☀️';}
+  else if(h>=16&&h<19){en='Good Evening';ta='இனிய மாலை வணக்கம்';icon='🌇';}
+  else{en='Good Night';ta='இனிய இரவு வணக்கம்';icon='🌙';}
+  panel.querySelector('.aw-spark').textContent=icon;
+  panel.querySelector('.aw-main').textContent=en;
+  panel.querySelector('.aw-tamil').textContent=ta;
+  var festival=old.classList.contains('on')&&!old.hidden;
+  daily.hidden=festival;
+  old.style.display=festival?'flex':'none';
+ }
+ update();
+ window.setInterval(update,60000);
+ new MutationObserver(update).observe(old,{attributes:true,attributeFilter:['class','hidden']});
+})();
+</script>
+
 </body></html>
