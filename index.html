@@ -951,4 +951,19 @@ render();
 })();
 </script>
 
+
+<style>
+/* Keep daily wishes beside the Kural on desktop, with clear separation */
+@media(min-width:821px){
+ .kural-box{column-gap:28px!important}
+ .kural-copy{flex:1 1 0%!important;width:auto!important;min-width:0!important}
+ .adinfo-wish-panel{flex:0 0 210px!important;width:210px!important;margin-left:auto!important}
+}
+/* Preserve the existing stacked mobile layout */
+@media(max-width:820px){
+ .kural-copy{flex:1 1 100%!important;width:100%!important}
+ .adinfo-wish-panel{margin-left:0!important}
+}
+</style>
+
 </body></html>
