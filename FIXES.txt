@@ -47,3 +47,4 @@ Removed unused/duplicate files:
 8. Product list updated to match the current live site, and the Cotton Sarees product tile now opens the Cotton Sarees gallery page.
 9. Layout clipping fixed: on shorter/narrower screens (most laptops and phones) the homepage now scrolls naturally instead of squeezing into one screen, so the hero text, A2Z SERVICES label, Thirukkural meaning and video are no longer cut off or overlapped. Tall wide screens keep the single-screen look.
 10. Festival doodle (e.g. Happy New Year AD!NFO) moved above the search box, centred like a Google Doodle. It shows only on festival/match days; normal days stay clean.
+11. Scrolling now works on every screen size (previously tall screens still locked to one screen, hiding the logo area and Thiruvalluvar section). Header logo and Thiruvalluvar statue forced visible.
