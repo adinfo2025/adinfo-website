@@ -1,0 +1,49 @@
+AD!NFO WEBSITE — FIXED PACKAGE
+
+Upload the CONTENTS of this folder (including the assets folder) to the ROOT of your GitHub Pages repository.
+
+Fixes made:
+1. ADINFO_website_menu_order.html enquiry form: JavaScript syntax error fixed and duplicate id="phone" fixed, so the WhatsApp enquiry form works.
+2. Broken "Contact details" links (index.html#contactPanelPanel) fixed to index.html#contactPanel on 8 service pages.
+3. sitemap.xml now includes all 8 newer service/product pages.
+4. index.html: 19 embedded base64 images moved to assets/embedded-*.webp, so index.html loads much faster.
+5. Cotton Sarees page: 9 saree photos added as a gallery (optimised webp in assets/), each with a WhatsApp enquiry button carrying its design code (CS-01 to CS-09).
+6. Duplicate and unused heavy image/video files removed from this cleaned package only. Your original ZIP is untouched, so nothing is lost.
+
+Removed unused/duplicate files:
+- saree-01.png
+- saree-02.jpg
+- saree-03.jpg
+- saree-04.jpg
+- saree-05.jpg
+- saree-06.jpg
+- saree-07.jpg
+- saree-08.jpg
+- saree-09.jpg
+- cotton-saree-01-maroon-gold.jpg
+- cotton-saree-02-green-mustard.jpg
+- cotton-saree-03-maroon-model.png
+- cotton-saree-04-mustard-maroon.jpg
+- cotton-saree-05-grey-black-model.jpg
+- cotton-saree-06-green-stripe.jpg
+- cotton-saree-07-pink-gold.jpg
+- cotton-saree-08-floral-gold.jpg
+- cotton-saree-09-maroon-black.jpg
+- adinfo-about-team.png
+- adinfo-about-team.webp
+- adinfo-icon.webp
+- adinfo-logo-banner.webp
+- corporate-hero.png
+- corporate-hero.webp
+- daily-kural-banner.png
+- daily-kural-banner.webp
+- daily-service.mp4
+- instagram-qr.webp
+- office.webp
+- team.webp
+- thiruvalluvar-bronze-statue.png
+- thiruvalluvar-portrait.png
+7. Header festival badge showed "undefined undefined" on festival days (e.g. New Year): fixed to show the occasion name.
+8. Product list updated to match the current live site, and the Cotton Sarees product tile now opens the Cotton Sarees gallery page.
+9. Layout clipping fixed: on shorter/narrower screens (most laptops and phones) the homepage now scrolls naturally instead of squeezing into one screen, so the hero text, A2Z SERVICES label, Thirukkural meaning and video are no longer cut off or overlapped. Tall wide screens keep the single-screen look.
+10. Festival doodle (e.g. Happy New Year AD!NFO) moved above the search box, centred like a Google Doodle. It shows only on festival/match days; normal days stay clean.

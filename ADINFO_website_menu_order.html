@@ -54,7 +54,7 @@ footer{background:#17191c;color:#bfc3c7;padding:23px 0;font-size:12px}.foot{disp
 <a href="#clients">Clients</a><a href="#partners">Partners</a><a href="#testimonials">Testimonials</a>
 </div></details>
 <details><summary>ENQUIRE ▾</summary><div class="submenu">
-<a href="#enquiryForm">Contact Form</a><a href="#phone">Phone</a><a href="#email">Email</a>
+<a href="#enquiryForm">Contact Form</a><a href="#phoneLink">Phone</a><a href="#email">Email</a>
 </div></details>
 <details><summary>FOLLOW US ▾</summary><div class="submenu">
 <a href="#follow">Facebook</a>
@@ -86,7 +86,7 @@ footer{background:#17191c;color:#bfc3c7;padding:23px 0;font-size:12px}.foot{disp
 
 <section class="soft" id="client"><span id="clients"></span><div class="wrap"><div class="head"><div class="kicker">OUR CLIENTS</div><h2>Clients & Organisations</h2><p>Organisations listed in your supplied website plan.</p></div><div class="client-grid"><div class="client">Fisheries Department<small>Client / Department</small></div><div class="client">Agriculture Department<small>Client / Department</small></div><div class="client">Co-operative<small>Client / Organisation</small></div><div class="client">RSETI, Theni<small>Client / Organisation</small></div><div id="partners" class="note">Partners: Details to be added.</div><div id="testimonials" class="note">Testimonials: Details to be added.</div></div></div></section>
 
-<section class="enquire" id="enquire"><div class="wrap"><div class="head"><div class="kicker">GET IN TOUCH</div><h2>Enquire Now</h2><p>உங்களுக்குத் தேவையான Product அல்லது Service விவரங்களை அனுப்புங்கள்.</p></div><div class="contact-grid"><div class="contact-card"><h3>AD!NFO ENTERPRISES</h3><p>📍 Andipatti, Theni, Tamil Nadu, India<br>📞 <a id="phone" href="tel:+919442546652">+91 94425 46652</a><br>✉️ <a id="email" href="mailto:adinfo2025@gmail.com">adinfo2025@gmail.com</a></p><a class="btn" href="https://wa.me/919442546652" target="_blank" rel="noopener">WhatsApp Us ↗</a></div>
+<section class="enquire" id="enquire"><div class="wrap"><div class="head"><div class="kicker">GET IN TOUCH</div><h2>Enquire Now</h2><p>உங்களுக்குத் தேவையான Product அல்லது Service விவரங்களை அனுப்புங்கள்.</p></div><div class="contact-grid"><div class="contact-card"><h3>AD!NFO ENTERPRISES</h3><p>📍 Andipatti, Theni, Tamil Nadu, India<br>📞 <a id="phoneLink" href="tel:+919442546652">+91 94425 46652</a><br>✉️ <a id="email" href="mailto:adinfo2025@gmail.com">adinfo2025@gmail.com</a></p><a class="btn" href="https://wa.me/919442546652" target="_blank" rel="noopener">WhatsApp Us ↗</a></div>
 <form class="form-card" id="enquiryForm"><div class="form-grid"><div class="field"><label for="name">Name / பெயர் *</label><input id="name" required maxlength="80" placeholder="Your name"></div><div class="field"><label for="phone">Mobile Number *</label><input id="phone" required inputmode="tel" maxlength="16" placeholder="Your mobile number"></div><div class="field full"><label for="kind">Enquiry For *</label><select id="kind" required><option value="">Select category</option><option>Product</option><option>Online / Offline Service</option><option>Photography</option><option>Videography</option><option>Flex Design</option><option>Photo Frame</option><option>Business Content (Guides & Ideas)</option><option>Other</option></select></div><div class="field full"><label for="details">Requirement Details</label><textarea id="details" maxlength="1000" placeholder="Tell us what you need"></textarea></div></div><p class="privacy">This form opens WhatsApp with your message. It does not store your details on this website. Do not enter OTP, passwords, Aadhaar numbers or bank details.</p><button class="btn" type="submit">Send Enquiry on WhatsApp ↗</button></form></div></div></section>
 
 <section id="follow"><div class="wrap"><div class="head"><div class="kicker">CONNECT WITH US</div><h2>Follow Us</h2><p>Follow AD!NFO ENTERPRISES through our official social media pages and WhatsApp Channel.</p></div><div class="follow-layout"><div><div class="socials" aria-label="ADINFO social media links">
@@ -101,10 +101,6 @@ footer{background:#17191c;color:#bfc3c7;padding:23px 0;font-size:12px}.foot{disp
 <script>
 document.getElementById('year').textContent=new Date().getFullYear();
 document.querySelectorAll('.navlinks>a').forEach(a=>a.addEventListener('click',()=>document.getElementById('navlinks').classList.remove('open')));
-document.getElementById('enquiryForm').addEventListener('submit',function(e){e.preventDefault();const n=document.getElementById('name').value.trim(),p=document.getElementById('phone').value.trim(),k=document.getElementById('kind').value,d=document.getElementById('details').value.trim();const msg='AD!NFO Website Enquiry
-Name: '+n+'
-Mobile: '+p+'
-Enquiry For: '+k+'
-Details: '+(d||'Not provided');window.open('https://wa.me/919442546652?text='+encodeURIComponent(msg),'_blank','noopener');});
+document.getElementById('enquiryForm').addEventListener('submit',function(e){e.preventDefault();const n=document.getElementById('name').value.trim(),p=document.getElementById('phone').value.trim(),k=document.getElementById('kind').value,d=document.getElementById('details').value.trim();const msg='AD!NFO Website Enquiry\nName: '+n+'\nMobile: '+p+'\nEnquiry For: '+k+'\nDetails: '+(d||'Not provided');window.open('https://wa.me/919442546652?text='+encodeURIComponent(msg),'_blank','noopener');});
 </script>
 </body></html>
