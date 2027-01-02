@@ -1,0 +1,95 @@
+name: SEO regression checks
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  seo-html-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Check titles, descriptions, H1 and internal links
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          from urllib.parse import urlsplit, unquote
+          import sys
+
+          class PageParser(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.title = ""
+                  self.in_title = False
+                  self.h1 = 0
+                  self.description = ""
+                  self.links = []
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(attrs)
+                  if tag.lower() == "title":
+                      self.in_title = True
+                  elif tag.lower() == "h1":
+                      self.h1 += 1
+                  elif tag.lower() == "meta" and attrs.get("name", "").lower() == "description":
+                      self.description = attrs.get("content", "").strip()
+                  elif tag.lower() in ("a", "area") and attrs.get("href"):
+                      self.links.append(attrs["href"])
+              def handle_endtag(self, tag):
+                  if tag.lower() == "title":
+                      self.in_title = False
+              def handle_data(self, data):
+                  if self.in_title:
+                      self.title += data
+
+          root = Path(".")
+          pages = sorted(p for p in root.rglob("*.html") if ".git" not in p.parts)
+          errors = []
+          if not pages:
+              errors.append("No HTML pages found")
+
+          for page in pages:
+              parser = PageParser()
+              try:
+                  parser.feed(page.read_text(encoding="utf-8", errors="replace"))
+              except Exception as exc:
+                  errors.append(f"{page}: HTML parsing failed: {exc}")
+                  continue
+
+              title = parser.title.strip()
+              if not title:
+                  errors.append(f"{page}: missing title")
+              elif len(title) > 60:
+                  errors.append(f"{page}: title is {len(title)} characters (max 60)")
+              if not parser.description:
+                  errors.append(f"{page}: missing meta description")
+              if parser.h1 != 1:
+                  errors.append(f"{page}: expected exactly one H1, found {parser.h1}")
+
+              for href in parser.links:
+                  href = href.strip()
+                  if not href or href.startswith("#"):
+                      continue
+                  parts = urlsplit(href)
+                  if parts.scheme or parts.netloc:
+                      continue
+                  target = unquote(parts.path)
+                  if not target:
+                      continue
+                  candidate = (root / target.lstrip("/")) if target.startswith("/") else (page.parent / target)
+                  if candidate.is_dir():
+                      candidate = candidate / "index.html"
+                  if not candidate.exists():
+                      errors.append(f"{page}: broken internal link '{href}'")
+
+          print(f"Checked {len(pages)} HTML pages")
+          if errors:
+              print("\n".join(errors))
+              sys.exit(1)
+          print("SEO HTML checks passed")
+          PY
